@@ -1,0 +1,37 @@
+{
+  "name": "salasar-studio-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SALASAR Studio API backend (Node.js, Express, Neon PostgreSQL, Cloudflare R2)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/config/env.js && node --check src/config/database.js && node --check src/config/cloudflare.js && node --check src/utils/password.js && node --check src/utils/embedParser.js && node --check src/utils/thumbnailGuard.js && node --check src/utils/imageDimensions.js && node --check src/utils/responseCache.js && node --check src/middleware/compression.js && node --check src/middleware/csrfProtection.js && node --check src/middleware/rateLimit.js && node --check src/middleware/requireStudioAdmin.js && node --check src/middleware/upload.middleware.js && node --check src/models/adminAuth.model.js && node --check src/models/mediaAsset.model.js && node --check src/models/portfolio.model.js && node --check src/models/appearance.model.js && node --check src/controllers/health.controller.js && node --check src/controllers/auth.controller.js && node --check src/controllers/media.controller.js && node --check src/controllers/portfolio.controller.js && node --check src/controllers/appearance.controller.js && node --check src/routes/index.js && node --check src/routes/auth.routes.js && node --check src/routes/portfolio.routes.js && node --check src/routes/admin.routes.js && node --check src/services/r2Media.service.js && node --check src/services/r2ConnectionTest.service.js && node --check ../scripts/bootstrap-admin.js && node --check ../scripts/change-admin-password.js && node --check ../scripts/seed-initial-content.js",
+    "test:db": "node tests/databaseConnection.test.js",
+    "test:diagnostics": "node --test tests/databaseDiagnostics.test.js",
+    "test:r2": "node tests/r2Connection.test.js",
+    "test:embeds": "node --test tests/embedMedia.test.js",
+    "test:r2-upload": "node --test tests/r2UploadWorkflow.test.js",
+    "test:r2-streaming": "node --test tests/r2VideoStreaming.test.js",
+    "test:phase4": "node --test tests/phase4AuthAndCrud.test.js",
+    "test:appearance": "node --test tests/mainPageAppearance.test.js",
+    "test:change-password": "node --test tests/changeAdminPassword.test.js",
+    "test:seed": "node --test tests/initialContentSeed.test.js",
+    "test:live-integration": "node --test tests/liveProductionIntegration.test.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "argon2": "^0.45.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1"
+  }
+}

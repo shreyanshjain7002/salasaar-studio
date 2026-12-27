@@ -10,9 +10,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 const outFile = path.resolve('node_modules/.vite/test-embed-bundle.mjs');
 const achOutFile = path.resolve('node_modules/.vite/test-achievements-bundle.mjs');
 const playbackOutFile = path.resolve('node_modules/.vite/test-achievement-playback.mjs');
+const dialogOutFile = path.resolve('node_modules/.vite/test-video-dialog.mjs');
+let VideoDialog;
 let EmbeddedMediaPlayer;
 let MediaThumbnailSurface;
-let AchievementsSection;
+let MostWatched;
 let resolveAchievementPlayback;
 let parseSocialEmbedUrl;
 let validateDirectUploadFile;
@@ -31,13 +33,24 @@ test.before(async () => {
   });
 
   await build({
-    entryPoints: ['src/containers/hub/AchievementsSection.tsx'],
+    entryPoints: ['src/site/MostWatched.tsx'],
     bundle: true,
     format: 'esm',
     platform: 'node',
     jsx: 'automatic',
     outfile: achOutFile,
-    external: ['react', 'react-dom', 'lucide-react', 'framer-motion'],
+    external: ['react', 'react-dom', 'lucide-react'],
+    alias: { '@': path.resolve('src') },
+  });
+
+  await build({
+    entryPoints: ['src/site/VideoDialog.tsx'],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    jsx: 'automatic',
+    outfile: dialogOutFile,
+    external: ['react', 'react-dom', 'lucide-react'],
     alias: { '@': path.resolve('src') },
   });
 
@@ -60,7 +73,8 @@ test.before(async () => {
   });
 
   ({ EmbeddedMediaPlayer, MediaThumbnailSurface } = await import(pathToFileURL(outFile).href));
-  ({ AchievementsSection } = await import(pathToFileURL(achOutFile).href));
+  ({ MostWatched } = await import(pathToFileURL(achOutFile).href));
+  ({ VideoDialog } = await import(pathToFileURL(dialogOutFile).href));
   ({ resolveAchievementPlayback } = await import(pathToFileURL(playbackOutFile).href));
   ({ parseSocialEmbedUrl, validateDirectUploadFile } = await import(
     pathToFileURL(utilOutFile).href
@@ -69,6 +83,7 @@ test.before(async () => {
 
 test.after(() => {
   fs.rmSync(outFile, { force: true });
+  fs.rmSync(dialogOutFile, { force: true });
   fs.rmSync(achOutFile, { force: true });
   fs.rmSync(playbackOutFile, { force: true });
   fs.rmSync(path.resolve('node_modules/.vite/test-embed-util.mjs'), { force: true });
@@ -164,9 +179,9 @@ test('preserves native HTML5 <video> for direct local and Cloudflare R2 MP4 uplo
   assert.doesNotMatch(publicR2StreamHtml, /Video Unavailable/);
 });
 
-test('AchievementsSection renders published achievement with public R2 thumbnail, ranks top 3 by views, hides drafts, and shows empty state only when none published', () => {
+test('MostWatched renders published achievement with public R2 thumbnail, ranks top 3 by views, hides drafts, and renders nothing when none are published', () => {
   const html = renderToStaticMarkup(
-    React.createElement(AchievementsSection, {
+    React.createElement(MostWatched, {
       achievements: [
         {
           id: 'be32514c-c053-478e-a91e-7de42ae1d5a5',
@@ -205,33 +220,23 @@ test('AchievementsSection renders published achievement with public R2 thumbnail
           is_published: true,
         },
       ],
-      clients: [],
-      loading: false,
-      error: null,
-      reducedMotion: true,
-      onPlayVideo: () => {},
+      onPlay: () => {},
     }),
   );
 
   assert.match(html, /payment recieved , reel uploaded/);
   assert.match(html, /http:\/\/localhost:5000\/api\/media\/52451bc4-f884-4f98-a31f-122fe184820e\/content/);
   assert.doesNotMatch(html, /Hidden Draft Achievement/);
-  assert.doesNotMatch(html, /will be featured here soon/);
   // Top Ranked Campaign (25,000 views) must appear before payment recieved , reel uploaded (4,000 views)
   assert.ok(html.indexOf('Top Ranked Campaign') < html.indexOf('payment recieved , reel uploaded'));
 
   const emptyHtml = renderToStaticMarkup(
-    React.createElement(AchievementsSection, {
+    React.createElement(MostWatched, {
       achievements: [],
-      clients: [],
-      loading: false,
-      error: null,
-      reducedMotion: true,
-      onPlayVideo: () => {},
+      onPlay: () => {},
     }),
   );
-  assert.match(emptyHtml, /will be featured here soon/);
-  assert.doesNotMatch(emptyHtml, /public\/media\/achievements/);
+  assert.equal(emptyHtml, '');
 });
 
 test('keeps 10 MB image and 100 MB video upload size limits strictly on direct file uploads', () => {
@@ -259,7 +264,7 @@ test('keeps 10 MB image and 100 MB video upload size limits strictly on direct f
   );
 });
 
-test('AchievementsSection renders SALASAR 9:16 Native Reel Player for R2 MP4 with zero Instagram UI, falls back to Instagram embed, and handles unavailable media', () => {
+test('VideoDialog plays R2 MP4s in the SALASAR 9:16 player with zero Instagram UI, falls back to Instagram embeds, and skips unavailable media', () => {
   // 1. Playback source resolver strictly enforces R2 native -> Instagram fallback -> unavailable (never Instagram in <video>)
   const r2Playback = resolveAchievementPlayback({
     video_media_id: '11111111-1111-4111-8111-111111111111',
@@ -304,35 +309,13 @@ test('AchievementsSection renders SALASAR 9:16 Native Reel Player for R2 MP4 wit
   });
   assert.equal(adminBlocked.mode, 'unavailable');
 
-  // 2. Render R2 native achievement in AchievementsSection -> verify 9:16 native <video>, custom controls, and zero Instagram branding/links
+  // 2. An R2 video opens in our own 9:16 player: custom controls and no Instagram branding or links
   const r2Html = renderToStaticMarkup(
-    React.createElement(AchievementsSection, {
-      achievements: [
-        {
-          id: 'r2-ach-1',
-          client_id: null,
-          campaign_name: 'Luxury Launch',
-          title: 'R2 Native Royal Reel',
-          thumbnail_url: 'http://localhost:5000/api/media/52451bc4-f884-4f98-a31f-122fe184820e/content',
-          video_url: 'http://localhost:5000/api/media/11111111-1111-4111-8111-111111111111/content',
-          video_media_id: '11111111-1111-4111-8111-111111111111',
-          video_source_type: 'r2_upload',
-          native_video_url: 'http://localhost:5000/api/media/11111111-1111-4111-8111-111111111111/content',
-          source_video_url: 'https://www.instagram.com/reel/PreservedMeta123/',
-          platform: 'Instagram',
-          total_views: 85000,
-          reach: 120000,
-          is_published: true,
-        },
-      ],
-      clients: [],
-      loading: false,
-      error: null,
-      reducedMotion: true,
-      onPlayVideo: () => {},
+    React.createElement(VideoDialog, {
+      video: { url: r2Playback.src, title: 'R2 Native Royal Reel', poster: r2Playback.poster, native: true },
+      onClose: () => {},
     }),
   );
-
   assert.match(r2Html, /data-player="salasar-native-reel"/);
   assert.match(r2Html, /<video\b/);
   assert.match(r2Html, /src="http:\/\/localhost:5000\/api\/media\/11111111-1111-4111-8111-111111111111\/content"/);
@@ -349,9 +332,9 @@ test('AchievementsSection renders SALASAR 9:16 Native Reel Player for R2 MP4 wit
   assert.doesNotMatch(r2Html, /instagram\.com/i);
   assert.doesNotMatch(r2Html, /View Profile|Open on Instagram|Official Instagram/i);
 
-  // 3. Render unavailable achievement -> shows Media Unavailable cleanly without <video> or <iframe>
+  // 3. A video that cannot be played is left out
   const unavailableHtml = renderToStaticMarkup(
-    React.createElement(AchievementsSection, {
+    React.createElement(MostWatched, {
       achievements: [
         {
           id: 'broken-ach-1',
@@ -368,13 +351,8 @@ test('AchievementsSection renders SALASAR 9:16 Native Reel Player for R2 MP4 wit
           is_published: true,
         },
       ],
-      clients: [],
-      loading: false,
-      error: null,
-      reducedMotion: true,
-      onPlayVideo: () => {},
+      onPlay: () => {},
     }),
   );
-  assert.match(unavailableHtml, /Media Unavailable/);
-  assert.doesNotMatch(unavailableHtml, /<video\b|<iframe\b/i);
+  assert.equal(unavailableHtml, '');
 });

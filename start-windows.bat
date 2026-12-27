@@ -13,5 +13,8 @@ if not exist node_modules (
   call npm install
   if errorlevel 1 ( echo Install failed. Check your internet connection and try again. & pause & exit /b 1 )
 )
-call npm run dev -- --open
+echo Preparing the site, about 10 seconds...
+call npm run build
+if errorlevel 1 ( echo Build failed. Send a photo of this window. & pause & exit /b 1 )
+call npm run preview -- --port 5173 --open
 pause

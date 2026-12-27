@@ -86,7 +86,7 @@ export function AdminAppearanceSection({
     setLocalDraftPreviewUrl(nextUrl);
   }, []);
 
-  // PORTFOLIO 3D heading colour picker state (live preview separate from published Neon value)
+  // Home headline colour picker state (live preview separate from published Neon value)
   const [draftHex, setDraftHex] = useState<string>(DEFAULT_HEADING_HEX);
   const [hexInput, setHexInput] = useState<string>(DEFAULT_HEADING_HEX);
   const [recentColors, setRecentColors] = useState<string[]>(() => readRecentHeadingColors());
@@ -465,8 +465,8 @@ export function AdminAppearanceSection({
           <div>
             <h2 className="font-display text-2xl text-gold">Main Page Background</h2>
             <p className="text-xs text-[#F5EBDD]/75 mt-1 max-w-2xl leading-relaxed">
-              Controls only the scenery behind the 3D concrete floor, gantry crane, and seven
-              containers. Defaults to the crimson and gold dusk sky.
+              Replaces the opening container film on the home page with your own still image.
+              Remove it to bring the film back.
               Publishing a new image automatically deletes the replaced background from Cloudflare R2.
             </p>
           </div>
@@ -708,15 +708,13 @@ export function AdminAppearanceSection({
         )}
       </section>
 
-      {/* ==================== 2. 3D "PORTFOLIO" HEADING COLOUR PICKER ==================== */}
+      {/* ==================== 2. HOME HEADLINE COLOUR PICKER ==================== */}
       <section className="panel p-6 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gold/20 pb-4">
           <div>
-            <h2 className="font-display text-2xl text-gold">3D “PORTFOLIO” Heading Colour</h2>
+            <h2 className="font-display text-2xl text-gold">Home Headline Colour</h2>
             <p className="text-xs text-[#F5EBDD]/75 mt-1 max-w-2xl leading-relaxed">
-              Changes only the dimensional 3D <strong>PORTFOLIO</strong> heading colour on the main
-              scene. Crane, shipping containers, logo, floor, and all other typography remain
-              unchanged.
+              Colour of the large headline on the home page. Everything else stays the same.
             </p>
           </div>
           <span className="px-3 py-1 text-[10px] uppercase tracking-[0.22em] border border-gold/40 bg-black/40 text-gold">
@@ -726,8 +724,8 @@ export function AdminAppearanceSection({
 
         {/* Live Heading Preview Over Current / Draft Background */}
         <div
-          className="relative w-full h-36 sm:h-44 border border-gold/35 overflow-hidden flex items-center justify-center bg-white"
-          aria-label="Live preview of 3D PORTFOLIO heading colour"
+          className="relative w-full h-36 sm:h-44 border border-gold/35 overflow-hidden flex items-center justify-center bg-[#150c1d]"
+          aria-label="Live preview of the home headline colour"
         >
           {headingPreviewBg && (
             <img
@@ -745,13 +743,13 @@ export function AdminAppearanceSection({
               style={{ backgroundColor: draftHex }}
             />
             <span
-              className="font-display font-bold text-4xl sm:text-5xl tracking-[0.24em] select-none"
+              className="font-display font-bold text-4xl sm:text-5xl select-none"
               style={{
                 color: draftHex,
                 textShadow: `2px 2px 0 rgba(0,0,0,0.45), 0 4px 14px rgba(0,0,0,0.22)`,
               }}
             >
-              PORTFOLIO
+              Creative &amp; digital
             </span>
             <span
               className="hidden sm:inline-block h-[2px] w-14"
@@ -776,7 +774,7 @@ export function AdminAppearanceSection({
                 type="color"
                 value={draftHex}
                 onChange={(e) => updateDraftColor(e.target.value)}
-                aria-label="Choose PORTFOLIO heading colour"
+                aria-label="Choose home headline colour"
                 className="w-16 h-12 bg-transparent border border-gold/40 cursor-pointer p-0.5"
               />
               <div className="flex-1">

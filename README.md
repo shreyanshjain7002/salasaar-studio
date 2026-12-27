@@ -1,12 +1,12 @@
 # SALASAR Studio
 
-Official **SALASAR Studio** interactive 3D shipping-container portfolio and full-stack studio platform.
+Official **SALASAR Studio** shipping-container portfolio and full-stack studio platform.
 
 ---
 
 ## Tech Stack
 
-- **Frontend (`frontend/`):** React 18, TypeScript, Vite 7, Three.js, React Three Fiber, Drei, Framer Motion, Tailwind CSS, Lucide React
+- **Frontend (`frontend/`):** React 18, TypeScript, Vite 7, Tailwind CSS, Lucide React
 - **Backend (`backend/`):** Node.js (ES Modules), Express, Helmet, CORS, Dotenv, `pg` (Neon PostgreSQL ready), `@aws-sdk/client-s3` (Cloudflare R2 ready)
 - **Database (`database/`):** Versioned PostgreSQL migrations, schema docs, and seeds
 
@@ -16,7 +16,7 @@ Official **SALASAR Studio** interactive 3D shipping-container portfolio and full
 
 ```text
 SALASAR-STUDIO/
-├── frontend/             # React 18 + Vite 7 + Three.js 3D portfolio & Studio Admin
+├── frontend/             # React 18 + Vite 7 portfolio & Studio Admin
 ├── backend/              # Node.js + Express REST API server
 ├── database/             # PostgreSQL migrations, schema documentation, and seeds
 ├── docs/                 # Architecture, setup, database, R2, API, deployment & handover docs
@@ -34,6 +34,9 @@ SALASAR-STUDIO/
 
 ### Prerequisites
 - **Node.js** `>= 20.0.0` and **npm** `>= 10.0.0`
+
+### Just want to see it?
+Double-click `start-windows.bat` or `start-mac.command`. It builds the site and opens the fast version.
 
 ### 1. Run Frontend (`http://localhost:5173`)
 
@@ -64,6 +67,14 @@ Verify the backend health endpoint:
 ```bash
 curl http://localhost:5000/api/health
 ```
+
+---
+
+## Opening film and container pictures
+
+`frontend/public/film/` holds stills rendered in Blender, so the browser never draws live 3D. `tools/film/` has the
+scripts. To re-render: `pip install bpy pillow numpy`, then `python hero.py l 0:60 60 1 28` (wide),
+`python hero.py p 0:44 44 1 28` (phones), `python svc.py 1,2,3,4,5,6 1 48` (services and crane), `python pack.py`.
 
 ---
 

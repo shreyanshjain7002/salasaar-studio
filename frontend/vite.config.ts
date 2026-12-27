@@ -10,15 +10,4 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          'three-core': ['three'],
-          'r3f-drei': ['@react-three/fiber', '@react-three/drei'],
-          'motion-ui': ['framer-motion', 'lucide-react'],
-        },
-      },
-    },
-  },
 });

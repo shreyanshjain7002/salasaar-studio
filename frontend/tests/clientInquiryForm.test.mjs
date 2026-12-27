@@ -33,24 +33,22 @@ async function loadTsModule(entryRelPath) {
   return mod.exports;
 }
 
-test('ClientInquiryModal renders heading, all 5 required fields, official SALASAR Studio services, and submit button', async () => {
-  const { ClientInquiryModal } = await loadTsModule('src/containers/connect/ClientInquiryModal.tsx');
+test('EnquiryForm renders heading, all 5 required fields, official SALASAR Studio services, and submit button', async () => {
+  const { EnquiryForm } = await loadTsModule('src/site/EnquiryForm.tsx');
   const html = renderToStaticMarkup(
-    React.createElement(ClientInquiryModal, {
+    React.createElement(EnquiryForm, {
       phone: '+91 9636166041',
       email: 'studio@example.com',
-      reducedMotion: true,
-      onClose: () => {},
     }),
   );
 
-  assert.match(html, /Let&#x27;s talk about your project/);
-  assert.match(html, /Full Name/);
-  assert.match(html, /Phone Number/);
-  assert.match(html, /Email Address/);
-  assert.match(html, /Service Interest/);
-  assert.match(html, /Message \/ Project Description/);
-  assert.match(html, /CONTINUE ON WHATSAPP/);
+  assert.match(html, /Tell us about your project/);
+  assert.match(html, /Your name/);
+  assert.match(html, />Phone</);
+  assert.match(html, />Email</);
+  assert.match(html, /What do you need\?/);
+  assert.match(html, /Your project in a few lines/);
+  assert.match(html, /Continue on WhatsApp/);
   assert.match(html, /General Inquiry/);
   assert.match(html, /Video Shooting &amp; Cinematography/);
   assert.match(html, /AI Chatbot Integration/);
@@ -137,7 +135,7 @@ test('the enquiry is handed to WhatsApp or email with every field, and never cla
   assert.equal(mailto.searchParams.get('body'), text);
 
   const modalCode = fs.readFileSync(
-    path.join(frontendRoot, 'src/containers/connect/ClientInquiryModal.tsx'),
+    path.join(frontendRoot, 'src/site/EnquiryForm.tsx'),
     'utf8',
   );
   assert.doesNotMatch(modalCode, /thank you|received your|localStorage|sessionStorage/i);

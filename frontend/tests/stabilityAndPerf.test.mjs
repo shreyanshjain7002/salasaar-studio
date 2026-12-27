@@ -11,159 +11,10 @@ function readSrc(relPath) {
   return fs.readFileSync(path.join(SRC, relPath), 'utf8');
 }
 
-test('Container 07 (AppCubeBlock) never resets animated group position on render/hover and preserves stationary landing', () => {
-  const src = readSrc('containers/connect/AppCubeBlock.tsx');
-
-  // Must NOT pass inline position prop on the useFrame-controlled groupRef (root cause of hover teleport jump)
-  assert.doesNotMatch(
-    src,
-    /<group\s+ref=\{groupRef\}[^>]*\bposition=/,
-    'AppCubeBlock groupRef must not receive a JSX position prop that fights useFrame',
-  );
-
-  // Drop effect must not re-run when responsive positionX/positionZ change
-  assert.match(src, /\}, \[dropped, delayMs, reducedMotion\]\);/);
-
-  // Brand palette colors must be hoisted outside sampleAppColor (no per-vertex new THREE.Color)
-  const sampleFnMatch = src.match(/function sampleAppColor[\s\S]*?^}/m);
-  assert.ok(sampleFnMatch, 'sampleAppColor must exist');
-  assert.doesNotMatch(
-    sampleFnMatch[0],
-    /new THREE\.Color/,
-    'sampleAppColor must reuse pre-allocated THREE.Color constants',
-  );
-
-  // Shared sculpted material & memoization & cursor cleanup on unmount
-  assert.match(src, /SHARED_SCULPTED_LOGO_MATERIAL/);
-  assert.match(src, /export const AppCubeBlock = memo\(/);
-  assert.match(src, /document\.body\.style\.cursor = 'auto'/);
-});
-
-test('Container 07 (DuskOceanEnvironment, ConnectContainer & ConnectModal) uses the dusk harbour, GPU shader waves, and email-only Q&A modal', () => {
-  const oceanSrc = readSrc('containers/connect/DuskOceanEnvironment.tsx');
-  const connectSrc = readSrc('containers/ConnectContainer.tsx');
-  const connectModalSrc = readSrc('components/ConnectModal.tsx');
-  const inquiryModalSrc = readSrc('containers/connect/ClientInquiryModal.tsx');
-  const inquiryApiSrc = readSrc('services/inquiryApi.ts');
-
-  // Wave must run on GPU ShaderMaterial with zero CPU .computeVertexNormals() calls
-  assert.match(oceanSrc, /new THREE\.ShaderMaterial\(/);
-  assert.doesNotMatch(oceanSrc, /\.computeVertexNormals\(/);
-  assert.match(oceanSrc, /export const DuskOceanEnvironment = memo\(/);
-
-  // The whole site shares one dusk harbour, so the old daytime sky must not come back
-  assert.doesNotMatch(oceanSrc, /#2373BC|#4496DC|#125D92/i);
-  assert.doesNotMatch(connectSrc, /#A6D6F4|#C4E5F9/i);
-  assert.match(connectSrc, /<FarShore/);
-
-  // ConnectContainer ContactShadows must be baked (frames={1}) and resolution-capped, and DPR capped at 1.5
-  assert.match(connectSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
-  assert.match(connectSrc, /dpr=\{\[1, 1\.5\]\}/);
-  assert.doesNotMatch(connectSrc, /getTarget=\{\(\) => cameraTarget\}/);
-
-  // ConnectModal replaces ContactPanel invocation with ClientInquiryModal
-  assert.match(connectModalSrc, /<ClientInquiryModal/);
-  assert.doesNotMatch(connectModalSrc, /<ContactPanel|from '@\/containers\/connect\/ContactPanel'/);
-
-  // Container 07 UI & Q&A Modal must strictly follow SALASAAR Royal Burgundy & Antique Gold (zero cyan/navy UI)
-  assert.match(connectModalSrc, /#4A0D16/);
-  assert.match(connectModalSrc, /#D4A63D/);
-  assert.match(connectModalSrc, /#F3CD75/);
-  assert.match(inquiryModalSrc, /#4A0D16/);
-  assert.match(inquiryModalSrc, /#710F1B/);
-  assert.match(inquiryModalSrc, /#D4A63D/);
-  assert.doesNotMatch(connectModalSrc, /#06243E|#0A4E82|#7BE4F8|#6BE0FA|#031F38/);
-  assert.doesNotMatch(inquiryModalSrc, /#06243E|#093254|#7BE4F8|#5AD6F4|#031B30/);
-  // Ocean uses smooth continuous FBM shader (no blocky low-res bump tile or floating reflection ovals)
-  assert.match(oceanSrc, /float waterFbm\(/);
-  assert.doesNotMatch(oceanSrc, /AppBlockWaterReflections|createOceanRippleBumpTexture/);
-
-  // Client Inquiry flow must have ZERO browser storage or database calls
-  for (const src of [inquiryModalSrc, inquiryApiSrc]) {
-    const codeOnly = src.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-    assert.doesNotMatch(codeOnly, /localStorage|sessionStorage|indexedDB|readLocalDatabase/i);
-  }
-});
-
-test('Container 03 (ClientDeckContainer & CargoShipScene) prevents hover/re-render transform snapping and shares geometries', () => {
-  const deckSrc = readSrc('containers/work/ClientDeckContainer.tsx');
-  const shipSrc = readSrc('containers/work/CargoShipScene.tsx');
-  const workSrc = readSrc('containers/WorkContainer.tsx');
-
-  // Animated rootRef group must NEVER receive inline JSX position prop
-  assert.doesNotMatch(
-    deckSrc,
-    /<group\s+ref=\{rootRef\}[^>]*\bposition=/,
-    'ClientDeckContainer rootRef must not receive a JSX position prop that fights useFrame',
-  );
-
-  // Must use useLayoutEffect initialization, React.memo, shared geometry/material pools, and pointer-events-none Html
-  assert.match(deckSrc, /useLayoutEffect\(/);
-  assert.match(deckSrc, /export const ClientDeckContainer = memo\(/);
-  assert.match(deckSrc, /const SHARED_GEO =/);
-  assert.match(deckSrc, /const SHARED_MAT =/);
-  assert.match(deckSrc, /<Html[^>]*pointerEvents:\s*'none'/);
-
-  // CargoShipScene must avoid inline fallback slot arrays and bake ContactShadows
-  assert.match(shipSrc, /const DEFAULT_BAY_SLOT/);
-  assert.match(shipSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
-  assert.match(workSrc, /dpr=\{\[1, 1\.5\]\}/);
-});
-
-test('Main 3D Depot (PortfolioDepotScene, materials, PortEnvironment, CameraController) fixes hover snaps and instances repeated geometry', () => {
-  const depotSrc = readSrc('three/PortfolioDepotScene.tsx');
-  const materialsSrc = readSrc('three/materials.tsx');
-  const portSrc = readSrc('three/PortEnvironment.tsx');
-  const camSrc = readSrc('three/CameraController.tsx');
-
-  // Crane & hero containers must not carry inline position props on useFrame-animated refs
-  assert.doesNotMatch(depotSrc, /<group ref=\{bridgeRef\}[^>]*position=/);
-  assert.doesNotMatch(depotSrc, /<group ref=\{carriageRef\}[^>]*position=/);
-  assert.doesNotMatch(depotSrc, /<group ref=\{gripHeadRef\}[^>]*position=/);
-  assert.doesNotMatch(depotSrc, /<group ref=\{leftArmRef\}[^>]*position=/);
-  assert.doesNotMatch(depotSrc, /<group ref=\{rightArmRef\}[^>]*position=/);
-  assert.doesNotMatch(
-    depotSrc,
-    /containerRefs\.current\[slot\.id\] = el;[\s\S]{0,120}\bposition=\[/,
-    'Hero container groups must not pass inline JSX position props that snap lifted containers on hover',
-  );
-
-  // The yard renders only when something moves
-  assert.match(depotSrc, /frameloop="demand"/);
-  assert.match(depotSrc, /invalidate\(/);
-
-  // GPU instancing in materials.tsx and preserved foreground in PortEnvironment.tsx
-  assert.match(materialsSrc, /<instancedMesh/);
-  assert.match(materialsSrc, /export const ShippingContainerMesh = memo\(/);
-  assert.match(materialsSrc, /export const StudioLighting = memo\(/);
-  assert.match(portSrc, /export const PortEnvironment = memo\(/);
-  assert.doesNotMatch(portSrc, /DaylightSkyAndClouds|OceanContainerShip|DistantSTSCrane|HarborSeagulls/);
-  assert.match(portSrc, /PortWorker/);
-  assert.match(portSrc, /DockForkliftAndCrates/);
-  assert.match(portSrc, /createConcreteDockTextures/);
-
-  // Main depot dusk-sky default, no blue fog, zero-lag GPU-composited HTML backdrop behind transparent WebGL canvas, and dynamic PORTFOLIO heading colour
-  assert.match(depotSrc, /yard-sky/);
-  assert.match(depotSrc, /alpha: true/);
-  assert.doesNotMatch(depotSrc, /<fog attach="fog"/);
-  assert.doesNotMatch(depotSrc, /<color attach="background"/, 'Transparent WebGL canvas allows zero-lag MainPageBackdropLayer behind 3D foreground');
-  assert.match(depotSrc, /<MainPageBackdropLayer\b/);
-  assert.match(depotSrc, /preloader\.decode/);
-  assert.match(depotSrc, /object-cover/);
-  assert.doesNotMatch(depotSrc, /camera\.position\.x \* 0\.5|generateMipmaps = true/);
-  assert.match(depotSrc, /w-screen h-screen h-\[100svh\] overflow-hidden/);
-  assert.match(depotSrc, /deriveHeadingPalette/);
-
-  // CameraController delta clamp & convergence early-return
-  assert.match(camSrc, /Math\.min\(rawDelta, 0\.05\)/);
-  assert.match(camSrc, /distanceToSquared/);
-});
-
-test('Main Page Appearance admin tab and Studio logo preservation remain intact', () => {
+test('Main Page Appearance admin settings still drive the home page', () => {
   const adminSrc = readSrc('pages/AdminDashboard.tsx');
   const appearanceSrc = readSrc('components/AdminAppearanceSection.tsx');
-  const studioSrc = readSrc('containers/StudioContainer.tsx');
-  const storySrc = readSrc('containers/studio/ExploreOurStory.tsx');
+  const heroSrc = readSrc('site/Hero.tsx');
 
   // Admin Appearance section integrated into existing authenticated dashboard
   assert.match(adminSrc, /id: 'appearance', label: 'Main Page Appearance'/);
@@ -172,18 +23,16 @@ test('Main Page Appearance admin tab and Studio logo preservation remain intact'
   assert.match(appearanceSrc, /emitDataRefresh\(\)/);
   assert.match(appearanceSrc, /Remove & Restore Default/);
 
-  // SALASAR Studio brand logo preserved in Container 01 About / Studio & completely independent of Neon/Admin APIs
-  assert.match(studioSrc, /STUDIO_LOGO_PATH/);
-  assert.match(storySrc, /STUDIO_LOGO_PATH/);
-  assert.doesNotMatch(studioSrc, /from '@\/lib\/data'|useStudioProfile|useSiteSetting|useContactDetails/);
-  assert.doesNotMatch(storySrc, /from '@\/lib\/data'|useStudioProfile|useSiteSetting|useContactDetails/);
+  // Both admin settings still reach the public home page
+  assert.match(heroSrc, /appearance\.portfolioHeadingColor/);
+  assert.match(heroSrc, /appearance\.background\?\.url/);
+
+
 });
 
 test('Official client display names, canonical slugs, and Container 07 contact email are standardized portfolio-wide', () => {
   const fallbackSrc = readSrc('lib/fallbackData.ts');
-  const logosSrc = readSrc('containers/corridor/clientLogos.ts');
   const connectConfigSrc = readSrc('containers/connect/connectConfig.ts');
-  const connectModalSrc = readSrc('components/ConnectModal.tsx');
 
   // All 10 official client names & canonical slugs match Neon seed
   assert.match(fallbackSrc, /name:\s*'Kalyan Medicare',\s*slug:\s*'kalyan-medicare'/);
@@ -197,14 +46,9 @@ test('Official client display names, canonical slugs, and Container 07 contact e
   assert.match(fallbackSrc, /name:\s*'Nakhrali Restaurant',\s*slug:\s*'nakhrali-restaurant'/);
   assert.match(fallbackSrc, /name:\s*'15 AD',\s*slug:\s*'15-ad'/);
 
-  assert.match(logosSrc, /clientName:\s*'Gupta Industries'/);
-  assert.match(logosSrc, /clientName:\s*'Argha Designers'/);
-  assert.match(logosSrc, /clientName:\s*"Osiya by Bafna's"/);
-  assert.match(logosSrc, /clientName:\s*'Rajgharana'/);
-  assert.match(logosSrc, /clientName:\s*'Nakhrali Restaurant'/);
 
-  // Zero outdated display names in fallbackData or clientLogos
-  for (const src of [fallbackSrc, logosSrc]) {
+  // Zero outdated display names in fallbackData
+  for (const src of [fallbackSrc]) {
     assert.doesNotMatch(src, /'Gupta Industry'/);
     assert.doesNotMatch(src, /'Argha Designer'/);
     assert.doesNotMatch(src, /"Oriya & by Bafna's"/);
@@ -218,63 +62,6 @@ test('Official client display names, canonical slugs, and Container 07 contact e
     assert.match(src, /salasar\.studioo@gmail\.com/);
     assert.doesNotMatch(src, /salasarstudioo@gmail\.com/);
   }
-});
-
-test('Container 03 (Our Work) enforces two-level 10-client layout, 360-degree orbit exploration, and 25/75 showcase', () => {
-  const workConfigSrc = readSrc('containers/work/workConfig.ts');
-  const vesselSrc = readSrc('containers/work/RealisticCargoVessel.tsx');
-  const shipSrc = readSrc('containers/work/CargoShipScene.tsx');
-  const workSrc = readSrc('containers/WorkContainer.tsx');
-  const showcaseSrc = readSrc('containers/work/ClientShowcaseModal.tsx');
-
-  // Exact two-level 10-client placement: 5 Upper (Y=2.75, Z=-1.75) + 5 Lower (Y=1.13, Z=+1.75)
-  assert.match(workConfigSrc, /export const LOWER_LEVEL_Y = 1\.13/);
-  assert.match(workConfigSrc, /export const UPPER_LEVEL_Y = 2\.75/);
-  assert.match(workConfigSrc, /export const UPPER_ROW_Z = -1\.75/);
-  assert.match(workConfigSrc, /export const LOWER_ROW_Z = 1\.75/);
-  const upperSlots = workConfigSrc.match(/\[CLIENT_BAY_XS\[\d\], UPPER_LEVEL_Y, UPPER_ROW_Z\]/g) ?? [];
-  const lowerSlots = workConfigSrc.match(/\[CLIENT_BAY_XS\[\d\], LOWER_LEVEL_Y, LOWER_ROW_Z\]/g) ?? [];
-  assert.equal(upperSlots.length, 5, 'Upper level must define exactly 5 primary client containers (01–05)');
-  assert.equal(lowerSlots.length, 5, 'Lower level must define exactly 5 primary client containers (06–10)');
-
-  // Supporting non-interactive cargo layer directly underneath Upper Level Clients 01–05
-  assert.match(vesselSrc, /for \(let b = 0; b < CLIENT_BAY_XS\.length; b\+\+\)/);
-  assert.match(vesselSrc, /x:\s*CLIENT_BAY_XS\[b\],[\s\S]*?y:\s*LOWER_LEVEL_Y,[\s\S]*?z:\s*UPPER_ROW_Z/);
-  assert.match(vesselSrc, /export const RealisticCargoVessel = memo\(/);
-
-  // Full 360-degree OrbitControls with touch support, anti-clip clamping, and camera presets
-  assert.match(shipSrc, /<OrbitControls/);
-  assert.match(shipSrc, /minAzimuthAngle=\{-Infinity\}/);
-  assert.match(shipSrc, /maxAzimuthAngle=\{Infinity\}/);
-  assert.match(shipSrc, /ONE:\s*THREE\.TOUCH\.ROTATE/);
-  assert.match(shipSrc, /TWO:\s*THREE\.TOUCH\.DOLLY_PAN/);
-  assert.match(shipSrc, /function clampCameraAndTarget\(/);
-  assert.match(shipSrc, /enabled=\{!selectionLocked\}/);
-
-  // Explicit camera preset buttons preserved; bottom manifest & upper-left instruction ribbon removed
-  assert.match(workSrc, /Side view/);
-  assert.match(workSrc, /From above/);
-  assert.match(workSrc, /Reset view/);
-  assert.doesNotMatch(workSrc, /Ten primary client containers/);
-  assert.doesNotMatch(workSrc, /Drag to orbit 360/);
-
-  // Approved white upper hull (#F4F1EA), Royal Crimson lower hull (#8B1220), and enamel 10-colour containers
-  assert.match(vesselSrc, /#F4F1EA/);
-  assert.match(vesselSrc, /#8B1220/);
-  for (const hex of ['#1F5FA0', '#1F7A66', '#C2551F', '#12664A', '#A3121D', '#5E2F94', '#A62A62', '#D0931B', '#1C7F86']) {
-    assert.match(workConfigSrc, new RegExp(hex, 'i'), `Missing vibrant container color ${hex}`);
-  }
-
-  // 25/75 desktop client showcase preserved (3/12 left visual gallery, 9/12 right client details & video gallery)
-  assert.match(showcaseSrc, /lg:col-span-3/);
-  assert.match(showcaseSrc, /lg:col-span-9/);
-  assert.match(showcaseSrc, /Upper Deck[\s\S]*Lower Deck/);
-
-  // Container 03 shares the site's dusk sky and sea
-  const envSrc = readSrc('containers/work/OceanSunsetEnvironment.tsx');
-  assert.doesNotMatch(envSrc, /DistantHorizonPortMachinery/);
-  assert.doesNotMatch(envSrc, /sunCore|sunHalo|horizonWarm/);
-  assert.match(envSrc, /<color attach="background" args=\{\['#3A0D14'\]\} \/>/);
 });
 
 test('Client Project form keeps Client (Neon records) and Platform (Instagram, YouTube, etc.) strictly separate with all 8 fields', () => {
@@ -299,147 +86,9 @@ test('Client Project form keeps Client (Neon records) and Platform (Instagram, Y
   assert.match(adminSrc, /aria-label="Publication Status"/);
 });
 
-test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.ts prevent render churn and enforce scene architecture', () => {
-  const servicesSrc = readSrc('containers/ServicesContainer.tsx');
-  const serviceDetailSrc = readSrc('containers/services/ServiceDetailPage.tsx');
-  const workflowSrc = readSrc('containers/process/WorkflowEcosystemScene.tsx');
-  const workflowContainerSrc = readSrc('containers/WorkflowContainer.tsx');
-  const earthSrc = readSrc('containers/process/EarthSpaceBackdrop.tsx');
-  const processContentSrc = readSrc('containers/process/processContent.ts');
-  const dataSrc = readSrc('lib/data.ts');
-
-  // ServicesContainer ExhibitionDisplayBooth must not pass inline rotation fighting useFrame sway
-  assert.doesNotMatch(servicesSrc, /<group ref=\{boothRef\}[^>]*rotation=/);
-  assert.match(servicesSrc, /const ExhibitionDisplayBooth = memo\(/);
-
-  // Container 02 visual upgrade: Service 1-5, full-page burgundy, pure burgundy floor, golden bg particles, fixed no-zoom camera
-  assert.match(servicesSrc, /Service \$\{Number\(asset\.displayNumber\)\}/);
-  assert.doesNotMatch(servicesSrc, /DISPLAY \$\{asset\.displayNumber\}/);
-  assert.doesNotMatch(servicesSrc, /FIVE-DISPLAY EXHIBITION/);
-  assert.doesNotMatch(servicesSrc, /Select Any Display/);
-  assert.doesNotMatch(servicesSrc, /Sparkles/);
-  assert.doesNotMatch(servicesSrc, /#0E0406|#1A0508|#0D0608/);
-  assert.match(servicesSrc, /<color attach="background" args=\{\['#1C060B'\]\} \/>/);
-  assert.match(servicesSrc, /color="#3A0A13"/);
-  assert.match(servicesSrc, /envMapIntensity=\{0\.14\}/);
-  assert.match(servicesSrc, /<ExhibitionBackgroundParticles /);
-  assert.match(servicesSrc, /addEventListener\('wheel', blockZoom/);
-  assert.match(servicesSrc, /addEventListener\('touchmove', blockPinchTouch/);
-  assert.doesNotMatch(servicesSrc, /OrbitControls/);
-  assert.match(servicesSrc, /position: \[0, 2\.0, 21\.5\]/);
-  assert.match(servicesSrc, /position: \[0, 2\.4, 30\.0\]/);
-
-  // Container 02 centred Service Detail Modal (keeps exhibition visible behind modal)
-  assert.match(serviceDetailSrc, /max-w-\[1150px\]/);
-  assert.match(serviceDetailSrc, /backdrop-blur-\[6px\]/);
-  assert.doesNotMatch(serviceDetailSrc, /w-screen h-\[100dvh\]/);
-  assert.match(serviceDetailSrc, /BACK TO EXHIBITION/);
-  assert.match(serviceDetailSrc, /Service \{Number\(asset\.displayNumber\)\}/);
-  assert.match(serviceDetailSrc, /OUR SERVICES/);
-  assert.match(serviceDetailSrc, /onClick=\{onReturnToExhibition\}/);
-  assert.match(serviceDetailSrc, /e\.stopPropagation\(\)/);
-
-  // Container 04: SINGLE crisp static local Earth image (/assets/earth/earth-night.webp) behind transparent 3D scene
-  // + static upper-sky starfield + stationary central 3D Moon with embossed borderless SALASAR logo + 5 independent floating islands
-  const moonSrc = readSrc('containers/process/CentralMoon3D.tsx');
-  const islandsSrc = readSrc('containers/process/WorkflowIslands3D.tsx');
-  assert.match(workflowSrc, /<EarthSpaceBackdrop \/>/);
-  assert.match(workflowSrc, /<StaticDeepSpaceStarfield /);
-  assert.match(workflowSrc, /alpha: true/);
-  assert.doesNotMatch(workflowSrc, /<color attach="background"/, 'Transparent WebGL canvas must not paint an opaque background over earth-night.webp');
-  assert.match(workflowSrc, /<StationaryCentralMoon /);
-  assert.doesNotMatch(workflowSrc, /GoldenRadialBridge|StationaryCentralHub/);
-  assert.doesNotMatch(islandsSrc, /GoldenRadialBridge|StationaryCentralHub/);
-  assert.match(moonSrc, /moon-lroc-nasa\.webp/);
-  assert.match(moonSrc, /salasar-logo-transparent\.webp/);
-  assert.match(moonSrc, /position=\{\[0, 0\.35, 0\]\} scale=\{0\.7\}/);
-  assert.match(moonSrc, /color="#F4F5F7"/);
-  assert.match(moonSrc, /color="#F8FAFC"/);
-  assert.doesNotMatch(moonSrc, /useFrame\(/, 'Central 3D Moon must remain completely stationary');
-  assert.doesNotMatch(moonSrc, /boxGeometry|cylinderGeometry/, 'Central Moon must have no rectangular logo frame or pedestal');
-  for (const processAsset of [
-    'assets/earth/earth-night.webp',
-    'assets/process/moon-lroc-nasa.webp',
-    'assets/process/salasar-logo-transparent.webp',
-  ]) {
-    const assetDiskPath = path.resolve(__dirname, '..', 'public', processAsset);
-    assert.equal(fs.existsSync(assetDiskPath), true, `Missing Container 04 asset on disk: ${assetDiskPath}`);
-    assert.ok(fs.statSync(assetDiskPath).size > 0, `Empty Container 04 asset on disk: ${assetDiskPath}`);
-  }
-  for (const obsoleteEarthAsset of [
-    'assets/process/earth-night-nasa.jpg',
-    'assets/process/earth-blue-marble-nasa.jpg',
-  ]) {
-    const obsoletePath = path.resolve(__dirname, '..', 'public', obsoleteEarthAsset);
-    assert.equal(fs.existsSync(obsoletePath), false, `Obsolete Earth texture must be deleted: ${obsoletePath}`);
-  }
-  assert.match(workflowSrc, /dpr=\{\[1, 1\.5\]\}/);
-  assert.match(workflowSrc, /ECOSYSTEM_SCALE/);
-  assert.match(workflowSrc, /addEventListener\('wheel', blockZoom/);
-  assert.doesNotMatch(workflowSrc, /OrbitControls/);
-  assert.doesNotMatch(workflowSrc, /<ContactShadows/);
-  assert.match(earthSrc, /\/assets\/earth\/earth-night\.webp/);
-  assert.match(earthSrc, /object-cover/);
-  assert.doesNotMatch(earthSrc, /sphereGeometry/, 'Must not render a second 3D Earth sphere over earth-night.webp');
-  assert.doesNotMatch(earthSrc, /useFrame\(|http:\/\/|https:\/\//, 'EarthSpaceBackdrop and starfield must stay static and local-only');
-  assert.doesNotMatch(
-    earthSrc,
-    /ATMOSPHERE_VERTEX_SHADER|atmoMat|atmoColor|AdditiveBlending|earth-night-nasa|earth-blue-marble-nasa/,
-    'EarthSpaceBackdrop must render only the sharp local earth-night.webp without extra blue halos or old NASA sphere textures',
-  );
-  const workflowContainerCode = workflowContainerSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-  assert.doesNotMatch(workflowContainerCode, /Island 01|Zone 01|Previous|Next|ChevronLeft|ChevronRight/);
-
-  // Container 04 finalized Section 13 stage headlines preserved verbatim
-  assert.match(processContentSrc, /Every great journey starts with an idea\./);
-  assert.match(processContentSrc, /Planning today\. Building tomorrow\./);
-  assert.match(processContentSrc, /Turning imagination into reality\./);
-  assert.match(processContentSrc, /Excellence is in the details\./);
-  assert.match(processContentSrc, /Launching ideas\. Creating impact\./);
-
-  // Container 04 information panel renders the 5 exact stage images with object-contain and all files exist on disk
-  const processPanelSrc = readSrc('containers/process/ProcessStagePanel.tsx');
-  assert.match(processPanelSrc, /object-contain/);
-  assert.match(processPanelSrc, /src=\{stage\.imagePath\}/);
-  assert.doesNotMatch(processPanelSrc, /StageArchitecturalIllustration|3D Island Visual Elements/);
-  // Container 04 user-facing terminology uses "Zone" / "Zones" (never "Island" / "Islands")
-  assert.match(islandsSrc, /`ZONE \$\{spec\.numberLabel\}`/);
-  assert.doesNotMatch(islandsSrc, /`ISLAND \$\{spec\.numberLabel\}`/);
-  assert.match(processPanelSrc, /ZONE \{stage\.numberLabel\}/);
-  assert.match(processPanelSrc, /Return to 3D Zones/);
-  assert.match(processPanelSrc, /alt=\{`Zone \$\{stage\.numberLabel\} — \$\{stage\.title\}`\}/);
-  assert.match(processPanelSrc, /aria-label=\{`Zone \$\{stage\.numberLabel\} — \$\{stage\.title\}`\}/);
-  assert.match(processPanelSrc, /aria-label="Close zone panel and return to floating workflow zones"/);
-  assert.doesNotMatch(
-    processPanelSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''),
-    /ISLAND \{stage\.numberLabel\}|Island \$\{stage\.numberLabel\}|Return to 3D Islands|Close island panel|floating workflow islands/,
-  );
-  const expectedProcessImages = [
-    ['discovery', '/assets/process/discovery.webp'],
-    ['strategy-planning', '/assets/process/strategy.webp'],
-    ['design-development', '/assets/process/design-development.webp'],
-    ['testing-refinement', '/assets/process/testing-refinement.webp'],
-    ['launch-growth', '/assets/process/launch-growth.webp'],
-  ];
-  for (const [stageId, relUrl] of expectedProcessImages) {
-    assert.match(
-      processContentSrc,
-      new RegExp(`id: '${stageId}'[\\s\\S]*?imagePath: '${relUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}'`),
-      `Expected ${stageId} to map to ${relUrl}`,
-    );
-    const diskPath = path.resolve(__dirname, '..', 'public', relUrl.replace(/^\//, ''));
-    assert.equal(fs.existsSync(diskPath), true, `Missing process stage image on disk: ${diskPath}`);
-    assert.ok(fs.statSync(diskPath).size > 0, `Empty process stage image on disk: ${diskPath}`);
-  }
-
-  // data.ts must cache local fallback DB to prevent spurious re-renders across status transitions
-  assert.match(dataSrc, /function getCachedLocalDatabase\(/);
-  assert.match(dataSrc, /localRevision/);
-});
-
 test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_published, and prevent duplicate embeds', () => {
-  const achSrc = readSrc('containers/hub/AchievementsSection.tsx');
-  const dashSrc = readSrc('containers/hub/DashboardSection.tsx');
+  const achSrc = readSrc('site/MostWatched.tsx');
+  const dashSrc = readSrc('site/Behind.tsx');
   const dataSrc = readSrc('lib/data.ts');
   const embedSrc = readSrc('utils/mediaEmbed.ts');
   const adminSrc = readSrc('pages/AdminDashboard.tsx');
@@ -472,9 +121,9 @@ test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_
   assert.doesNotMatch(achSrc, /public\/media\/achievements/);
 
   // DashboardSection connects to all three Neon analytics sources (studio_metrics, studio_metric_history, studio_platform_metrics)
-  assert.match(dashSrc, /RoyalDualSeriesChart/);
-  assert.match(dashSrc, /studio_metric_history/);
-  assert.match(dashSrc, /studio_platform_metrics/);
+  assert.match(dashSrc, /useStudioMetrics\(\)/);
+  assert.match(dashSrc, /useStudioMetricHistory\(\)/);
+  assert.match(dashSrc, /useStudioPlatformMetrics\(\)/);
   // Visitors never see database or admin wording
   assert.doesNotMatch(dashSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), /Neon|Studio Admin|Live DB/);
 });
@@ -526,14 +175,7 @@ test('Application performance optimizations preserve lazy embeds, upload cancell
 });
 
 test('Containers 01, 02, and 04 are completely static and decoupled from Neon, backend APIs, and Admin editing', () => {
-  const staticFrontendFiles = [
-    'containers/StudioContainer.tsx',
-    'containers/studio/ExploreOurStory.tsx',
-    'containers/ServicesContainer.tsx',
-    'containers/services/ServiceDetailPage.tsx',
-    'containers/WorkflowContainer.tsx',
-    'containers/process/ProcessStagePanel.tsx',
-  ];
+  const staticFrontendFiles = ['site/Studio.tsx', 'site/Services.tsx', 'site/Process.tsx'];
 
   for (const rel of staticFrontendFiles) {
     const src = readSrc(rel);
@@ -571,4 +213,36 @@ test('Containers 01, 02, and 04 are completely static and decoupled from Neon, b
     );
   }
   assert.doesNotMatch(backendAdminRoutes, /\/studio-profile|\/service-categories|\/services|\/process-stages/);
+});
+
+test('The public site ships no live 3D, and every film still the player asks for exists', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8'));
+  for (const dep of ['three', '@react-three/fiber', '@react-three/drei']) {
+    assert.equal(pkg.dependencies[dep], undefined, `${dep} would bring live 3D back`);
+  }
+  const film = path.resolve(__dirname, '..', 'public', 'film');
+  const sources = [...readSrc('site/film.ts').matchAll(/dir: '\/film\/(\w+)', count: (\d+)/g)];
+  assert.equal(sources.length, 2);
+  for (const [, dir, count] of sources) {
+    let total = 0;
+    for (let i = 0; i < Number(count); i += 1) {
+      const file = path.join(film, dir, `${String(i).padStart(3, '0')}.webp`);
+      assert.ok(fs.existsSync(file), `missing ${file}`);
+      total += fs.statSync(file).size;
+    }
+    assert.ok(total < 5_000_000, `${dir} film is ${total} bytes; keep it under 5 MB`);
+  }
+  for (const name of ['service-1', 'service-2', 'service-3', 'service-4', 'service-5', 'crane', 'closing-wide', 'closing-tall']) {
+    assert.ok(fs.existsSync(path.join(film, `${name}.webp`)), `missing ${name}.webp`);
+  }
+});
+
+test('Scroll animation goes idle once it settles and the process copy is preserved', () => {
+  assert.match(readSrc('site/scroll.ts'), /raf = current === goal[\s\S]*\? 0 : requestAnimationFrame\(tick\)/);
+  assert.match(readSrc('site/film.ts'), /bitmap\.close\(\)/);
+  const content = readSrc('containers/process/processContent.ts');
+  for (const line of ['Every great journey starts with an idea.', 'Planning today. Building tomorrow.', 'Turning imagination into reality.', 'Excellence is in the details.', 'Launching ideas. Creating impact.']) {
+    assert.ok(content.includes(line), line);
+  }
+  assert.match(readSrc('lib/data.ts'), /function getCachedLocalDatabase\(/);
 });

@@ -12,4 +12,6 @@ if [ ! -d node_modules ]; then
   echo "First run: installing. This happens only once."
   npm install || { read -r -p "Install failed. Check your internet connection. Press Enter to close."; exit 1; }
 fi
-npm run dev -- --open
+echo "Preparing the site, about 10 seconds..."
+npm run build || { read -r -p "Build failed. Send a photo of this window. Press Enter to close."; exit 1; }
+npm run preview -- --port 5173 --open

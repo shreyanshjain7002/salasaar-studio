@@ -224,7 +224,7 @@ export function SalasarNativeReelPlayer({
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#710F1B]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] rounded-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#710F1B]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] rounded-sm transition-colors"
           >
             <RotateCcw size={12} />
             <span>Retry Playback</span>
@@ -370,7 +370,7 @@ export function SalasarNativeReelPlayer({
                   <RotateCcw size={13} />
                 </button>
 
-                <span className="ml-1 text-[10px] font-medium tabular-nums tracking-[0.06em] text-[#F5EBDD]/85">
+                <span className="ml-1 text-[11px] font-medium tabular-nums tracking-[0.06em] text-[#F5EBDD]/85">
                   {formatMediaTime(currentTime)} / {formatMediaTime(duration)}
                 </span>
               </div>

@@ -38,10 +38,10 @@ function StageVisualFrame({
       className="relative border border-[#D4A63D]/65 rounded-sm p-3.5 sm:p-4 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_24px_rgba(212,166,61,0.14)] flex flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <span className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/55 rounded-sm">
+        <span className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/55 rounded-sm">
           ZONE {stage.numberLabel}
         </span>
-        <span className="text-[10px] uppercase tracking-[0.22em] text-[#D4A63D] truncate">
+        <span className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D] truncate">
           {stage.shapeLabel}
         </span>
       </div>
@@ -135,7 +135,7 @@ export function ProcessStagePanel({
       {/* Sticky Top Panel Bar */}
       <header className="relative z-20 w-full flex items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 py-4 border-b border-[#D4A63D]/35 bg-[#180609]/95 backdrop-blur-md flex-shrink-0">
         <div className="min-w-0">
-          <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+          <p className="text-[11px] sm:text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
             04 / OUR PROCESS · ZONE {stage.numberLabel} OF 0{total}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl text-[#F5EBDD] leading-tight truncate mt-0.5">
@@ -213,7 +213,7 @@ export function ProcessStagePanel({
                         <CheckCircle2 size={15} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block text-[10px] uppercase tracking-[0.22em] text-[#D4A63D]">
+                        <span className="block text-[11px] uppercase tracking-[0.22em] text-[#D4A63D]">
                           Step 0{idx + 1}
                         </span>
                         <span className="block text-sm font-medium text-[#F5EBDD]">
@@ -246,7 +246,7 @@ export function ProcessStagePanel({
         <button
           type="button"
           onClick={onClose}
-          className="text-[10px] uppercase tracking-[0.28em] text-[#F5EBDD]/75 hover:text-[#F3CD75] transition-colors"
+          className="text-[11px] uppercase tracking-[0.28em] text-[#F5EBDD]/75 hover:text-[#F3CD75] transition-colors"
         >
           Return to 3D Zones
         </button>

@@ -2,8 +2,6 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertCircle,
-  CheckCircle2,
-  Loader2,
   Mail,
   MessageSquare,
   Phone,
@@ -17,12 +15,17 @@ import {
   STATIC_SERVICE_CATEGORIES,
 } from '@/containers/services/staticServices';
 import {
-  INQUIRY_TEMPORARY_SUBMIT_MESSAGE,
+  buildInquiryText,
+  buildMailtoUrl,
+  buildWhatsAppUrl,
   validateClientInquiryForm,
   type InquiryFieldErrors,
 } from '@/services/inquiryApi';
 
 export interface ClientInquiryModalProps {
+  /** Studio number and address the enquiry is addressed to. */
+  phone: string;
+  email: string;
   reducedMotion: boolean;
   onClose: () => void;
 }
@@ -31,40 +34,33 @@ const MAX_MESSAGE_LENGTH = 3000;
 
 /**
  * Container 07 — Luxury Royal Burgundy & Antique Gold Client Inquiry / Q&A Modal.
- * Follows the exact SALASAAR Studio identity (#4A0D16, #710F1B, #180609, #D4A63D, #F3CD75, #F5EBDD).
+ * Follows the exact SALASAR Studio identity (#4A0D16, #710F1B, #180609, #D4A63D, #F3CD75, #F5EBDD).
  *
  * Strict guarantees:
  * - Zero database or browser-storage persistence (in-memory React state only).
- * - Service Interest options derive directly from SALASAAR Studio's finalized service catalog.
- * - Prevents duplicate submissions and preserves form values on error for easy retry.
+ * - Service Interest options derive directly from SALASAR Studio's finalized service catalog.
+ * - Hands the message to WhatsApp or email; form values are kept so the visitor can go back.
  */
-export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModalProps) {
+export function ClientInquiryModal({
+  phone: studioPhone,
+  email: studioEmail,
+  reducedMotion,
+  onClose,
+}: ClientInquiryModalProps) {
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [serviceInterest, setServiceInterest] = useState('General Inquiry');
   const [message, setMessage] = useState('');
-  const honeypotRef = useRef<HTMLInputElement>(null); // Dedicated non-autofillable honeypot ref
 
   const [fieldErrors, setFieldErrors] = useState<InquiryFieldErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [handoff, setHandoff] = useState<{ whatsapp: string; mailto: string } | null>(null);
 
-  const submittingLockRef = useRef(false);
-  const submitTimerRef = useRef<number | null>(null);
   const firstInputRef = useRef<HTMLInputElement>(null);
-  const closeAfterSuccessRef = useRef<HTMLButtonElement>(null);
+  const whatsappRef = useRef<HTMLAnchorElement>(null);
 
-  useEffect(() => {
-    return () => {
-      if (submitTimerRef.current !== null) {
-        window.clearTimeout(submitTimerRef.current);
-      }
-    };
-  }, []);
-
-  // Build grouped service options strictly from the actual SALASAAR Studio service catalog
+  // Build grouped service options strictly from the actual SALASAR Studio service catalog
   const serviceGroups = useMemo(() => {
     return STATIC_SERVICE_CATEGORIES.map((category) => ({
       category,
@@ -77,10 +73,8 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
   }, []);
 
   useEffect(() => {
-    if (submitted) {
-      closeAfterSuccessRef.current?.focus();
-    }
-  }, [submitted]);
+    if (handoff) whatsappRef.current?.focus();
+  }, [handoff]);
 
   const clearFieldError = (field: keyof InquiryFieldErrors) => {
     setFieldErrors((prev) => {
@@ -91,11 +85,8 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
     });
   };
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
-    // Prevent accidental double-click / concurrent duplicate submissions
-    if (submittingLockRef.current || submitting) return;
 
     const payload = {
       fullName,
@@ -103,7 +94,6 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
       email,
       serviceInterest,
       message,
-      salasar_hp_token: honeypotRef.current?.value ?? '',
     };
 
     const validationErrors = validateClientInquiryForm(payload);
@@ -113,18 +103,16 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
       return;
     }
 
-    submittingLockRef.current = true;
-    setSubmitting(true);
     setFieldErrors({});
     setSubmitError(null);
 
-    // Frontend-only mode: no email, API, database, or browser-storage submission yet
-    submitTimerRef.current = window.setTimeout(() => {
-      submitTimerRef.current = null;
-      submittingLockRef.current = false;
-      setSubmitting(false);
-      setSubmitted(true);
-    }, 220);
+    const text = buildInquiryText(payload);
+    const whatsapp = buildWhatsAppUrl(studioPhone, text);
+    window.open(whatsapp, '_blank', 'noopener,noreferrer');
+    setHandoff({
+      whatsapp,
+      mailto: buildMailtoUrl(studioEmail, `Project enquiry: ${serviceInterest}`, text),
+    });
   };
 
   return (
@@ -138,7 +126,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
       aria-modal="true"
       aria-labelledby="client-inquiry-heading"
       onClick={(e) => {
-        if (e.target === e.currentTarget && !submitting) onClose();
+        if (e.target === e.currentTarget) onClose();
       }}
     >
       <motion.div
@@ -155,7 +143,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
         {/* Metallic Antique Gold Top Shimmer Bar */}
         <div className="h-1 w-full bg-gradient-to-r from-[#8F641D] via-[#F3CD75] to-[#8F641D]" />
 
-        {submitted ? (
+        {handoff ? (
           <div className="p-6 sm:p-9 text-center space-y-5">
             <div className="flex justify-end -mt-1 -mr-1">
               <button
@@ -169,12 +157,12 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
             </div>
 
             <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-b from-[#710F1B] to-[#4A0D16] border border-[#F3CD75]/85 flex items-center justify-center shadow-[0_0_32px_rgba(212,166,61,0.38)]">
-              <CheckCircle2 size={32} className="text-[#F3CD75]" />
+              <MessageSquare size={32} className="text-[#F3CD75]" />
             </div>
 
             <div className="space-y-2.5 max-w-md mx-auto">
               <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] font-semibold">
-                SALASAAR STUDIO · INQUIRY FORM
+                ONE STEP LEFT
               </p>
               <h2
                 id="client-inquiry-heading"
@@ -184,32 +172,44 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
                     'linear-gradient(180deg, #FFF5D6 0%, #F3CD75 52%, #D4A63D 100%)',
                 }}
               >
-                THANK YOU FOR REACHING OUT!
+                SEND IT ON WHATSAPP
               </h2>
               <p className="text-sm sm:text-[15px] leading-relaxed text-[#F5EBDD]/90">
-                {INQUIRY_TEMPORARY_SUBMIT_MESSAGE}
+                Your message is written out in WhatsApp. Press send there to reach us. If WhatsApp
+                didn&apos;t open, use one of these:
               </p>
             </div>
 
-            <div className="pt-2">
-              <button
-                ref={closeAfterSuccessRef}
-                type="button"
-                onClick={onClose}
-                className="inline-flex items-center justify-center gap-2 px-8 py-3 rounded-sm text-xs font-bold uppercase tracking-[0.22em] text-[#4A0D16] bg-gradient-to-b from-[#F3CD75] via-[#DFB048] to-[#C28D28] hover:brightness-105 shadow-[0_12px_28px_rgba(212,166,61,0.34)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+            <div className="flex flex-col items-stretch justify-center gap-3 pt-2 sm:flex-row">
+              <a
+                ref={whatsappRef}
+                href={handoff.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-brand focus-ring"
               >
-                <span>Close</span>
-              </button>
+                Open WhatsApp
+              </a>
+              <a href={handoff.mailto} className="btn-brand-outline focus-ring">
+                Send by email
+              </a>
             </div>
+            <button
+              type="button"
+              onClick={() => setHandoff(null)}
+              className="focus-ring text-sm text-[#F5EBDD]/80 underline underline-offset-4 hover:text-[#F3CD75]"
+            >
+              Edit my message
+            </button>
           </div>
         ) : (
           <div className="p-5 sm:p-7 max-h-[88dvh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#D4A63D]/35">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <p className="inline-flex items-center gap-1.5 text-[11px] sm:text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                   <Sparkles size={12} className="text-[#D4A63D]" />
-                  <span>SALASAAR STUDIO · CLIENT Q&amp;A</span>
+                  <span>SALASAR STUDIO · CLIENT Q&amp;A</span>
                 </p>
                 <h2
                   id="client-inquiry-heading"
@@ -229,7 +229,6 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
               <button
                 type="button"
                 onClick={onClose}
-                disabled={submitting}
                 aria-label="Close client inquiry form"
                 className="p-2 rounded-sm border border-[#D4A63D]/55 bg-[#180609]/85 text-[#F5EBDD]/85 hover:text-[#F3CD75] hover:border-[#F3CD75] disabled:opacity-50 transition-colors flex-shrink-0"
               >
@@ -238,7 +237,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+            <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
               {submitError && (
                 <div
                   role="alert"
@@ -368,7 +367,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
                 </div>
               </div>
 
-              {/* Service Interest (Derived strictly from SALASAAR Studio's finalized services) */}
+              {/* Service Interest (Derived strictly from SALASAR Studio's finalized services) */}
               <div>
                 <label
                   htmlFor="inquiry-service"
@@ -445,7 +444,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
                     id="inquiry-message"
                     name="message"
                     required
-                    rows={4}
+                    rows={3}
                     maxLength={MAX_MESSAGE_LENGTH}
                     value={message}
                     onChange={(e) => {
@@ -471,45 +470,19 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
                 <button
                   type="button"
                   onClick={onClose}
-                  disabled={submitting}
-                  className="px-4 py-2.5 rounded-sm text-xs font-semibold uppercase tracking-[0.2em] text-[#F5EBDD]/90 border border-[#D4A63D]/55 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:text-[#F3CD75] disabled:opacity-50 transition-colors"
+                    className="px-4 py-2.5 rounded-sm text-xs font-semibold uppercase tracking-[0.2em] text-[#F5EBDD]/90 border border-[#D4A63D]/55 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:text-[#F3CD75] disabled:opacity-50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm text-xs font-bold uppercase tracking-[0.22em] text-[#4A0D16] bg-gradient-to-b from-[#F3CD75] via-[#DFB048] to-[#C28D28] hover:brightness-105 hover:shadow-[0_12px_30px_rgba(212,166,61,0.44)] disabled:opacity-65 disabled:cursor-not-allowed shadow-[0_10px_24px_rgba(212,166,61,0.3)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm text-xs font-bold uppercase tracking-[0.22em] text-[#4A0D16] bg-gradient-to-b from-[#F3CD75] via-[#DFB048] to-[#C28D28] hover:brightness-105 hover:shadow-[0_12px_30px_rgba(212,166,61,0.44)] disabled:opacity-65 disabled:cursor-not-allowed shadow-[0_10px_24px_rgba(212,166,61,0.3)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
                 >
-                  {submitting ? (
-                    <>
-                      <Loader2 size={15} className="animate-spin" />
-                      <span>SENDING INQUIRY...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send size={14} />
-                      <span>SUBMIT YOUR INQUIRY</span>
-                    </>
-                  )}
+                  <Send size={14} />
+                  <span>CONTINUE ON WHATSAPP</span>
                 </button>
               </div>
 
-              {/* Dedicated non-autofillable honeypot trap (display:none prevents Chrome/extension autofill) */}
-              <div style={{ display: 'none' }} aria-hidden="true">
-                <input
-                  ref={honeypotRef}
-                  name="salasar_hp_token"
-                  type="text"
-                  defaultValue=""
-                  tabIndex={-1}
-                  autoComplete="new-password"
-                  data-lpignore="true"
-                  data-1p-ignore="true"
-                  data-bwignore="true"
-                  data-form-type="other"
-                />
-              </div>
             </form>
           </div>
         )}

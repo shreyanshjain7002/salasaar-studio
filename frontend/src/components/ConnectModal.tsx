@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Mail, MessageSquare, Phone, X } from 'lucide-react';
 import { useContactDetails, useSocialLinks } from '@/lib/data';
+import { ConnectList } from '@/containers/connect/ConnectList';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { useStudio } from '@/state/studioState';
 import { ConnectScene } from '@/containers/ConnectContainer';
 import {
@@ -16,7 +18,7 @@ import { ClientInquiryModal } from '@/containers/connect/ClientInquiryModal';
 /**
  * Container 07 — CONNECT WITH US
  * Fullscreen (100vw × 100dvh) Clear Daytime Blue Ocean 3D background paired with the official
- * SALASAAR Studio Royal Burgundy (#4A0D16 / #710F1B / #180609) & Antique Gold (#D4A63D / #F3CD75)
+ * SALASAR Studio Royal Burgundy (#4A0D16 / #710F1B / #180609) & Antique Gold (#D4A63D / #F3CD75)
  * UI theme, the restored original five 3D social app blocks, and the email-only Q&A modal.
  */
 export function ConnectModal() {
@@ -31,6 +33,7 @@ export function ConnectModal() {
   const toastTimerRef = useRef<number | null>(null);
 
   const open = revealed === 'connect';
+  const isPhone = useIsPhone();
 
   const contact = useMemo(() => resolveConnectContact(rawContact), [rawContact]);
   const blocks = useMemo(
@@ -61,7 +64,7 @@ export function ConnectModal() {
       if (block.url) {
         window.open(block.url, '_blank', 'noopener,noreferrer');
       } else {
-        showPendingNotice(`${block.label} URL is pending — editable via Studio Admin.`);
+        showPendingNotice(`${block.label} link isn't available right now.`);
       }
     },
     [showPendingNotice],
@@ -120,10 +123,13 @@ export function ConnectModal() {
           transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           role="dialog"
           aria-modal="true"
-          aria-label="Container 07 — SALASAAR STUDIO Connect With Us"
+          aria-label="Container 07 — SALASAR STUDIO Connect With Us"
         >
           {/* ==================== FULLSCREEN 3D CLEAR DAYTIME BLUE OCEAN CANVAS ==================== */}
           <div className="absolute inset-0 w-full h-full">
+            {isPhone ? (
+              <ConnectList blocks={blocks} onActivate={handleActivateBlock} />
+            ) : (
             <ConnectScene
               blocks={blocks}
               dropped={dropped}
@@ -131,6 +137,7 @@ export function ConnectModal() {
               reducedMotion={reducedMotion}
               onActivateBlock={handleActivateBlock}
             />
+            )}
           </div>
 
           {/* Subtle Neutral Atmospheric Readability Edge (Preserves Daytime Sky & Ocean Without Cyan/Navy UI Overlays) */}
@@ -158,11 +165,11 @@ export function ConnectModal() {
           </div>
 
           {/* ==================== STATIC TOP TYPOGRAPHY (ANTIQUE GOLD + ROYAL BURGUNDY) ==================== */}
-          <header className="pointer-events-none absolute inset-x-0 top-6 sm:top-9 z-20 px-4 text-center">
+          <header className="pointer-events-none absolute inset-x-0 top-20 sm:top-9 z-20 px-4 text-center">
             <p className="text-sm sm:text-base md:text-lg font-bold uppercase tracking-[0.46em] text-[#F3CD75] drop-shadow-[0_2px_8px_rgba(24,6,9,0.78)]">
               {CONNECT_TYPOGRAPHY.brand}
             </p>
-            <h1 className="font-display font-bold text-4xl sm:text-6xl md:text-[4.25rem] tracking-[0.16em] text-[#4A0D16] mt-2 leading-none drop-shadow-[0_2px_12px_rgba(245,235,221,0.85)]">
+            <h1 className={`font-display font-bold text-3xl sm:text-6xl md:text-[4.25rem] tracking-[0.08em] sm:tracking-[0.16em] mt-2 leading-none ${isPhone ? 'text-[#F5EBDD]' : 'text-[#4A0D16] drop-shadow-[0_2px_12px_rgba(245,235,221,0.85)]'}`}>
               {CONNECT_TYPOGRAPHY.heading}
             </h1>
             <div className="mx-auto mt-3 h-[2px] w-24 sm:w-32 rounded-full bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent shadow-[0_0_12px_rgba(212,166,61,0.55)]" />
@@ -195,7 +202,7 @@ export function ConnectModal() {
                     'linear-gradient(180deg, rgba(74, 13, 22, 0.96) 0%, rgba(42, 7, 13, 0.98) 100%)',
                 }}
               >
-                <span className="font-display text-base sm:text-lg font-semibold tracking-[0.06em] text-[#F3CD75]">
+                <span className="hidden sm:inline font-display text-lg font-semibold tracking-[0.06em] text-[#F3CD75]">
                   {contact.contact_name}
                 </span>
                 <span className="hidden sm:inline text-[#D4A63D]/55" aria-hidden="true">
@@ -214,31 +221,30 @@ export function ConnectModal() {
                 <span className="hidden sm:inline text-[#D4A63D]/55" aria-hidden="true">
                   |
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setInquiryModalOpen(true)}
+                <a
+                  href={`mailto:${contact.email}`}
                   className="inline-flex items-center gap-2 font-medium text-[#F5EBDD] hover:text-[#F3CD75] transition-colors"
                 >
                   <Mail size={14} className="text-[#D4A63D]" />
-                  <span>{contact.email || 'salasar.studioo@gmail.com'}</span>
-                </button>
+                  <span>{contact.email}</span>
+                </a>
                 <span className="hidden md:inline text-[#D4A63D]/55" aria-hidden="true">
                   |
                 </span>
                 <button
                   type="button"
                   onClick={() => setInquiryModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3CD75] border border-[#D4A63D] bg-[#710F1B] hover:bg-[#4A0D16] hover:border-[#F3CD75] hover:text-[#F5EBDD] hover:shadow-[0_0_18px_rgba(212,166,61,0.42)] transition-all"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3CD75] border border-[#D4A63D] bg-[#710F1B] hover:bg-[#4A0D16] hover:border-[#F3CD75] hover:text-[#F5EBDD] hover:shadow-[0_0_18px_rgba(212,166,61,0.42)] transition-all"
                 >
                   <MessageSquare size={13} className="text-[#F3CD75]" />
-                  <span>PROJECT Q&amp;A</span>
+                  <span>Start a project</span>
                 </button>
               </div>
 
               {/* Static Bottom Tagline (Antique Gold Headline + Royal Burgundy Subtitle) */}
               <div>
                 <p
-                  className="font-display text-xl sm:text-3xl md:text-[2rem] tracking-[0.14em] font-bold text-transparent bg-clip-text drop-shadow-[0_2px_10px_rgba(24,6,9,0.78)]"
+                  className="hidden sm:block font-display sm:text-3xl md:text-[2rem] tracking-[0.14em] font-bold text-transparent bg-clip-text drop-shadow-[0_2px_10px_rgba(24,6,9,0.78)]"
                   style={{
                     backgroundImage:
                       'linear-gradient(180deg, #FFF3CC 0%, #F3CD75 52%, #D4A63D 100%)',
@@ -246,7 +252,7 @@ export function ConnectModal() {
                 >
                   {CONNECT_TYPOGRAPHY.bottomHeadline}
                 </p>
-                <p className="text-xs sm:text-sm text-[#4A0D16] mt-0.5 tracking-[0.03em] font-semibold drop-shadow-[0_1px_7px_rgba(245,235,221,0.92)]">
+                <p className="hidden sm:block text-sm text-[#4A0D16] mt-0.5 tracking-[0.03em] font-semibold drop-shadow-[0_1px_7px_rgba(245,235,221,0.92)]">
                   {CONNECT_TYPOGRAPHY.bottomSubtext}
                 </p>
               </div>
@@ -257,6 +263,8 @@ export function ConnectModal() {
           <AnimatePresence>
             {inquiryModalOpen && (
               <ClientInquiryModal
+                phone={contact.phone}
+                email={contact.email}
                 reducedMotion={reducedMotion}
                 onClose={() => setInquiryModalOpen(false)}
               />

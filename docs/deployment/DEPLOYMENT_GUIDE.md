@@ -38,10 +38,10 @@ SALASAR Studio deploys as two independent services backed by managed cloud data 
   - `ADMIN_SESSION_TTL_HOURS=12`
   - `COOKIE_SECURE=true` *(automatically `true` when `NODE_ENV=production`)*
   - `COOKIE_SAME_SITE=lax` *(use `none` with `COOKIE_SECURE=true` if frontend & backend run on separate domains)*
-  - `ADMIN_LOCKOUT_THRESHOLD=5`
-  - `ADMIN_LOCKOUT_MINUTES=15`
-  - `ADMIN_LOGIN_RATE_LIMIT_MAX=10`
-  - `ADMIN_LOGIN_RATE_LIMIT_WINDOW_MS=900000`
+  - `ACCOUNT_LOCKOUT_THRESHOLD=5`
+  - `ACCOUNT_LOCKOUT_MINUTES=15`
+  - `LOGIN_RATE_LIMIT_MAX=10`
+  - `LOGIN_RATE_LIMIT_WINDOW_MINUTES=15`
 
 ---
 
@@ -60,6 +60,6 @@ Execute these steps in exact order using the **Neon owner / migration connection
 
 - [ ] `cd frontend && npm run typecheck && npm run lint && npm run test:embeds && npm run test:admin-auth && npm run build` passes with `0` errors.
 - [ ] `cd backend && npm run check && npm run test:embeds && npm run test:r2-upload && npm run test:phase4` passes.
-- [ ] `GET /api/health`, `GET /api/health/database`, and `GET /api/health/r2` return `200 OK` on the deployed backend URL.
+- [ ] `GET /api/health` returns `200 OK` on the deployed URL. `/api/health/database` and `/api/health/r2` need a signed-in admin session.
 - [ ] `FRONTEND_URL` on the backend matches the exact HTTPS origin of the deployed frontend.
 - [ ] Zero `.env` files or secrets exist in Git history (`git status --ignored`).

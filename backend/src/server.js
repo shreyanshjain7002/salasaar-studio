@@ -10,6 +10,7 @@ import { gzipResponseCompression } from './middleware/compression.js';
 import { cleanupAbandonedTempUploads } from './middleware/upload.middleware.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { ApiError } from './utils/ApiError.js';
+import { getRequestOrigin } from './utils/requestOrigin.js';
 import { closeDatabasePool } from './config/database.js';
 
 export function createApp(options = {}) {
@@ -24,6 +25,8 @@ export function createApp(options = {}) {
   // Gzip compression for JSON/text responses >= 1 KB
   app.use(gzipResponseCompression());
 
+  // Same-origin requests always pass, so the deployed site works on any of its own domains
+  // (preview URLs, custom domain) even when FRONTEND_URL is stale. Other origins need listing.
   // CORS configuration (supports comma-separated allowed origins in FRONTEND_URL)
   const allowedOrigins = env.frontendUrl
     .split(',')
@@ -31,16 +34,19 @@ export function createApp(options = {}) {
     .filter(Boolean);
 
   app.use(
-    cors({
-      origin(origin, callback) {
-        if (!origin || allowedOrigins.includes('*') || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(
-          new ApiError(403, `Origin ${origin} is not permitted by CORS policy.`, 'CORS_ORIGIN_DENIED'),
-        );
-      },
-      credentials: true,
+    cors((req, callback) => {
+      const origin = req.headers.origin;
+      if (
+        !origin ||
+        allowedOrigins.includes('*') ||
+        allowedOrigins.includes(origin) ||
+        origin.toLowerCase() === getRequestOrigin(req)
+      ) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      return callback(
+        new ApiError(403, `Origin ${origin} is not permitted by CORS policy.`, 'CORS_ORIGIN_DENIED'),
+      );
     }),
   );
 

@@ -86,7 +86,6 @@ function createIsolatedTestDatabase() {
       if (new Date(session.expires_at).getTime() <= Date.now()) return null;
       const user = adminUsers.get(session.admin_user_id);
       if (!user || !user.is_active) return null;
-      if (user.locked_until && new Date(user.locked_until).getTime() > Date.now()) return null;
       return {
         id: user.id,
         email: user.email,
@@ -651,8 +650,16 @@ test('Admin auth: login, cookie security, session restore, expiration, logout, l
     });
     assert.equal(blockedValid.status, 423);
 
-    // Clear lockout (simulating lockout window elapsed) -> valid login succeeds
-    db.adminUsers.get(adminId).locked_until = null;
+    // Once the lockout expires, one more wrong password starts a fresh count instead of re-locking
+    db.adminUsers.get(adminId).locked_until = new Date(Date.now() - 1000).toISOString();
+    const afterExpiry = await fetch(`${baseUrl}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: 'director@salasarstudio.test', password: 'wrong-password-4' }),
+    });
+    assert.equal(afterExpiry.status, 401);
+    assert.equal(db.adminUsers.get(adminId).failed_login_attempts, 1);
+
     const goodLogin = await fetch(`${baseUrl}/api/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

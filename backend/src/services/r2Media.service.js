@@ -101,6 +101,7 @@ const VALID_MP4_BRANDS = new Set([
 
 const MANAGED_R2_PREFIXES = [
   'images/',
+  'videos/',
   'backgrounds/',
   'growth-reels/',
   'client-projects/',
@@ -143,7 +144,7 @@ export function normalizeR2CategoryAndFolder(rawCategory, mediaKind) {
     return { dbCategory, folder: `images${sub}` };
   }
 
-  return { dbCategory, folder: clean };
+  return { dbCategory, folder: clean === 'process-stages' ? clean : `videos/${clean}` };
 }
 
 /**

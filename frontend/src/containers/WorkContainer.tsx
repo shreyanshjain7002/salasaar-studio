@@ -206,7 +206,7 @@ export function WorkContainer() {
                 <BrandLogo logoUrl={logoUrl} variant="hero" className="w-full h-full object-contain" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.3em] text-[#F3CD75] font-semibold truncate">
+                <p className="text-[11px] uppercase tracking-[0.3em] text-[#F3CD75] font-semibold truncate">
                   03 / OUR WORK · THE CLIENT FLEET
                 </p>
                 <h1 className="font-display text-xl sm:text-2xl text-[#F5EBDD] leading-tight truncate">
@@ -221,7 +221,7 @@ export function WorkContainer() {
                 disabled={selectionLocked}
                 onClick={() => handleSelectCameraPreset('quarter')}
                 aria-pressed={viewMode === 'quarter'}
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[10px] uppercase tracking-[0.18em] border transition-colors rounded-sm disabled:opacity-45 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors rounded-sm disabled:opacity-45 ${
                   viewMode === 'quarter'
                     ? 'border-[#F3CD75] bg-[#710F1B]/95 text-[#F3CD75] font-semibold'
                     : 'border-[#D4A63D]/45 bg-[#180609]/85 text-[#F5EBDD] hover:bg-[#4A0D16] hover:border-[#F3CD75]'
@@ -236,7 +236,7 @@ export function WorkContainer() {
                 disabled={selectionLocked}
                 onClick={() => handleSelectCameraPreset('birdseye')}
                 aria-pressed={viewMode === 'birdseye'}
-                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[10px] uppercase tracking-[0.18em] border transition-colors rounded-sm disabled:opacity-45 ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-[0.18em] border transition-colors rounded-sm disabled:opacity-45 ${
                   viewMode === 'birdseye'
                     ? 'border-[#F3CD75] bg-[#710F1B]/95 text-[#F3CD75] font-semibold'
                     : 'border-[#D4A63D]/45 bg-[#180609]/85 text-[#F5EBDD] hover:bg-[#4A0D16] hover:border-[#F3CD75]'
@@ -250,7 +250,7 @@ export function WorkContainer() {
                 type="button"
                 disabled={selectionLocked}
                 onClick={handleResetCamera}
-                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[10px] uppercase tracking-[0.18em] border border-[#D4A63D]/45 bg-[#180609]/85 text-[#F3CD75] hover:bg-[#4A0D16] hover:border-[#F3CD75] disabled:opacity-45 transition-colors rounded-sm"
+                className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 text-[11px] uppercase tracking-[0.18em] border border-[#D4A63D]/45 bg-[#180609]/85 text-[#F3CD75] hover:bg-[#4A0D16] hover:border-[#F3CD75] disabled:opacity-45 transition-colors rounded-sm"
               >
                 <RotateCcw size={12} />
                 <span className="hidden sm:inline">Reset Camera</span>
@@ -262,7 +262,7 @@ export function WorkContainer() {
                 type="button"
                 onClick={handleCloseContainer}
                 aria-label="Exit Container 03 and return to main portfolio"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[10px] uppercase tracking-[0.22em] font-semibold border border-[#F3CD75]/75 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] text-[#F3CD75] hover:brightness-110 transition-all rounded-sm"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[11px] uppercase tracking-[0.22em] font-semibold border border-[#F3CD75]/75 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] text-[#F3CD75] hover:brightness-110 transition-all rounded-sm"
               >
                 <span>Close</span>
                 <X size={14} />

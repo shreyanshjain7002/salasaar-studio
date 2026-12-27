@@ -75,11 +75,6 @@ export async function getHealth(_req, res) {
     service: 'salasar-studio-backend',
     timestamp: new Date().toISOString(),
     checks,
-    integrations: {
-      databaseConfigured: env.database.isConfigured,
-      migrationUrlConfigured: env.database.migrationUrlConfigured,
-      r2Configured: env.r2.isConfigured,
-    },
   });
 }
 

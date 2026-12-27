@@ -35,19 +35,16 @@ export function StudioInsideModal() {
     data: reels,
     loading: reelsLoading,
     error: reelsError,
-    refetch: refetchReels,
   } = useStudioReels();
 
   const {
     data: metrics,
     loading: metricsLoading,
-    error: metricsError,
     lastUpdated: metricsLastUpdated,
-    refetch: refetchMetrics,
   } = useStudioMetrics();
 
-  const { data: metricHistory, refetch: refetchMetricHistory } = useStudioMetricHistory();
-  const { data: platformMetrics, refetch: refetchPlatformMetrics } = useStudioPlatformMetrics();
+  const { data: metricHistory } = useStudioMetricHistory();
+  const { data: platformMetrics } = useStudioPlatformMetrics();
   const { data: projects } = usePublicClientProjects();
   const { data: socialLinks } = useSocialLinks();
 
@@ -55,7 +52,6 @@ export function StudioInsideModal() {
     data: achievements,
     loading: achievementsLoading,
     error: achievementsError,
-    refetch: refetchAchievements,
   } = useAchievementVideos();
 
   const { data: clients } = useClients();
@@ -107,6 +103,9 @@ export function StudioInsideModal() {
 
   if (typeof document === 'undefined') return null;
 
+  // The achievements page has nothing to show until the studio publishes its first video
+  const blocks = HUB_BLOCKS.filter((b) => b.id !== 'achievements' || achievements.length > 0);
+
   const activeBlockMeta = activeSection
     ? HUB_BLOCKS.find((b) => b.id === activeSection) ?? null
     : null;
@@ -149,7 +148,7 @@ export function StudioInsideModal() {
                 </button>
 
                 <div className="min-w-0 hidden sm:block">
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-[#D4A63D] truncate">
+                  <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] truncate">
                     06 / GROWTH &amp; PERFORMANCE CENTER
                   </p>
                   <p className="font-display text-xl sm:text-2xl text-[#F5EBDD] leading-tight truncate">
@@ -163,7 +162,7 @@ export function StudioInsideModal() {
                   <BrandLogo logoUrl={logoUrl} variant="hero" className="!w-full !h-full" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-[0.32em] text-[#F3CD75] truncate">
+                  <p className="text-[11px] uppercase tracking-[0.32em] text-[#F3CD75] truncate">
                     06 / STUDIO HUB · SALASAR STUDIO
                   </p>
                   <h1 className="font-display text-xl sm:text-2xl md:text-3xl text-[#F5EBDD] leading-tight truncate">
@@ -179,14 +178,14 @@ export function StudioInsideModal() {
                 aria-label="Growth & Performance Center sections"
                 className="hidden lg:flex items-center gap-1.5"
               >
-                {HUB_BLOCKS.map((b) => {
+                {blocks.map((b) => {
                   const isCurrent = b.id === activeSection;
                   return (
                     <button
                       key={b.id}
                       type="button"
                       onClick={() => setActiveSection(b.id)}
-                      className={`px-3.5 py-1.5 text-[10px] uppercase tracking-[0.22em] rounded-sm border transition-all ${
+                      className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.22em] rounded-sm border transition-all ${
                         isCurrent
                           ? 'border-[#F3CD75] bg-[#710F1B] text-[#F3CD75] shadow-[0_0_16px_rgba(212,166,61,0.3)]'
                           : 'border-[#D4A63D]/25 bg-[#180609]/60 text-[#F5EBDD]/75 hover:text-[#F3CD75] hover:border-[#D4A63D]/60'
@@ -229,7 +228,7 @@ export function StudioInsideModal() {
                   className="min-h-full w-full max-w-7xl mx-auto flex flex-col justify-center gap-6 lg:gap-8"
                 >
                   <div className="text-center max-w-3xl mx-auto">
-                    <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.38em] text-[#F3CD75] font-semibold">
+                    <p className="text-[11px] sm:text-[11px] uppercase tracking-[0.38em] text-[#F3CD75] font-semibold">
                       SALASAR STUDIO · PERFORMANCE &amp; PRODUCTION
                     </p>
                     <h2
@@ -242,14 +241,15 @@ export function StudioInsideModal() {
                       Growth &amp; Performance Center
                     </h2>
                     <p className="mt-2 text-xs sm:text-sm md:text-base text-[#F5EBDD]/85 leading-relaxed">
-                      Step behind the camera, inspect verified live studio analytics, and explore
-                      our highest-reaching client campaigns.
+                      Step behind the camera and see how the studio is growing with its clients.
                     </p>
                   </div>
 
                   {/* Three Symmetrical Clickable Gateway Blocks */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-7 items-stretch">
-                    {HUB_BLOCKS.map((block, idx) => {
+                  <div className={`grid grid-cols-1 gap-5 lg:gap-7 items-stretch ${
+                      blocks.length === 3 ? 'md:grid-cols-3' : 'mx-auto w-full max-w-5xl md:grid-cols-2'
+                    }`}>
+                    {blocks.map((block, idx) => {
                       const Icon = block.icon;
                       return (
                         <motion.button
@@ -283,7 +283,7 @@ export function StudioInsideModal() {
                             />
 
                             {/* Section Number Crest */}
-                            <span className="absolute top-3 left-3.5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.28em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/65 backdrop-blur-sm rounded-sm">
+                            <span className="absolute top-3 left-3.5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/65 backdrop-blur-sm rounded-sm">
                               {block.number}
                             </span>
 
@@ -296,7 +296,7 @@ export function StudioInsideModal() {
                           {/* Card Typography & Clear Click Affordance */}
                           <div className="p-5 lg:p-6 flex-1 flex flex-col justify-between gap-4">
                             <div>
-                              <p className="text-[10px] uppercase tracking-[0.3em] text-[#D4A63D] font-semibold">
+                              <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] font-semibold">
                                 {block.eyebrow}
                               </p>
                               <h3 className="font-display text-2xl lg:text-3xl text-[#F5EBDD] group-hover:text-[#F3CD75] transition-colors mt-1">
@@ -335,7 +335,6 @@ export function StudioInsideModal() {
                     loading={reelsLoading}
                     error={reelsError}
                     reducedMotion={reducedMotion}
-                    onRefresh={refetchReels}
                     onPlayVideo={setActiveVideo}
                   />
                 </motion.div>
@@ -359,15 +358,8 @@ export function StudioInsideModal() {
                     reels={reels}
                     socialLinks={socialLinks}
                     loading={metricsLoading}
-                    error={metricsError}
                     lastUpdated={metricsLastUpdated}
                     reducedMotion={reducedMotion}
-                    onRefresh={() => {
-                      refetchMetrics();
-                      refetchMetricHistory();
-                      refetchPlatformMetrics();
-                      refetchAchievements();
-                    }}
                   />
                 </motion.div>
               ) : (
@@ -386,7 +378,6 @@ export function StudioInsideModal() {
                     loading={achievementsLoading}
                     error={achievementsError}
                     reducedMotion={reducedMotion}
-                    onRefresh={refetchAchievements}
                     onPlayVideo={setActiveVideo}
                   />
                 </motion.div>

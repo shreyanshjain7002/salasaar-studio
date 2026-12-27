@@ -104,7 +104,7 @@ interface DepotStageProps {
  *   crossfading so switching/updating backgrounds never drops 3D frames or flashes blank.
  * - Covers 100vw × 100vh/100svh seamlessly with `object-cover` (or `object-contain` when chosen)
  *   without stretching, distortion, mouse-lag jitter, or uncovered side strips.
- * - Defaults to plain `#FFFFFF` via the parent wrapper when no custom background is published.
+ * - Defaults to the CSS dusk sky (`.yard-sky`) on the parent wrapper when no custom background is published.
  */
 const MainPageBackdropLayer = memo(function MainPageBackdropLayer({
   imageUrl,
@@ -166,7 +166,7 @@ const MainPageBackdropLayer = memo(function MainPageBackdropLayer({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none select-none absolute inset-0 z-0 w-full h-full overflow-hidden bg-[#FFFFFF]"
+      className="pointer-events-none select-none absolute inset-0 z-0 w-full h-full overflow-hidden"
     >
       <img
         src={displayedUrl}
@@ -1082,7 +1082,7 @@ function DepotStage({
       const z = Math.max(22.5, 14.0 / Math.max(aspect, 0.42));
       return {
         pos: [-1.35, 3.85, z] as [number, number, number],
-        look: [0.05, 2.45, 0] as [number, number, number],
+        look: [0.05, -0.2, 0] as [number, number, number],
         fov: 44,
       };
     }
@@ -1090,14 +1090,14 @@ function DepotStage({
       const z = Math.max(20.4, 22.6 / Math.max(aspect, 0.65));
       return {
         pos: [-2.1, 4.25, z] as [number, number, number],
-        look: [0.1, 2.95, 0] as [number, number, number],
+        look: [0.1, 2.0, 0] as [number, number, number],
         fov: 42,
       };
     }
     const z = 18.6 * Math.max(1, 1.56 / Math.max(aspect, 0.9));
     return {
       pos: [-2.65, 4.42, z] as [number, number, number],
-      look: [0.12, 3.25, 0] as [number, number, number],
+      look: [0.12, 2.95, 0] as [number, number, number],
       fov: 42,
     };
   }, [isMobile, isTablet, aspect]);
@@ -1442,8 +1442,8 @@ export function PortfolioDepotScene() {
   const handleSelect = useCallback((id: ContainerId) => setActive(id), [setActive]);
 
   return (
-    <div className="fixed inset-0 w-screen h-screen h-[100svh] overflow-hidden bg-[#FFFFFF]">
-      {/* Zero-Lag GPU-Composited Main Background Behind Transparent 3D Foreground (Defaults to Plain #FFFFFF) */}
+    <div className="fixed inset-0 w-screen h-screen h-[100svh] overflow-hidden yard-sky">
+      {/* Zero-Lag GPU-Composited Main Background Behind Transparent 3D Foreground (Defaults to the CSS Dusk Sky) */}
       <MainPageBackdropLayer
         imageUrl={appearance.background?.url ?? null}
         fit={appearance.backgroundFit}
@@ -1474,23 +1474,6 @@ export function PortfolioDepotScene() {
           onSelect={handleSelect}
         />
       </Canvas>
-
-      {/* Screen-reader & keyboard-focusable container access (visually hidden unless tabbed) */}
-      <nav
-        aria-label="SALASAR STUDIO shipping containers"
-        className="sr-only focus-within:not-sr-only focus-within:fixed focus-within:top-28 focus-within:left-6 focus-within:z-40 focus-within:flex focus-within:flex-wrap focus-within:gap-2 focus-within:p-3 focus-within:bg-[#0F172A]/95 focus-within:border focus-within:border-amber-300/50"
-      >
-        {CONTAINERS.map((c) => (
-          <button
-            key={c.id}
-            type="button"
-            onClick={() => setActive(c.id)}
-            className="px-3 py-1.5 text-xs uppercase tracking-widest text-white bg-[#1E293B] border border-amber-300/50 focus:outline-none focus:ring-2 focus:ring-amber-300"
-          >
-            {c.index} · {c.label}
-          </button>
-        ))}
-      </nav>
     </div>
   );
 }

@@ -300,7 +300,7 @@ export function AdminAppearanceSection({
     if (!state?.activeBackground) return;
     if (
       !window.confirm(
-        'Remove the active main page background and restore the default plain white (#FFFFFF) background? The image will also be deleted from Cloudflare R2.',
+        'Remove the active main page background and restore the default dusk sky? The image will also be deleted from Cloudflare R2.',
       )
     ) {
       return;
@@ -466,7 +466,7 @@ export function AdminAppearanceSection({
             <h2 className="font-display text-2xl text-gold">Main Page Background</h2>
             <p className="text-xs text-[#F5EBDD]/75 mt-1 max-w-2xl leading-relaxed">
               Controls only the scenery behind the 3D concrete floor, gantry crane, and seven
-              containers. Defaults to plain white (<code className="text-gold">#FFFFFF</code>).
+              containers. Defaults to the crimson and gold dusk sky.
               Publishing a new image automatically deletes the replaced background from Cloudflare R2.
             </p>
           </div>
@@ -477,7 +477,7 @@ export function AdminAppearanceSection({
                 : 'border-gold/40 bg-black/40 text-gold'
             }`}
           >
-            {state?.activeBackground ? 'Active Custom Background' : 'Default Plain White (#FFFFFF)'}
+            {state?.activeBackground ? 'Active Custom Background' : 'Default Dusk Sky'}
           </span>
         </div>
 
@@ -496,7 +496,7 @@ export function AdminAppearanceSection({
                   onClick={handleRemoveActive}
                   className="btn-ghost !py-1 !px-2.5 !text-[10px] !border-red-400/55 !text-red-300 disabled:opacity-50"
                 >
-                  {busyAction === 'remove' ? 'Removing…' : 'Remove & Restore White'}
+                  {busyAction === 'remove' ? 'Removing…' : 'Remove & Restore Default'}
                 </button>
               )}
             </div>
@@ -531,11 +531,11 @@ export function AdminAppearanceSection({
                 </div>
               </div>
             ) : (
-              <div className="aspect-video w-full border border-dashed border-gold/35 bg-white flex flex-col items-center justify-center text-center p-6">
+              <div className="aspect-video w-full border border-dashed border-gold/35 bg-[#F5EBDD] flex flex-col items-center justify-center text-center p-6">
                 <span className="text-xs uppercase tracking-[0.26em] font-semibold text-[#180609]">
-                  Plain White Default
+                  Dusk Sky Default
                 </span>
-                <span className="text-[11px] text-[#4A0D16]/80 mt-1">#FFFFFF · Neutral Studio Background</span>
+                <span className="text-[11px] text-[#4A0D16]/80 mt-1">Built-in background</span>
               </div>
             )}
 

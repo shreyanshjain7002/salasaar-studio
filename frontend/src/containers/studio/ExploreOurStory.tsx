@@ -160,7 +160,7 @@ export function ExploreOurStory({
                 key={ch.id}
                 type="button"
                 onClick={() => scrollToChapter(idx)}
-                className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] transition-all rounded-sm border ${
+                className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] transition-all rounded-sm border ${
                   isActive
                     ? 'border-[#F3CD75] bg-[#710F1B]/85 text-[#F3CD75] shadow-[0_0_18px_rgba(212,166,61,0.28)]'
                     : 'border-transparent text-[#F5EBDD]/65 hover:text-[#F3CD75] hover:border-[#D4A63D]/35'
@@ -174,14 +174,14 @@ export function ExploreOurStory({
         </nav>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-block lg:hidden text-[10px] uppercase tracking-[0.25em] text-[#F3CD75]/80">
+          <span className="hidden sm:inline-block lg:hidden text-[11px] uppercase tracking-[0.25em] text-[#F3CD75]/80">
             {CHAPTERS[activeIndex]?.num} / 05 · {CHAPTERS[activeIndex]?.label}
           </span>
           <button
             type="button"
             onClick={onCloseAll}
             aria-label="Close Container 01 and return to portfolio yard"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-[10px] uppercase tracking-[0.22em] text-[#F5EBDD]/85 hover:text-[#F3CD75] border border-[#D4A63D]/40 hover:border-[#F3CD75] bg-[#2A080E]/80 transition-colors rounded-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] uppercase tracking-[0.22em] text-[#F5EBDD]/85 hover:text-[#F3CD75] border border-[#D4A63D]/40 hover:border-[#F3CD75] bg-[#2A080E]/80 transition-colors rounded-sm"
           >
             <span className="hidden sm:inline">Close</span>
             <X size={14} />
@@ -198,7 +198,7 @@ export function ExploreOurStory({
               key={ch.id}
               type="button"
               onClick={() => scrollToChapter(idx)}
-              className={`flex-shrink-0 px-2.5 py-1 text-[10px] uppercase tracking-[0.18em] rounded-sm border transition-colors ${
+              className={`flex-shrink-0 px-2.5 py-1 text-[11px] uppercase tracking-[0.18em] rounded-sm border transition-colors ${
                 isActive
                   ? 'border-[#F3CD75] bg-[#710F1B]/90 text-[#F3CD75]'
                   : 'border-[#D4A63D]/25 text-[#F5EBDD]/70'
@@ -364,7 +364,7 @@ export function ExploreOurStory({
                 </div>
               </div>
               <div className="mt-4 h-px w-32 bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent" />
-              <p className="mt-2.5 text-[10px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
+              <p className="mt-2.5 text-[11px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
                 SALASAR STUDIO
               </p>
             </motion.div>

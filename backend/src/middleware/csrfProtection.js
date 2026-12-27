@@ -1,5 +1,6 @@
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/ApiError.js';
+import { getRequestOrigin } from '../utils/requestOrigin.js';
 
 const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
@@ -42,8 +43,7 @@ export function createCsrfOriginGuard({ allowedOriginsRaw = env.frontendUrl } = 
     }
 
     // Permit same-origin requests targeting the API host directly
-    const hostHeader = req.headers?.host;
-    const requestOrigin = hostHeader ? `${req.protocol}://${hostHeader}`.toLowerCase() : null;
+    const requestOrigin = getRequestOrigin(req);
 
     if (allowedOrigins.has(candidateOrigin) || (requestOrigin && candidateOrigin === requestOrigin)) {
       return next();

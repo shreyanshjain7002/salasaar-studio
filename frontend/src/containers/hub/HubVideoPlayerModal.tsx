@@ -68,7 +68,7 @@ export function HubVideoPlayerModal({
         <div className="flex items-start justify-between gap-4 px-5 py-4 border-b border-[#D4A63D]/35 bg-[#180609]/90">
           <div className="min-w-0">
             {video.subtitle && (
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] truncate">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] truncate">
                 {video.subtitle}
               </p>
             )}
@@ -84,7 +84,7 @@ export function HubVideoPlayerModal({
             type="button"
             onClick={onClose}
             aria-label="Close video player"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm flex-shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm flex-shrink-0"
           >
             <span className="hidden sm:inline">Close</span>
             <X size={15} />

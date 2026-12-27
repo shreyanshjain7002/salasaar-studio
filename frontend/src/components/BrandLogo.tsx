@@ -26,7 +26,7 @@ export function BrandLogo({ logoUrl, variant = 'nav', className = '' }: BrandLog
             src={src}
             alt="SALASAR STUDIO"
             onError={() => setFailedSrc(src)}
-            className="block h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 object-contain select-none bg-[#5A080C]"
+            className="block h-11 w-11 sm:h-12 sm:w-12 object-contain select-none bg-[#5A080C]"
           />
         </div>
       );
@@ -49,7 +49,7 @@ export function BrandLogo({ logoUrl, variant = 'nav', className = '' }: BrandLog
       aria-hidden="true"
       className={
         variant === 'nav'
-          ? `h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 rounded-sm border border-amber-300/45 bg-white/25 backdrop-blur-sm ${className}`
+          ? `h-11 w-11 sm:h-12 sm:w-12 rounded-sm border border-amber-300/45 bg-white/25 backdrop-blur-sm ${className}`
           : `w-44 h-44 rounded-sm border border-champagne/35 bg-pearl/60 ${className}`
       }
     />

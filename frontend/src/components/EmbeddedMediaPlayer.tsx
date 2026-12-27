@@ -97,7 +97,7 @@ function OfficialSocialEmbedFrame({
         {!loaded && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#180609]/95 text-[#F3CD75]">
             <Loader2 size={22} className="animate-spin" />
-            <span className="text-[10px] uppercase tracking-[0.26em] text-[#F5EBDD]/80">
+            <span className="text-[11px] uppercase tracking-[0.26em] text-[#F5EBDD]/80">
               Loading {embed.embedMetadata.providerLabel}…
             </span>
           </div>
@@ -123,7 +123,7 @@ function OfficialSocialEmbedFrame({
 
       {/* Subtle graceful fallback option for deleted, private, or embed-blocked items (never raw URL text) */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#F5EBDD]/70">
-        <span className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.22em] text-[#F3CD75]/90">
+        <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.22em] text-[#F3CD75]/90">
           {isInstagram ? <Instagram size={12} /> : <Youtube size={13} />}
           <span>Official {embed.embedMetadata.providerLabel} Embed</span>
         </span>
@@ -131,7 +131,7 @@ function OfficialSocialEmbedFrame({
           <button
             type="button"
             onClick={() => setFailed(true)}
-            className="text-[10px] uppercase tracking-[0.18em] text-[#F5EBDD]/65 hover:text-[#F3CD75] transition-colors"
+            className="text-[11px] uppercase tracking-[0.18em] text-[#F5EBDD]/65 hover:text-[#F3CD75] transition-colors"
           >
             Video unavailable?
           </button>
@@ -139,7 +139,7 @@ function OfficialSocialEmbedFrame({
             href={embed.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-[#F3CD75] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.2em] text-[#F3CD75] hover:text-white transition-colors"
           >
             <span>Open on {isInstagram ? 'Instagram' : 'YouTube'}</span>
             <ExternalLink size={11} />
@@ -290,7 +290,7 @@ export function MediaThumbnailSurface({
             onError={() => setThumbError(true)}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
-          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#F5EBDD] bg-[#180609]/90 border border-[#D4A63D]/55 rounded-sm">
+          <span className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5EBDD] bg-[#180609]/90 border border-[#D4A63D]/55 rounded-sm">
             <Youtube size={11} className="text-[#F3CD75]" />
             <span>{classified.embed.embedMetadata.providerLabel}</span>
           </span>
@@ -303,7 +303,7 @@ export function MediaThumbnailSurface({
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#5B1020] via-[#3A0913] to-[#180609] p-4 text-center">
         <Instagram size={28} className="text-[#F3CD75]" />
-        <span className="text-[10px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75]">
+        <span className="text-[11px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75]">
           {classified.embed.embedMetadata.providerLabel}
         </span>
       </div>
@@ -314,7 +314,7 @@ export function MediaThumbnailSurface({
     return (
       <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-[#180609] p-4 text-center">
         <AlertCircle size={24} className="text-[#F3CD75]/80" />
-        <span className="text-[10px] uppercase tracking-[0.22em] text-[#F5EBDD]/70">
+        <span className="text-[11px] uppercase tracking-[0.22em] text-[#F5EBDD]/70">
           Video Unavailable
         </span>
       </div>

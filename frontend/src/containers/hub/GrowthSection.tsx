@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Clapperboard, Film, Play, RefreshCw } from 'lucide-react';
+import { AlertCircle, Clapperboard, Play } from 'lucide-react';
 import { MediaThumbnailSurface } from '@/components/EmbeddedMediaPlayer';
 import type { StudioReel } from '@/lib/data';
 import { isSchemaCacheError } from './hubConfig';
@@ -11,7 +11,6 @@ interface GrowthSectionProps {
   loading: boolean;
   error: string | null;
   reducedMotion: boolean;
-  onRefresh: () => void;
   onPlayVideo: (video: ActiveHubVideo) => void;
 }
 
@@ -29,7 +28,6 @@ export function GrowthSection({
   loading,
   error,
   reducedMotion,
-  onRefresh,
   onPlayVideo,
 }: GrowthSectionProps) {
   const activeReels = useMemo(
@@ -41,8 +39,7 @@ export function GrowthSection({
     [reels],
   );
 
-  const schemaPending = isSchemaCacheError(error);
-  const hardError = error && !schemaPending ? error : null;
+  const hardError = Boolean(error) && !isSchemaCacheError(error);
 
   return (
     <div className="space-y-8">
@@ -68,14 +65,6 @@ export function GrowthSection({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="self-start lg:self-end inline-flex items-center gap-2 px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm flex-shrink-0"
-        >
-          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-          <span>Sync Reels</span>
-        </button>
       </div>
 
       {/* Loading / Error / Three Equal Video Cards */}
@@ -93,7 +82,7 @@ export function GrowthSection({
             </div>
           ))}
         </div>
-      ) : hardError ? (
+      ) : hardError && activeReels.length === 0 ? (
         <div
           style={ROYAL_CARD_STYLE}
           className="border border-[#D4A63D]/45 p-6 rounded-sm flex items-start gap-3"
@@ -101,46 +90,11 @@ export function GrowthSection({
           <AlertCircle size={18} className="text-[#F3CD75] flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-[#F5EBDD]">Unable to load behind-the-scenes reels</p>
-            <p className="text-xs text-[#F5EBDD]/75 mt-1">{hardError}</p>
+            <p className="text-xs text-[#F5EBDD]/75 mt-1">Please try again in a moment.</p>
           </div>
         </div>
       ) : activeReels.length === 0 ? (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {['01', '02', '03'].map((slotNum) => (
-              <div
-                key={slotNum}
-                style={ROYAL_CARD_STYLE}
-                className="border border-[#D4A63D]/45 p-5 rounded-sm flex flex-col justify-between shadow-[0_18px_42px_rgba(0,0,0,0.55)]"
-              >
-                <div className="aspect-video border border-dashed border-[#D4A63D]/45 bg-[#180609]/90 flex flex-col items-center justify-center text-center p-4 rounded-sm">
-                  <span className="w-11 h-11 rounded-full border border-[#D4A63D]/60 bg-[#4A0D16]/85 flex items-center justify-center text-[#F3CD75] mb-2.5">
-                    <Film size={18} />
-                  </span>
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75]">
-                    BTS Reel Slot {slotNum}
-                  </p>
-                  <p className="text-xs text-[#F5EBDD]/70 mt-1">
-                    Awaiting upload in Local Studio Admin
-                  </p>
-                </div>
-                <div className="pt-4">
-                  <p className="font-display text-xl text-[#F5EBDD]/90">Behind-the-Scenes Reel {slotNum}</p>
-                  <p className="text-xs text-[#F5EBDD]/70 mt-1 leading-relaxed">
-                    Connected to local <code className="text-[#F3CD75]">studio_reels</code> &amp;{' '}
-                    <code className="text-[#F3CD75]">public/media/growth-reels</code>.
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-          {schemaPending && (
-            <p className="text-xs text-[#F3CD75]/85 text-center">
-              Local storage sync is ready — add up to 3 active rows into{' '}
-              <code className="text-[#F5EBDD]">studio_reels</code> via Studio Admin to populate these cards automatically.
-            </p>
-          )}
-        </div>
+        <p className="text-base text-[#F5EBDD]/80">New behind-the-scenes reels are on the way.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {activeReels.map((reel, idx) => {
@@ -182,7 +136,7 @@ export function GrowthSection({
                     fallbackIcon={<Clapperboard size={32} className="text-[#D4A63D]/75" />}
                   />
 
-                  <span className="absolute top-3 left-3 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/60 backdrop-blur-sm rounded-sm">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/60 backdrop-blur-sm rounded-sm">
                     REEL {String(idx + 1).padStart(2, '0')}
                   </span>
 
@@ -198,7 +152,7 @@ export function GrowthSection({
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
                     {reel.project_reference && (
-                      <p className="text-[10px] uppercase tracking-[0.26em] text-[#F3CD75] font-medium">
+                      <p className="text-[11px] uppercase tracking-[0.26em] text-[#F3CD75] font-medium">
                         {reel.project_reference}
                       </p>
                     )}
@@ -213,8 +167,8 @@ export function GrowthSection({
                   </div>
 
                   <div className="pt-3 border-t border-[#D4A63D]/25 flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#D4A63D]">
-                      {playable ? 'Studio Production Reel' : 'Video URL Pending'}
+                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D]">
+                      {playable ? 'Studio Production Reel' : 'Coming soon'}
                     </span>
                     {playable && (
                       <button
@@ -230,7 +184,7 @@ export function GrowthSection({
                             meta: cleanDescription,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white transition-colors"
                       >
                         <Play size={11} fill="currentColor" />
                         <span>Watch Reel</span>

@@ -665,7 +665,7 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
             <span className={boxed ? 'px-1.5 py-0.5 border border-[#F3CD75]' : ''}>
               {displayName}
             </span>
-            <span className="text-[9px] text-[#D4A63D]/90">
+            <span className="text-[11px] text-[#D4A63D]/90">
               · {deckLevel === 'upper' ? 'Upper' : 'Lower'}
             </span>
           </div>

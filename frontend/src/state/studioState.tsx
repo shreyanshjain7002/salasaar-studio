@@ -79,10 +79,8 @@ export const CONTAINERS: ContainerMeta[] = [
 ];
 
 export interface OverlayState {
-  serviceCategoryId: string | null;
   clientId: string | null;
   clientSource: 'work' | 'journey' | null;
-  processStageId: string | null;
 }
 
 interface StudioState {
@@ -96,9 +94,7 @@ interface StudioState {
   markRevealed: (c: ContainerId | null) => void;
   setTransitioning: (v: boolean) => void;
   overlay: OverlayState;
-  openServiceCategory: (id: string | null) => void;
   openClient: (id: string | null, source: 'work' | 'journey') => void;
-  openProcessStage: (id: string | null) => void;
   closeOverlay: () => void;
   reducedMotion: boolean;
 }
@@ -111,10 +107,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const [isTransitioning, setTransitioning] = useState(false);
 
   const [overlay, setOverlay] = useState<OverlayState>({
-    serviceCategoryId: null,
     clientId: null,
     clientSource: null,
-    processStageId: null,
   });
 
   const reducedMotion = useMemo(
@@ -123,7 +117,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   );
 
   const closeOverlay = useCallback(() => {
-    setOverlay({ serviceCategoryId: null, clientId: null, clientSource: null, processStageId: null });
+    setOverlay({ clientId: null, clientSource: null });
   }, []);
 
   const setActive = useCallback(
@@ -154,16 +148,8 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     setTransitioning(false);
   }, []);
 
-  const openServiceCategory = useCallback((id: string | null) => {
-    setOverlay((o) => ({ ...o, serviceCategoryId: id }));
-  }, []);
-
   const openClient = useCallback((id: string | null, source: 'work' | 'journey') => {
     setOverlay((o) => ({ ...o, clientId: id, clientSource: id ? source : null }));
-  }, []);
-
-  const openProcessStage = useCallback((id: string | null) => {
-    setOverlay((o) => ({ ...o, processStageId: id }));
   }, []);
 
   const value = useMemo(
@@ -175,9 +161,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       markRevealed,
       setTransitioning,
       overlay,
-      openServiceCategory,
       openClient,
-      openProcessStage,
       closeOverlay,
       reducedMotion,
     }),
@@ -188,9 +172,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       setActive,
       markRevealed,
       overlay,
-      openServiceCategory,
       openClient,
-      openProcessStage,
       closeOverlay,
       reducedMotion,
     ],

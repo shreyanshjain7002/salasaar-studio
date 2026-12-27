@@ -493,8 +493,7 @@ const CANONICAL_CLIENT_NAMES_BY_KEY: Record<string, string> = {
  * Normalizes known legacy client display spellings to official SALASAR Studio brand names
  * while strictly preserving canonical client IDs, slugs, relationships, and media links.
  */
-// Locally maintained client start dates. These override API values for the
-// public client dashboard until the dates are moved into the live admin data flow.
+// Start dates for clients that have none in the database. A date set in Studio Admin wins.
 const LOCAL_CLIENT_START_DATES: Record<string, string> = {
   'kalyanmedicare': '2026-08-17',
   'guptaindustries': '2026-08-08',
@@ -543,7 +542,7 @@ export function useClients() {
         return {
           ...c,
           name: officialName,
-          start_date: localStartDate ?? c.start_date ?? null,
+          start_date: c.start_date ?? localStartDate ?? null,
         };
       }),
     [res.data],

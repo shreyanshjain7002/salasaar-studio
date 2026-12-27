@@ -135,11 +135,11 @@ test('Main 3D Depot (PortfolioDepotScene, materials, PortEnvironment, CameraCont
     'Hero container groups must not pass inline JSX position props that snap lifted containers on hover',
   );
 
-  // Tab-visibility pause on frameloop
-  assert.match(depotSrc, /visibilitychange/);
-  assert.match(depotSrc, /frameloop=\{revealed \|\| tabHidden \? 'demand' : 'always'\}/);
+  // The yard renders only when something moves
+  assert.match(depotSrc, /frameloop="demand"/);
+  assert.match(depotSrc, /invalidate\(/);
 
-  // GPU instancing in materials.tsx, clean white default background, and preserved foreground in PortEnvironment.tsx
+  // GPU instancing in materials.tsx and preserved foreground in PortEnvironment.tsx
   assert.match(materialsSrc, /<instancedMesh/);
   assert.match(materialsSrc, /export const ShippingContainerMesh = memo\(/);
   assert.match(materialsSrc, /export const StudioLighting = memo\(/);
@@ -149,8 +149,8 @@ test('Main 3D Depot (PortfolioDepotScene, materials, PortEnvironment, CameraCont
   assert.match(portSrc, /DockForkliftAndCrates/);
   assert.match(portSrc, /createConcreteDockTextures/);
 
-  // Main depot plain white default, no blue fog, zero-lag GPU-composited HTML backdrop behind transparent WebGL canvas, and dynamic PORTFOLIO heading colour
-  assert.match(depotSrc, /bg-\[#FFFFFF\]/);
+  // Main depot dusk-sky default, no blue fog, zero-lag GPU-composited HTML backdrop behind transparent WebGL canvas, and dynamic PORTFOLIO heading colour
+  assert.match(depotSrc, /yard-sky/);
   assert.match(depotSrc, /alpha: true/);
   assert.doesNotMatch(depotSrc, /<fog attach="fog"/);
   assert.doesNotMatch(depotSrc, /<color attach="background"/, 'Transparent WebGL canvas allows zero-lag MainPageBackdropLayer behind 3D foreground');
@@ -177,7 +177,7 @@ test('Main Page Appearance admin tab and Studio logo preservation remain intact'
   assert.match(adminSrc, /<AdminAppearanceSection /);
   assert.match(appearanceSrc, /type="color"/);
   assert.match(appearanceSrc, /emitDataRefresh\(\)/);
-  assert.match(appearanceSrc, /Remove & Restore White/);
+  assert.match(appearanceSrc, /Remove & Restore Default/);
 
   // SALASAR Studio brand logo preserved in Container 01 About / Studio & completely independent of Neon/Admin APIs
   assert.match(studioSrc, /STUDIO_LOGO_PATH/);
@@ -191,7 +191,6 @@ test('Official client display names, canonical slugs, and Container 07 contact e
   const logosSrc = readSrc('containers/corridor/clientLogos.ts');
   const connectConfigSrc = readSrc('containers/connect/connectConfig.ts');
   const connectModalSrc = readSrc('components/ConnectModal.tsx');
-  const contactPanelSrc = readSrc('containers/connect/ContactPanel.tsx');
 
   // All 10 official client names & canonical slugs match Neon seed
   assert.match(fallbackSrc, /name:\s*'Kalyan Medicare',\s*slug:\s*'kalyan-medicare'/);
@@ -222,7 +221,7 @@ test('Official client display names, canonical slugs, and Container 07 contact e
   }
 
   // Container 07 email standardized to salasar.studioo@gmail.com everywhere (no conflicting salasarstudioo@gmail.com)
-  for (const src of [fallbackSrc, connectConfigSrc, connectModalSrc, contactPanelSrc]) {
+  for (const src of [fallbackSrc, connectConfigSrc]) {
     assert.match(src, /salasar\.studioo@gmail\.com/);
     assert.doesNotMatch(src, /salasarstudioo@gmail\.com/);
   }
@@ -407,7 +406,6 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
 
   // Container 04 information panel renders the 5 exact stage images with object-contain and all files exist on disk
   const processPanelSrc = readSrc('containers/process/ProcessStagePanel.tsx');
-  const processOverlaySrc = readSrc('components/ProcessStageOverlay.tsx');
   assert.match(processPanelSrc, /object-contain/);
   assert.match(processPanelSrc, /src=\{stage\.imagePath\}/);
   assert.doesNotMatch(processPanelSrc, /StageArchitecturalIllustration|3D Island Visual Elements/);
@@ -423,8 +421,6 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
     processPanelSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''),
     /ISLAND \{stage\.numberLabel\}|Island \$\{stage\.numberLabel\}|Return to 3D Islands|Close island panel|floating workflow islands/,
   );
-  assert.match(processOverlaySrc, /eyebrow=\{`Zone \$\{String\(number\)\.padStart\(2, '0'\)\} of \$\{String\(total\)\.padStart\(2, '0'\)\}`\}/);
-  assert.doesNotMatch(processOverlaySrc, /eyebrow=\{`Island /);
   const expectedProcessImages = [
     ['discovery', '/assets/process/discovery.webp'],
     ['strategy-planning', '/assets/process/strategy.webp'],
@@ -486,7 +482,8 @@ test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_
   assert.match(dashSrc, /RoyalDualSeriesChart/);
   assert.match(dashSrc, /studio_metric_history/);
   assert.match(dashSrc, /studio_platform_metrics/);
-  assert.match(dashSrc, /Calculated · Live DB/);
+  // Visitors never see database or admin wording
+  assert.doesNotMatch(dashSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ''), /Neon|Studio Admin|Live DB/);
 });
 
 test('Application performance optimizations preserve lazy embeds, upload cancellation, single-query Neon snapshots, and gzip caching', () => {
@@ -541,10 +538,8 @@ test('Containers 01, 02, and 04 are completely static and decoupled from Neon, b
     'containers/studio/ExploreOurStory.tsx',
     'containers/ServicesContainer.tsx',
     'containers/services/ServiceDetailPage.tsx',
-    'components/ServiceCategoryOverlay.tsx',
     'containers/WorkflowContainer.tsx',
     'containers/process/ProcessStagePanel.tsx',
-    'components/ProcessStageOverlay.tsx',
   ];
 
   for (const rel of staticFrontendFiles) {

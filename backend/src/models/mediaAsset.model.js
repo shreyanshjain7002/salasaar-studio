@@ -366,7 +366,7 @@ export async function getPublicR2ObjectForDelivery(id) {
   try {
     const result = await pool.query(
       `
-      SELECT id, bucket_name, object_key, mime_type, size_bytes, etag
+      SELECT id, bucket_name, object_key, public_url, mime_type, size_bytes, etag
       FROM public.media_assets
       WHERE id = $1
         AND source_type = 'r2_upload'

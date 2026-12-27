@@ -209,7 +209,6 @@ test('AchievementsSection renders published achievement with public R2 thumbnail
       loading: false,
       error: null,
       reducedMotion: true,
-      onRefresh: () => {},
       onPlayVideo: () => {},
     }),
   );
@@ -217,7 +216,7 @@ test('AchievementsSection renders published achievement with public R2 thumbnail
   assert.match(html, /payment recieved , reel uploaded/);
   assert.match(html, /http:\/\/localhost:5000\/api\/media\/52451bc4-f884-4f98-a31f-122fe184820e\/content/);
   assert.doesNotMatch(html, /Hidden Draft Achievement/);
-  assert.doesNotMatch(html, /Top-Three Showcase Ready for Live Data/);
+  assert.doesNotMatch(html, /will be featured here soon/);
   // Top Ranked Campaign (25,000 views) must appear before payment recieved , reel uploaded (4,000 views)
   assert.ok(html.indexOf('Top Ranked Campaign') < html.indexOf('payment recieved , reel uploaded'));
 
@@ -228,11 +227,10 @@ test('AchievementsSection renders published achievement with public R2 thumbnail
       loading: false,
       error: null,
       reducedMotion: true,
-      onRefresh: () => {},
       onPlayVideo: () => {},
     }),
   );
-  assert.match(emptyHtml, /Top-Three Showcase Ready for Live Data/);
+  assert.match(emptyHtml, /will be featured here soon/);
   assert.doesNotMatch(emptyHtml, /public\/media\/achievements/);
 });
 
@@ -331,7 +329,6 @@ test('AchievementsSection renders SALASAR 9:16 Native Reel Player for R2 MP4 wit
       loading: false,
       error: null,
       reducedMotion: true,
-      onRefresh: () => {},
       onPlayVideo: () => {},
     }),
   );
@@ -375,7 +372,6 @@ test('AchievementsSection renders SALASAR 9:16 Native Reel Player for R2 MP4 wit
       loading: false,
       error: null,
       reducedMotion: true,
-      onRefresh: () => {},
       onPlayVideo: () => {},
     }),
   );

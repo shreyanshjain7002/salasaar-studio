@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { motion } from 'framer-motion';
-import { AlertCircle, Eye, Play, RefreshCw, Share2, Trophy } from 'lucide-react';
+import { AlertCircle, Eye, Play, Share2, Trophy } from 'lucide-react';
 import { MediaThumbnailSurface } from '@/components/EmbeddedMediaPlayer';
 import type { AchievementVideo, ClientRow } from '@/lib/data';
 import { resolveAchievementPlayback } from '@/utils/achievementPlayback';
@@ -14,7 +14,6 @@ interface AchievementsSectionProps {
   loading: boolean;
   error: string | null;
   reducedMotion: boolean;
-  onRefresh: () => void;
   onPlayVideo: (video: ActiveHubVideo) => void;
 }
 
@@ -36,7 +35,6 @@ export function AchievementsSection({
   loading,
   error,
   reducedMotion,
-  onRefresh,
   onPlayVideo,
 }: AchievementsSectionProps) {
   const clientMap = useMemo(() => {
@@ -54,8 +52,7 @@ export function AchievementsSection({
     [achievements],
   );
 
-  const schemaPending = isSchemaCacheError(error);
-  const hardError = error && !schemaPending ? error : null;
+  const hardError = Boolean(error) && !isSchemaCacheError(error);
 
   return (
     <div className="space-y-8">
@@ -76,18 +73,10 @@ export function AchievementsSection({
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#F5EBDD]/85 leading-relaxed">
             Our highest-reaching client videos and reels — automatically ranked in descending order
-            of verified total views from SALASAR Studio’s live database.
+            of total views.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onRefresh}
-          className="self-start lg:self-end inline-flex items-center gap-2 px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm flex-shrink-0"
-        >
-          <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-          <span>Sync Rankings</span>
-        </button>
       </div>
 
       {/* Loading / Error / Ranked Cards */}
@@ -105,7 +94,7 @@ export function AchievementsSection({
             </div>
           ))}
         </div>
-      ) : hardError ? (
+      ) : hardError && topThree.length === 0 ? (
         <div
           style={ROYAL_ACHIEVEMENT_STYLE}
           className="border border-[#D4A63D]/45 p-6 rounded-sm flex items-start gap-3"
@@ -113,7 +102,7 @@ export function AchievementsSection({
           <AlertCircle size={18} className="text-[#F3CD75] flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-medium text-[#F5EBDD]">Unable to load achievement videos</p>
-            <p className="text-xs text-[#F5EBDD]/75 mt-1">{hardError}</p>
+            <p className="text-xs text-[#F5EBDD]/75 mt-1">Please try again in a moment.</p>
           </div>
         </div>
       ) : topThree.length === 0 ? (
@@ -124,23 +113,7 @@ export function AchievementsSection({
           <span className="w-14 h-14 rounded-full border border-[#D4A63D]/65 bg-[#4A0D16]/90 flex items-center justify-center text-[#F3CD75] mx-auto mb-4 shadow-[0_0_24px_rgba(212,166,61,0.3)]">
             <Trophy size={24} />
           </span>
-          <h3 className="font-display text-3xl text-[#F5EBDD]">
-            Top-Three Showcase Ready for Live Data
-          </h3>
-          <p className="text-sm text-[#F5EBDD]/80 mt-2.5 max-w-xl mx-auto leading-relaxed">
-            No published client achievement videos are live yet. Publish verified client videos
-            (Cloudflare R2 native MP4 uploads or official Instagram embeds) in{' '}
-            <span className="text-[#F3CD75] font-medium">Studio Admin → Achievements</span>, and
-            the top three by verified views will automatically rank here as{' '}
-            <span className="text-[#F3CD75] font-semibold">#01</span>,{' '}
-            <span className="text-[#F3CD75] font-semibold">#02</span>, and{' '}
-            <span className="text-[#F3CD75] font-semibold">#03</span>.
-          </p>
-          {schemaPending && (
-            <p className="text-xs text-[#F3CD75]/85 mt-4">
-              Add records to <code className="text-[#F5EBDD]">achievement_videos</code> via Studio Admin to display them here.
-            </p>
-          )}
+          <p className="font-display text-3xl text-[#F5EBDD]">Our top client videos will be featured here soon.</p>
         </div>
       ) : (
         <div
@@ -227,7 +200,7 @@ export function AchievementsSection({
                     <div className="absolute top-3 left-3">{rankBadge}</div>
 
                     {video.platform && (
-                      <span className="absolute top-3 right-3 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#F5EBDD] bg-[#180609]/90 border border-[#D4A63D]/55 backdrop-blur-sm rounded-sm">
+                      <span className="absolute top-3 right-3 px-2.5 py-1 text-[11px] uppercase tracking-[0.2em] text-[#F5EBDD] bg-[#180609]/90 border border-[#D4A63D]/55 backdrop-blur-sm rounded-sm">
                         {video.platform}
                       </span>
                     )}
@@ -312,7 +285,7 @@ export function AchievementsSection({
                             playbackMode: 'native_r2',
                           })
                         }
-                        className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
+                        className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
                       >
                         Theater View
                       </button>
@@ -331,7 +304,7 @@ export function AchievementsSection({
                             playbackMode: 'embed',
                           })
                         }
-                        className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
+                        className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
                       >
                         Watch
                       </button>

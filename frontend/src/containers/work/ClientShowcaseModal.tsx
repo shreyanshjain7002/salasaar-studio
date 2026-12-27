@@ -6,18 +6,15 @@ import {
   Building2,
   CalendarClock,
   CheckCircle2,
-  Clapperboard,
   Film,
   Image as ImageIcon,
-  Layers,
   Maximize2,
   Play,
   Route,
-  Sparkles,
-  Video,
   X,
 } from 'lucide-react';
 import { EmbeddedMediaPlayer, MediaThumbnailSurface } from '@/components/EmbeddedMediaPlayer';
+import { useStudio } from '@/state/studioState';
 import {
   useClientProfile,
   type ClientProject,
@@ -61,7 +58,7 @@ function classifyProjectVideo(proj: ClientProject): {
   if (hay.includes('reel') || hay.includes('short') || hay.includes('instagram')) {
     return { category: 'reels', label: 'Client Reel' };
   }
-  if (hay.includes('promo') || hay.includes('campaign') || hay.includes('ad')) {
+  if (/\b(promo\w*|campaigns?|ads?|adverts?)\b/.test(hay)) {
     return { category: 'promos', label: 'Promotional Video' };
   }
   if (hay.includes('shoot') || hay.includes('film') || hay.includes('cinema')) {
@@ -102,6 +99,7 @@ export function ClientShowcaseModal({
   reducedMotion,
   onClose,
 }: ClientShowcaseModalProps) {
+  const { setActive } = useStudio();
   const { profile, projects, timeline, loading } = useClientProfile(client.id);
   const [videoFilter, setVideoFilter] = useState<VideoCategoryFilter>('all');
   const [activeVideo, setActiveVideo] = useState<{ url: string; title: string; poster: string | null } | null>(null);
@@ -236,12 +234,13 @@ export function ClientShowcaseModal({
 
   const partnershipDate = formatDisplayDate(client.start_date || profile?.onboarding_date);
 
-  const videoSlotGuides = [
-    { key: 'reels', icon: Clapperboard, title: 'Client Reels', note: 'Short-form vertical reels & social edits' },
-    { key: 'promos', icon: Sparkles, title: 'Promotional Videos', note: 'Brand campaigns & commercial promos' },
-    { key: 'shoots', icon: Video, title: 'Video Shoots', note: 'On-location cinematography & production shoots' },
-    { key: 'other', icon: Film, title: 'Brand Video Content', note: 'Additional published video deliverables' },
-  ];
+  const hasGallery = loading || visualMediaItems.length > 0;
+  const hasStory =
+    Boolean(client.description?.trim()) ||
+    projects.length > 0 ||
+    timeline.length > 0 ||
+    socialStatsEntries.length > 0 ||
+    videoItems.length > 0;
 
   const showLogoImage = Boolean(verifiedLogoUrl) && !logoFailed;
 
@@ -282,7 +281,7 @@ export function ClientShowcaseModal({
             <span>Back to Cargo Ship</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-2.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75]">
+          <div className="hidden md:flex items-center gap-2.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75]">
             <span>03 / OUR WORK</span>
             <span className="text-[#D4A63D]/50">·</span>
             <span>
@@ -297,7 +296,7 @@ export function ClientShowcaseModal({
             type="button"
             onClick={onClose}
             aria-label="Close client showcase and return to cargo ship"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4A63D]/55 bg-[#4A0D16]/85 text-[#F3CD75] hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm text-[10px] uppercase tracking-[0.2em]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4A63D]/55 bg-[#4A0D16]/85 text-[#F3CD75] hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm text-[11px] uppercase tracking-[0.2em]"
           >
             <span className="hidden sm:inline">Close</span>
             <X size={15} />
@@ -307,12 +306,13 @@ export function ClientShowcaseModal({
         {/* ==================== 25% LEFT / 75% RIGHT SHOWCASE BODY ==================== */}
         <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D4A63D]/30">
           {/* ==================== LEFT 25% (3/12) — CLIENT VISUAL MEDIA GALLERY ==================== */}
+          {hasGallery && (
           <aside
             aria-label="Client Visual Media Gallery"
             className="lg:col-span-3 lg:h-full lg:overflow-y-auto no-scrollbar p-5 sm:p-6 bg-[#180609]/65 space-y-5"
           >
             <div className="pb-3 border-b border-[#D4A63D]/30">
-              <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+              <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                 <ImageIcon size={13} />
                 <span>Visual Gallery</span>
               </p>
@@ -320,7 +320,7 @@ export function ClientShowcaseModal({
               <p className="text-[11px] text-[#F5EBDD]/65 mt-1">
                 {visualMediaItems.length > 0
                   ? `${visualMediaItems.length} recorded visual ${visualMediaItems.length === 1 ? 'asset' : 'assets'}`
-                  : 'Curated media archive'}
+                  : 'Loading…'}
               </p>
             </div>
 
@@ -333,7 +333,7 @@ export function ClientShowcaseModal({
                   />
                 ))}
               </div>
-            ) : visualMediaItems.length > 0 ? (
+            ) : (
               <div className="grid grid-cols-2 lg:grid-cols-1 gap-3.5">
                 {visualMediaItems.map((item) => (
                   <article
@@ -369,7 +369,7 @@ export function ClientShowcaseModal({
                       <div className="p-3">
                         <p className="text-xs font-medium text-[#F5EBDD] line-clamp-2">{item.title}</p>
                         {item.subtitle && (
-                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#D4A63D] mt-1">
+                          <p className="text-[11px] uppercase tracking-[0.2em] text-[#D4A63D] mt-1">
                             {item.subtitle}
                           </p>
                         )}
@@ -378,25 +378,12 @@ export function ClientShowcaseModal({
                   </article>
                 ))}
               </div>
-            ) : (
-              <div className="border border-dashed border-[#D4A63D]/40 bg-[#4A0D16]/35 p-5 rounded-sm text-center space-y-3">
-                <div className="w-12 h-12 mx-auto rounded-full border border-[#D4A63D]/55 bg-[#180609]/85 flex items-center justify-center text-[#F3CD75]">
-                  <ImageIcon size={20} />
-                </div>
-                <div>
-                  <p className="font-display text-xl text-[#F5EBDD]">Visual Gallery Ready</p>
-                  <p className="text-xs text-[#F5EBDD]/70 mt-1.5 leading-relaxed">
-                    No project images or video thumbnails are currently uploaded for{' '}
-                    <span className="text-[#F3CD75]">{displayName}</span>. Add project visuals or
-                    video thumbnails via Studio Admin to populate this gallery.
-                  </p>
-                </div>
-              </div>
             )}
           </aside>
+          )}
 
           {/* ==================== RIGHT 75% (9/12) — CLIENT DETAILS, PROJECTS & VIDEOS ==================== */}
-          <div className="lg:col-span-9 lg:h-full lg:overflow-y-auto no-scrollbar p-5 sm:p-7 lg:p-8 space-y-7">
+          <div className={`${hasGallery ? 'lg:col-span-9' : 'lg:col-span-12'} lg:h-full lg:overflow-y-auto no-scrollbar p-5 sm:p-7 lg:p-8 space-y-7`}>
             {/* 1. Client Identity Hero Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[#D4A63D]/35">
               <div className="flex items-center gap-4 min-w-0">
@@ -414,14 +401,14 @@ export function ClientShowcaseModal({
                     <span className="font-display text-2xl sm:text-3xl font-bold text-[#F3CD75] leading-none">
                       {boxed ? '15' : monogram}
                     </span>
-                    <span className="text-[9px] uppercase tracking-[0.22em] text-[#D4A63D] mt-1">
+                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D] mt-1">
                       {boxed ? 'AD' : `#${String(clientIndex + 1).padStart(2, '0')}`}
                     </span>
                   </div>
                 )}
 
                 <div className="min-w-0">
-                  <p className="text-[10px] uppercase tracking-[0.3em] text-[#F3CD75] font-semibold">
+                  <p className="text-[11px] uppercase tracking-[0.3em] text-[#F3CD75] font-semibold">
                     SALASAR STUDIO · Client Case Study #{String(clientIndex + 1).padStart(2, '0')}
                   </p>
                   {boxed ? (
@@ -460,57 +447,41 @@ export function ClientShowcaseModal({
               </div>
             </div>
 
-            {/* 2. Client Overview & Recorded Services/Platforms */}
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-              <section className="xl:col-span-2 border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-2">
-                <h3 className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
-                  Brand Overview
-                </h3>
-                {client.description?.trim() ? (
-                  <p className="text-sm text-[#F5EBDD]/90 leading-relaxed">{client.description}</p>
-                ) : (
-                  <p className="text-xs sm:text-sm text-[#F5EBDD]/65 italic leading-relaxed">
-                    Brand overview for {displayName} has not been added yet. Update client details in
-                    Studio Admin to display the official partner description here.
-                  </p>
-                )}
-              </section>
+            {!loading && !hasStory && (
+              <div className="max-w-2xl space-y-5 py-4">
+                <p className="font-display text-2xl leading-snug text-[#F5EBDD] sm:text-3xl">
+                  We haven&apos;t published the full case study for {displayName} yet.
+                </p>
+                <p className="text-base leading-relaxed text-[#F5EBDD]/80">
+                  Ask us about the work and we&apos;ll walk you through it.
+                </p>
+                <button type="button" onClick={() => setActive('connect')} className="btn-brand focus-ring">
+                  Ask about this client
+                </button>
+              </div>
+            )}
 
-              <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-2.5">
-                <h3 className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
-                  <Layers size={12} />
-                  <span>Platforms &amp; Services</span>
-                </h3>
-                {platformTags.length > 0 ? (
-                  <div className="flex flex-wrap gap-2">
-                    {platformTags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 text-[11px] uppercase tracking-[0.16em] border border-[#D4A63D]/55 bg-[#4A0D16]/85 text-[#F3CD75] rounded-sm"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-xs text-[#F5EBDD]/65 leading-relaxed">
-                    Recorded project platforms and deliverables will appear here once linked in
-                    Studio Admin.
-                  </p>
+            {/* 2. Client Overview & Recorded Platforms */}
+            {(client.description?.trim() || platformTags.length > 0) && (
+              <section className="space-y-3">
+                {client.description?.trim() && (
+                  <p className="max-w-3xl text-base leading-relaxed text-[#F5EBDD]/90">{client.description}</p>
+                )}
+                {platformTags.length > 0 && (
+                  <p className="text-sm text-[#F3CD75]">{platformTags.join(' · ')}</p>
                 )}
               </section>
-            </div>
+            )}
 
             {/* 3. Work Completed, Project Records & Timeline */}
+            {(projects.length > 0 || timeline.length > 0 || socialStatsEntries.length > 0) && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+              {projects.length > 0 && (
               <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3">
-                <h3 className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <h3 className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                   <CheckCircle2 size={13} />
                   <span>Recorded Projects &amp; Work Completed</span>
                 </h3>
-                {loading ? (
-                  <p className="text-xs text-[#F5EBDD]/65">Loading local client records…</p>
-                ) : projects.length > 0 ? (
                   <ul className="space-y-2.5">
                     {projects.map((proj) => (
                       <li
@@ -520,7 +491,7 @@ export function ClientShowcaseModal({
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <p className="text-sm font-medium text-[#F5EBDD]">{proj.project_name}</p>
                           {proj.published_at && (
-                            <span className="text-[10px] uppercase tracking-[0.18em] text-[#D4A63D]">
+                            <span className="text-[11px] uppercase tracking-[0.18em] text-[#D4A63D]">
                               {formatDisplayDate(proj.published_at)}
                             </span>
                           )}
@@ -533,27 +504,23 @@ export function ClientShowcaseModal({
                       </li>
                     ))}
                   </ul>
-                ) : (
-                  <div className="border border-dashed border-[#D4A63D]/35 bg-[#4A0D16]/25 p-4 rounded-sm text-xs text-[#F5EBDD]/70 leading-relaxed">
-                    No client projects have been recorded for {displayName} yet. Add projects under
-                    Studio Admin → Client Projects to showcase completed deliverables.
-                  </div>
-                )}
               </section>
+              )}
 
+              {(timeline.length > 0 || socialStatsEntries.length > 0) && (
               <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3">
-                <h3 className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <h3 className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                   <Route size={13} />
                   <span>Partnership Timeline</span>
                 </h3>
-                {timeline.length > 0 ? (
+                {timeline.length > 0 && (
                   <ol className="space-y-2.5 border-l border-[#D4A63D]/40 pl-4">
                     {timeline.map((step) => (
                       <li key={step.id} className="relative">
                         <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#D4A63D] border border-[#180609]" />
                         <p className="text-sm font-medium text-[#F5EBDD]">{step.title}</p>
                         {step.milestone_date && (
-                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#F3CD75] mt-0.5">
+                          <p className="text-[11px] uppercase tracking-[0.2em] text-[#F3CD75] mt-0.5">
                             {formatDisplayDate(step.milestone_date)}
                           </p>
                         )}
@@ -563,16 +530,11 @@ export function ClientShowcaseModal({
                       </li>
                     ))}
                   </ol>
-                ) : (
-                  <div className="border border-dashed border-[#D4A63D]/35 bg-[#4A0D16]/25 p-4 rounded-sm text-xs text-[#F5EBDD]/70 leading-relaxed">
-                    Partnership milestones for {displayName} will display here once entered in
-                    Studio Admin → Clients (Journey JSON).
-                  </div>
                 )}
 
                 {socialStatsEntries.length > 0 && (
                   <div className="pt-3 border-t border-[#D4A63D]/25 space-y-2">
-                    <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.24em] text-[#F3CD75]">
+                    <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.24em] text-[#F3CD75]">
                       <BarChart3 size={12} /> Recorded Social Metrics
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -581,7 +543,7 @@ export function ClientShowcaseModal({
                           key={k}
                           className="border border-[#D4A63D]/30 bg-[#4A0D16]/50 px-3 py-2 rounded-sm"
                         >
-                          <p className="text-[10px] uppercase tracking-[0.16em] text-[#D4A63D] truncate">
+                          <p className="text-[11px] uppercase tracking-[0.16em] text-[#D4A63D] truncate">
                             {k}
                           </p>
                           <p className="font-display text-xl text-[#F5EBDD]">{String(v)}</p>
@@ -591,13 +553,16 @@ export function ClientShowcaseModal({
                   </div>
                 )}
               </section>
+              )}
             </div>
+            )}
 
             {/* 4. Client Video Deliverables Gallery */}
+            {videoItems.length > 0 && (
             <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#D4A63D]/35">
                 <div>
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                  <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                     Video Deliverables
                   </p>
                   <h3 className="font-display text-2xl sm:text-3xl text-[#F5EBDD]">
@@ -618,7 +583,7 @@ export function ClientShowcaseModal({
                       key={tab.id}
                       type="button"
                       onClick={() => setVideoFilter(tab.id)}
-                      className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] border transition-colors rounded-sm ${
+                      className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border transition-colors rounded-sm ${
                         videoFilter === tab.id
                           ? 'bg-[#D4A63D] text-[#180609] border-[#F3CD75] font-semibold'
                           : 'bg-[#180609]/85 text-[#F5EBDD]/80 border-[#D4A63D]/40 hover:border-[#F3CD75] hover:text-[#F5EBDD]'
@@ -642,7 +607,7 @@ export function ClientShowcaseModal({
                       onClick={() => {
                         setActiveVideo(null);
                       }}
-                      className="text-[10px] uppercase tracking-[0.2em] text-[#F5EBDD]/80 hover:text-white border border-[#D4A63D]/45 px-2.5 py-1 rounded-sm"
+                      className="text-[11px] uppercase tracking-[0.2em] text-[#F5EBDD]/80 hover:text-white border border-[#D4A63D]/45 px-2.5 py-1 rounded-sm"
                     >
                       Close Player ×
                     </button>
@@ -695,7 +660,7 @@ export function ClientShowcaseModal({
 
                         <div className="p-4 flex-1 flex flex-col justify-between gap-2">
                           <div>
-                            <p className="text-[10px] uppercase tracking-[0.22em] text-[#F3CD75]">
+                            <p className="text-[11px] uppercase tracking-[0.22em] text-[#F3CD75]">
                               {vid.categoryLabel}
                               {vid.platform ? ` · ${vid.platform}` : ''}
                             </p>
@@ -714,40 +679,10 @@ export function ClientShowcaseModal({
                   ))}
                 </div>
               ) : (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-                    {videoSlotGuides
-                      .filter((slot) => videoFilter === 'all' || slot.key === videoFilter)
-                      .map((slot) => (
-                        <div
-                          key={slot.key}
-                          className="border border-dashed border-[#D4A63D]/40 bg-[#4A0D16]/35 p-4 rounded-sm flex flex-col justify-between min-h-[132px]"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="w-8 h-8 rounded-sm flex items-center justify-center bg-[#180609]/90 border border-[#D4A63D]/55 text-[#F3CD75]">
-                              <slot.icon size={15} />
-                            </span>
-                            <span className="text-[9px] uppercase tracking-[0.22em] text-[#D4A63D]">
-                              Upload Ready
-                            </span>
-                          </div>
-                          <div className="mt-3">
-                            <p className="font-display text-lg text-[#F5EBDD]">{slot.title}</p>
-                            <p className="text-[11px] text-[#F5EBDD]/70 mt-0.5 leading-snug">
-                              {slot.note}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                  </div>
-                  <p className="text-xs text-[#F5EBDD]/70 border border-[#D4A63D]/25 bg-[#180609]/70 px-4 py-2.5 rounded-sm">
-                    Client reels, promotional films, and shoot deliverables for{' '}
-                    <strong className="text-[#F3CD75]">{displayName}</strong> are ready for upload
-                    through Studio Admin → Client Projects.
-                  </p>
-                </div>
+                <p className="text-sm text-[#F5EBDD]/75">No videos of this type.</p>
               )}
             </section>
+            )}
           </div>
         </div>
       </motion.div>

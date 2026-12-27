@@ -85,7 +85,9 @@ export function createAuthController({
 
     const passwordValid = await verifyPasswordArgon2id(admin.password_hash, password);
     if (!passwordValid) {
-      const nextAttempts = (Number(admin.failed_login_attempts) || 0) + 1;
+      // An expired lock starts a fresh count; otherwise one wrong password re-locks the account
+      const previousAttempts = admin.locked_until ? 0 : Number(admin.failed_login_attempts) || 0;
+      const nextAttempts = previousAttempts + 1;
       const lockedUntil =
         nextAttempts >= lockoutThreshold
           ? new Date(Date.now() + lockoutMinutes * 60 * 1000)

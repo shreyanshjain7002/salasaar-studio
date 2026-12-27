@@ -224,8 +224,8 @@ export function ClientsCorridorContainer() {
           {/* Subtle Top-Left Section Marker (Matches Container 01 Chrome) */}
           <div className="pointer-events-none absolute top-5 left-5 sm:top-7 sm:left-7 z-20 flex items-center gap-2.5">
             <span className="h-px w-6 bg-[#D4A63D]" />
-            <span className="text-[10px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
-              05 / THE CLIENT CORRIDOR
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#F3CD75]/85">
+              05 / OUR CLIENTS
             </span>
           </div>
 
@@ -254,8 +254,8 @@ export function ClientsCorridorContainer() {
                 transition={{ duration: 0.45 }}
                 className="pointer-events-none absolute inset-x-0 bottom-6 sm:bottom-8 z-20 flex flex-col items-center gap-1.5"
               >
-                <span className="text-[10px] uppercase tracking-[0.34em] text-[#F3CD75]/85 drop-shadow-[0_2px_10px_rgba(24,6,9,0.9)]">
-                  Scroll to Walk the Corridor · Select Any Brand
+                <span className="px-4 text-center text-sm text-[#F3CD75] drop-shadow-[0_2px_10px_rgba(24,6,9,0.9)]">
+                  Scroll to walk the corridor. Select any brand.
                 </span>
                 <ChevronDown
                   size={15}

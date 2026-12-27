@@ -1,5 +1,7 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { HomeHero } from '@/components/HomeHero';
 import { Nav } from '@/components/Nav';
+import { SceneBoundary, SectionFailed, StaticYard } from '@/components/SceneBoundary';
 import { StudioProvider, useStudio } from '@/state/studioState';
 import { PortfolioDepotScene } from '@/three/PortfolioDepotScene';
 
@@ -26,28 +28,32 @@ const ConnectModal = lazy(() =>
   import('@/components/ConnectModal').then((m) => ({ default: m.ConnectModal })),
 );
 
-const ServiceCategoryOverlay = lazy(() =>
-  import('@/components/ServiceCategoryOverlay').then((m) => ({ default: m.ServiceCategoryOverlay })),
-);
 const ClientOverlay = lazy(() =>
   import('@/components/ClientOverlay').then((m) => ({ default: m.ClientOverlay })),
 );
-const ProcessStageOverlay = lazy(() =>
-  import('@/components/ProcessStageOverlay').then((m) => ({ default: m.ProcessStageOverlay })),
-);
-
 const AdminDashboard = lazy(() =>
   import('@/pages/AdminDashboard').then((m) => ({ default: m.AdminDashboard })),
 );
 
 function AppShell() {
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(() => /^\/admin\/?$/.test(window.location.pathname));
+  const homeRef = useRef<HTMLDivElement>(null);
   const { active, revealed, overlay } = useStudio();
+
+  // An open container covers the yard, so keep keyboard focus out of what's underneath
+  useEffect(() => {
+    if (homeRef.current) homeRef.current.inert = revealed !== null;
+  }, [revealed, adminOpen]);
 
   if (adminOpen) {
     return (
       <Suspense fallback={<div className="fixed inset-0 bg-[#180609]" />}>
-        <AdminDashboard onExit={() => setAdminOpen(false)} />
+        <AdminDashboard
+          onExit={() => {
+            window.history.replaceState(null, '', '/');
+            setAdminOpen(false);
+          }}
+        />
       </Suspense>
     );
   }
@@ -63,41 +69,31 @@ function AppShell() {
   const mountConnect = active === 'connect' || revealed === 'connect';
 
   return (
-    <div className="relative w-screen h-screen h-[100svh] overflow-hidden bg-[#FFFFFF] text-charcoal">
-      <Nav />
-      {/* Main 3D 7-Container Yard + Monumental PORTFOLIO Typography + Overhead Gantry Crane */}
-      <PortfolioDepotScene />
+    <div className="relative w-screen h-screen h-[100svh] overflow-hidden bg-[#180609] text-charcoal">
+      <div ref={homeRef}>
+        <Nav />
+        <HomeHero />
+        {/* Main 3D 7-Container Yard + Monumental PORTFOLIO Typography + Overhead Gantry Crane */}
+        <SceneBoundary fallback={<StaticYard />}>
+          <PortfolioDepotScene />
+        </SceneBoundary>
+      </div>
 
       {/* Seven Approved Container Interiors (Lazy-Loaded On Demand) */}
-      <Suspense fallback={null}>
-        {mountStudio && <StudioContainer />}
-        {mountServices && <ServicesContainer />}
-        {mountWork && <WorkContainer />}
-        {mountWorkflow && <ProcessHarbourContainer />}
-        {mountJourney && <ClientsCorridorContainer />}
-        {mountInside && <StudioInsideModal />}
-        {mountConnect && <ConnectModal />}
+      <SceneBoundary key={active ?? 'yard'} fallback={<SectionFailed />}>
+        <Suspense fallback={null}>
+          {mountStudio && <StudioContainer />}
+          {mountServices && <ServicesContainer />}
+          {mountWork && <WorkContainer />}
+          {mountWorkflow && <ProcessHarbourContainer />}
+          {mountJourney && <ClientsCorridorContainer />}
+          {mountInside && <StudioInsideModal />}
+          {mountConnect && <ConnectModal />}
 
-        {/* Nested Detail Overlays (Mounted Only When Open) */}
-        {overlay.serviceCategoryId !== null && <ServiceCategoryOverlay />}
-        {overlay.clientId !== null && <ClientOverlay />}
-        {overlay.processStageId !== null && <ProcessStageOverlay />}
-      </Suspense>
-
-      {/* Studio Admin Access */}
-      <button
-        onClick={() => setAdminOpen(true)}
-        className="fixed bottom-4 right-4 z-40 text-[10px] uppercase tracking-[0.26em] text-white/90 hover:text-white border border-amber-300/45 hover:border-amber-300 px-3.5 py-2 bg-[#0F172A]/85 backdrop-blur-md shadow-md transition-colors"
-      >
-        Studio Admin
-      </button>
-
-      <noscript>
-        <p>SALASAR STUDIO — Creative &amp; Digital Growth Agency. Combining creativity, innovation and business intelligence.</p>
-      </noscript>
-      <div className="sr-only">
-        <p>SALASAR STUDIO interactive 3D shipping container portfolio.</p>
-      </div>
+          {/* Nested Detail Overlays (Mounted Only When Open) */}
+          {overlay.clientId !== null && <ClientOverlay />}
+        </Suspense>
+      </SceneBoundary>
     </div>
   );
 }

@@ -120,7 +120,9 @@ export async function completeLoginAndCreateSession({
 }
 
 /**
- * Looks up an active, non-revoked, unexpired session joined to an active, unlocked admin user.
+ * Looks up an active, non-revoked, unexpired session joined to an active admin user.
+ * A login lockout does not end existing sessions, so failed guesses by a stranger can't sign
+ * the real administrator out.
  * Never returns `password_hash` or `token_hash`.
  */
 export async function lookupActiveAdminSession(tokenHash) {
@@ -142,7 +144,6 @@ export async function lookupActiveAdminSession(tokenHash) {
         AND s.revoked_at IS NULL
         AND s.expires_at > now()
         AND u.is_active = true
-        AND (u.locked_until IS NULL OR u.locked_until <= now())
       LIMIT 1
       `,
       [tokenHash],

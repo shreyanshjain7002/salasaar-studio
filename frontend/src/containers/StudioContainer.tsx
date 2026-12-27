@@ -178,7 +178,7 @@ export function StudioContainer() {
           {/* Subtle Top-Left Section Marker */}
           <div className="pointer-events-none absolute top-5 left-5 sm:top-7 sm:left-7 z-20 hidden sm:flex items-center gap-2.5">
             <span className="h-px w-6 bg-[#D4A63D]" />
-            <span className="text-[10px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
+            <span className="text-[11px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
               01 / THE STUDIO
             </span>
           </div>
@@ -189,7 +189,7 @@ export function StudioContainer() {
               {/* Small Identity Label */}
               <motion.p
                 {...fadeUp(0.12)}
-                className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.42em] text-[#F3CD75]"
+                className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.42em] text-[#F3CD75]"
               >
                 {STUDIO_MAIN_CONTENT.identityLabel}
               </motion.p>
@@ -233,7 +233,7 @@ export function StudioContainer() {
                     className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 border border-[#D4A63D]/65 bg-[#4A0D16]/72 backdrop-blur-sm rounded-sm shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
                   >
                     <Icon size={13} className="text-[#F3CD75] flex-shrink-0" />
-                    <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[#F5EBDD]">
+                    <span className="text-[11px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[#F5EBDD]">
                       {label}
                     </span>
                   </div>

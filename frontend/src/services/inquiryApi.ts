@@ -1,11 +1,7 @@
 /**
- * Container 07 — Client Inquiry Form Validation Helpers (Frontend-Only).
- *
- * Temporary disconnected mode:
- * - Performs client-side validation only.
- * - Sends zero network/email requests and stores zero data in any database
- *   or browser storage (localStorage, sessionStorage, IndexedDB).
- * - Ready to be wired to a database-backed API in the next development phase.
+ * Enquiry form helpers. There is no enquiry inbox on the server yet, so the form hands the
+ * visitor's message to WhatsApp (or email) with everything filled in. Nothing is stored here,
+ * and the form must never claim an enquiry was received.
  */
 
 export interface ClientInquiryPayload {
@@ -14,16 +10,33 @@ export interface ClientInquiryPayload {
   email: string;
   serviceInterest: string;
   message: string;
-  /** Dedicated non-autofillable anti-spam honeypot field — must stay empty for real visitors. */
-  salasar_hp_token?: string;
 }
 
 export type InquiryFieldErrors = Partial<
   Record<'fullName' | 'phone' | 'email' | 'serviceInterest' | 'message', string>
 >;
 
-export const INQUIRY_TEMPORARY_SUBMIT_MESSAGE =
-  'Thank you! Your inquiry form is ready. Submission functionality will be available soon.';
+export function buildInquiryText(payload: ClientInquiryPayload): string {
+  return [
+    'Hello SALASAR Studio, I have a project enquiry.',
+    '',
+    `Name: ${payload.fullName.trim()}`,
+    `Phone: ${payload.phone.trim()}`,
+    `Email: ${payload.email.trim()}`,
+    `Service: ${payload.serviceInterest.trim()}`,
+    '',
+    payload.message.trim(),
+  ].join('\n');
+}
+
+/** wa.me links need the full international number as digits only. */
+export function buildWhatsAppUrl(phone: string, text: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, '')}?text=${encodeURIComponent(text)}`;
+}
+
+export function buildMailtoUrl(email: string, subject: string, text: string): string {
+  return `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+}
 
 const EMAIL_RE = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 const PHONE_ALLOWED_CHARS_RE = /^\+?[0-9\s\-().]+$/;

@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
 import { X } from 'lucide-react';
 import { AdaptiveResolution, LOW_POWER_DEVICE, ShadowsOnChange } from '@/three/SceneQuality';
+import { ServicesList } from '@/containers/services/ServicesList';
+import { useIsPhone } from '@/hooks/useIsPhone';
 import { CameraController, type CameraTarget } from '@/three/CameraController';
 import { BrandLogo, STUDIO_LOGO_PATH } from '@/components/BrandLogo';
 import { useStudio } from '@/state/studioState';
@@ -804,6 +806,7 @@ export function ServicesContainer() {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
   const open = revealed === 'services';
+  const isPhone = useIsPhone();
   const logoUrl = STUDIO_LOGO_PATH;
 
   const handleClose = useCallback(() => {
@@ -877,10 +880,10 @@ export function ServicesContainer() {
                 <BrandLogo logoUrl={logoUrl} variant="hero" className="!w-full !h-full" />
               </div>
               <div className="min-w-0">
-                <p className="text-[10px] uppercase tracking-[0.3em] text-[#F3CD75] truncate">
+                <p className="text-[11px] uppercase tracking-[0.3em] text-[#F3CD75] truncate">
                   02 / OUR SERVICES
                 </p>
-                <h1 className="font-display text-xl sm:text-2xl text-[#FAF3E6] leading-tight truncate">
+                <h1 className="font-display text-xl sm:text-2xl text-[#FAF3E6] leading-tight">
                   SALASAR Service Exhibition
                 </h1>
               </div>
@@ -902,12 +905,16 @@ export function ServicesContainer() {
 
           {/* Full-Screen 3D Exhibition Stage */}
           <div className="relative flex-1 w-full overflow-hidden bg-[#340810]">
+            {isPhone ? (
+              <ServicesList categories={categories} onSelect={setSelectedCategoryId} />
+            ) : (
             <ServicesExhibitionScene
               categories={categories}
               focusedCategoryId={selectedCategoryId}
               reducedMotion={reducedMotion}
               onSelect={(id) => setSelectedCategoryId(id)}
             />
+            )}
           </div>
 
           {/* Dedicated Full-Screen Service Page Overlay */}

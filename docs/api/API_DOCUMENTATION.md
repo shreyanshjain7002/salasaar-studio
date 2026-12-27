@@ -24,11 +24,7 @@ Verifies that the Express server is running and reports non-sensitive boolean fl
   "service": "salasar-studio-backend",
   "environment": "development",
   "timestamp": "2026-12-20T08:45:00.000Z",
-  "uptimeSeconds": 4.218,
-  "integrations": {
-    "databaseConfigured": false,
-    "r2Configured": false
-  }
+  "uptimeSeconds": 4.218
 }
 ```
 

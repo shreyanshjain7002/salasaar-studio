@@ -33,10 +33,12 @@ async function loadTsModule(entryRelPath) {
   return mod.exports;
 }
 
-test('ClientInquiryModal renders heading, all 5 required fields, official SALASAAR Studio services, and submit button', async () => {
+test('ClientInquiryModal renders heading, all 5 required fields, official SALASAR Studio services, and submit button', async () => {
   const { ClientInquiryModal } = await loadTsModule('src/containers/connect/ClientInquiryModal.tsx');
   const html = renderToStaticMarkup(
     React.createElement(ClientInquiryModal, {
+      phone: '+91 9636166041',
+      email: 'studio@example.com',
       reducedMotion: true,
       onClose: () => {},
     }),
@@ -48,14 +50,11 @@ test('ClientInquiryModal renders heading, all 5 required fields, official SALASA
   assert.match(html, /Email Address/);
   assert.match(html, /Service Interest/);
   assert.match(html, /Message \/ Project Description/);
-  assert.match(html, /SUBMIT YOUR INQUIRY/);
+  assert.match(html, /CONTINUE ON WHATSAPP/);
   assert.match(html, /General Inquiry/);
   assert.match(html, /Video Shooting &amp; Cinematography/);
   assert.match(html, /AI Chatbot Integration/);
   assert.match(html, /Market Expansion Analysis/);
-  // Honeypot must NOT use autofill-colliding name="website" or <label>Website</label>
-  assert.doesNotMatch(html, /name="website"|id="inquiry-website"|<label[^>]*>Website<\/label>/i);
-  assert.match(html, /name="salasar_hp_token"/);
 });
 
 test('validateClientInquiryForm validates empty, invalid email, invalid phone, short message, and accepts Indian & international numbers', async () => {
@@ -111,24 +110,35 @@ test('validateClientInquiryForm validates empty, invalid email, invalid phone, s
   assert.deepEqual(validIntl, {});
 });
 
-test('inquiryApi stays frontend-only with zero email/API requests and zero browser storage', async () => {
+test('the enquiry is handed to WhatsApp or email with every field, and never claims to be received', async () => {
   const fs = localRequire('node:fs');
-  const { INQUIRY_TEMPORARY_SUBMIT_MESSAGE } = await loadTsModule('src/services/inquiryApi.ts');
-
-  assert.equal(
-    INQUIRY_TEMPORARY_SUBMIT_MESSAGE,
-    'Thank you! Your inquiry form is ready. Submission functionality will be available soon.',
+  const { buildInquiryText, buildWhatsAppUrl, buildMailtoUrl } = await loadTsModule(
+    'src/services/inquiryApi.ts',
   );
 
-  const apiCode = fs
-    .readFileSync(path.join(frontendRoot, 'src/services/inquiryApi.ts'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-  const modalCode = fs
-    .readFileSync(path.join(frontendRoot, 'src/containers/connect/ClientInquiryModal.tsx'), 'utf8')
-    .replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  const text = buildInquiryText({
+    fullName: ' Vikram Singh ',
+    phone: '+91 98765 43210',
+    email: 'vikram@example.com',
+    serviceInterest: 'Graphic Design & Brand Creatives',
+    message: 'Budget ₹50,000 & 2 weeks?\nCall me.',
+  });
 
-  for (const code of [apiCode, modalCode]) {
-    assert.doesNotMatch(code, /\bfetch\s*\(|client-inquiries|nodemailer|smtp|web3forms/i);
-    assert.doesNotMatch(code, /localStorage|sessionStorage|indexedDB/i);
+  const whatsapp = new URL(buildWhatsAppUrl('+91 9636166041', text));
+  assert.equal(whatsapp.origin + whatsapp.pathname, 'https://wa.me/919636166041');
+  assert.equal(whatsapp.searchParams.get('text'), text);
+  for (const part of ['Vikram Singh', '+91 98765 43210', 'vikram@example.com', 'Brand Creatives', '₹50,000 & 2 weeks?']) {
+    assert.ok(text.includes(part), part);
   }
+
+  const mailto = new URL(buildMailtoUrl('studio@example.com', 'Project enquiry: A & B', text));
+  assert.equal(mailto.pathname, 'studio@example.com');
+  assert.equal(mailto.searchParams.get('subject'), 'Project enquiry: A & B');
+  assert.equal(mailto.searchParams.get('body'), text);
+
+  const modalCode = fs.readFileSync(
+    path.join(frontendRoot, 'src/containers/connect/ClientInquiryModal.tsx'),
+    'utf8',
+  );
+  assert.doesNotMatch(modalCode, /thank you|received your|localStorage|sessionStorage/i);
 });

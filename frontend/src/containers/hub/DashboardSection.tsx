@@ -2,11 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Activity,
-  AlertCircle,
   BarChart3,
   Clock,
   Globe2,
-  RefreshCw,
   TrendingUp,
 } from 'lucide-react';
 import type {
@@ -23,7 +21,6 @@ import {
   CANONICAL_DASHBOARD_METRICS,
   formatCompactCount,
   formatLastUpdated,
-  isSchemaCacheError,
   matchMetricToSlot,
   parseNumericMetric,
   type CanonicalKpiKey,
@@ -308,10 +305,8 @@ interface DashboardSectionProps {
   reels?: StudioReel[];
   socialLinks?: SocialLink[];
   loading: boolean;
-  error: string | null;
   lastUpdated: Date | null;
   reducedMotion: boolean;
-  onRefresh: () => void;
 }
 
 /**
@@ -331,14 +326,9 @@ export function DashboardSection({
   reels = [],
   socialLinks = [],
   loading,
-  error,
   lastUpdated,
   reducedMotion,
-  onRefresh,
 }: DashboardSectionProps) {
-  const schemaPending = isSchemaCacheError(error);
-  const hardError = error && !schemaPending ? error : null;
-
   // Live verified counts derived strictly from real database records (zero fake figures)
   const calculatedKpis = useMemo<Record<CanonicalKpiKey, { value: number; hint: string }>>(() => {
     const activeClients = clients.filter((c) => c.is_active !== false).length;
@@ -365,27 +355,27 @@ export function DashboardSection({
     return {
       total_projects_completed: {
         value: publishedProjects,
-        hint: 'Calculated from published Neon client projects',
+        hint: 'Projects published on this site',
       },
       total_clients: {
         value: activeClients,
-        hint: 'Calculated from active Neon client records',
+        hint: 'Brands we work with',
       },
       content_pieces_produced: {
         value: contentPieces,
-        hint: 'Calculated from published projects, reels & achievements',
+        hint: 'Films, reels and campaigns published here',
       },
       combined_social_media_reach: {
         value: platformReach,
-        hint: 'Calculated from public platform reach records',
+        hint: 'Across all reported platforms',
       },
       total_views_generated: {
         value: platformViews,
-        hint: 'Calculated from public platform views records',
+        hint: 'Across all reported platforms',
       },
       social_media_platforms_covered: {
         value: distinctPlatforms.size,
-        hint: 'Calculated from active Neon channels & platform analytics',
+        hint: 'Channels we publish on',
       },
     };
   }, [clients, projects, achievements, reels, socialLinks, platformMetrics]);
@@ -408,7 +398,10 @@ export function DashboardSection({
       }
 
       const calc = calculatedKpis[slot.key];
-      if (calc && calc.value > 0) {
+      // Site records undercount total output, so these two need a figure entered by the studio
+      const siteCountIsPartial =
+        slot.key === 'total_projects_completed' || slot.key === 'content_pieces_produced';
+      if (calc && calc.value > 0 && !siteCountIsPartial) {
         return {
           slot,
           sourceKind: 'calculated' as const,
@@ -476,8 +469,6 @@ export function DashboardSection({
     return latest;
   }, [metrics, metricHistory, platformMetrics, lastUpdated]);
 
-  const populatedCount = canonicalCards.filter((c) => c.displayValue !== null).length;
-
   return (
     <div className="space-y-8">
       {/* Section Header & Live Sync Controls */}
@@ -496,42 +487,22 @@ export function DashboardSection({
             Our Numbers, Growth &amp; Reach.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#F5EBDD]/85 leading-relaxed">
-            Verified public performance indicators synchronized directly from SALASAR Studio’s
-            Neon PostgreSQL analytics database. No figures are simulated or estimated.
+            Where the studio stands today, across our clients and channels.
           </p>
         </div>
 
+        {effectiveUpdatedAt && (
         <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
           <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#D4A63D]/45 bg-[#180609]/90 rounded-sm text-[11px] text-[#F5EBDD]/85">
             <Clock size={13} className="text-[#F3CD75]" />
-            <span className="uppercase tracking-[0.18em] text-[#D4A63D] text-[10px]">
+            <span className="uppercase tracking-[0.18em] text-[#D4A63D] text-[11px]">
               Last Updated:
             </span>
             <span>{formatLastUpdated(effectiveUpdatedAt)}</span>
           </div>
-          <button
-            type="button"
-            onClick={onRefresh}
-            className="inline-flex items-center gap-2 px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm"
-          >
-            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-            <span>Refresh Live</span>
-          </button>
         </div>
+        )}
       </div>
-
-      {hardError && (
-        <div
-          style={ROYAL_PANEL_STYLE}
-          className="border border-[#D4A63D]/45 p-5 rounded-sm flex items-start gap-3"
-        >
-          <AlertCircle size={18} className="text-[#F3CD75] flex-shrink-0 mt-0.5" />
-          <div>
-            <p className="text-sm font-medium text-[#F5EBDD]">Database sync notice</p>
-            <p className="text-xs text-[#F5EBDD]/75 mt-1">{hardError}</p>
-          </div>
-        </div>
-      )}
 
       {/* ==================== A. PERFORMANCE OVERVIEW (SIX HEADLINE KPI CARDS) ==================== */}
       <section aria-label="Performance Overview">
@@ -539,13 +510,10 @@ export function DashboardSection({
           <h3 className="text-xs uppercase tracking-[0.3em] text-[#F3CD75] font-semibold flex items-center gap-2">
             <Activity size={14} /> Performance Overview
           </h3>
-          <span className="text-[10px] uppercase tracking-[0.22em] text-[#F5EBDD]/70">
-            {populatedCount} of 6 Verified Metrics Active
-          </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-          {canonicalCards.map((card, idx) => {
+          {canonicalCards.filter((card) => loading || card.displayValue).map((card, idx) => {
             const Icon = card.slot.icon;
             return (
               <motion.article
@@ -562,14 +530,9 @@ export function DashboardSection({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.24em] text-[#F3CD75] font-semibold leading-snug">
+                    <p className="text-[11px] sm:text-[11px] uppercase tracking-[0.24em] text-[#F3CD75] font-semibold leading-snug">
                       {card.displayLabel}
                     </p>
-                    {card.sourceKind !== 'empty' && (
-                      <span className="inline-block text-[9px] uppercase tracking-[0.2em] px-1.5 py-0.5 border border-[#D4A63D]/35 bg-[#180609]/80 text-[#F5EBDD]/70 rounded-sm">
-                        {card.sourceKind === 'calculated' ? 'Calculated · Live DB' : 'Verified KPI'}
-                      </span>
-                    )}
                   </div>
                   <span className="w-9 h-9 rounded-sm border border-[#D4A63D]/60 bg-[#710F1B]/85 flex items-center justify-center text-[#F3CD75] flex-shrink-0">
                     <Icon size={16} />
@@ -593,17 +556,13 @@ export function DashboardSection({
                         reducedMotion={reducedMotion}
                       />
                     </p>
-                  ) : (
-                    <p className="font-display text-2xl text-[#F5EBDD]/55 italic">
-                      Awaiting Live Data
-                    </p>
-                  )}
+                  ) : null}
 
                   <p className="text-xs text-[#F5EBDD]/75 mt-2.5 leading-relaxed">
                     {card.description}
                   </p>
                   {card.period && (
-                    <p className="text-[10px] uppercase tracking-[0.22em] text-[#D4A63D] mt-1.5">
+                    <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D] mt-1.5">
                       Period: {card.period}
                     </p>
                   )}
@@ -615,7 +574,8 @@ export function DashboardSection({
       </section>
 
       {/* ==================== B. MONTHLY TRAJECTORY & C. DISTRIBUTION BY CHANNEL ==================== */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 empty:hidden">
+        {monthlySlots.length > 0 && (
         <section
           aria-label="Performance Trend"
           style={ROYAL_PANEL_STYLE}
@@ -623,7 +583,7 @@ export function DashboardSection({
         >
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#D4A63D]/25">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold flex items-center gap-2">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold flex items-center gap-2">
                 <TrendingUp size={13} /> Performance Trend
               </p>
               <h3 className="font-display text-2xl text-[#F5EBDD] mt-0.5">
@@ -633,31 +593,19 @@ export function DashboardSection({
           </div>
 
           <div className="mt-5 flex-1 flex items-center justify-center">
-            {monthlySlots.length > 0 ? (
-              <RoyalDualSeriesChart slots={monthlySlots} />
-            ) : (
-              <div className="w-full py-10 px-5 border border-dashed border-[#D4A63D]/35 bg-[#180609]/85 text-center rounded-sm">
-                <TrendingUp size={24} className="text-[#D4A63D]/75 mx-auto mb-2.5" />
-                <p className="font-display text-xl text-[#F5EBDD]/90">
-                  Historical Trend Data Unavailable
-                </p>
-                <p className="text-xs text-[#F5EBDD]/70 mt-1.5 max-w-md mx-auto leading-relaxed">
-                  To protect data authenticity, this chart renders only verified monthly Reach and
-                  Views records published via Studio Admin in{' '}
-                  <code className="text-[#F3CD75]">studio_metric_history</code>.
-                </p>
-              </div>
-            )}
+            <RoyalDualSeriesChart slots={monthlySlots} />
           </div>
         </section>
+        )}
 
+        {channelDistribution.rows.length > 0 && (
         <section
           aria-label="Platform Overview"
           style={ROYAL_PANEL_STYLE}
           className="lg:col-span-5 border border-[#D4A63D]/45 p-5 sm:p-6 rounded-sm flex flex-col justify-between shadow-[0_16px_38px_rgba(0,0,0,0.5)]"
         >
           <div className="pb-4 border-b border-[#D4A63D]/25">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold flex items-center gap-2">
+            <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold flex items-center gap-2">
               <Globe2 size={13} /> Platform Overview
             </p>
             <h3 className="font-display text-2xl text-[#F5EBDD] mt-0.5">
@@ -666,7 +614,6 @@ export function DashboardSection({
           </div>
 
           <div className="mt-5 flex-1 flex flex-col justify-center">
-            {channelDistribution.rows.length > 0 ? (
               <ul className="space-y-4">
                 {channelDistribution.rows.map((item) => {
                   const numVal = Number(item.value) || 0;
@@ -682,7 +629,7 @@ export function DashboardSection({
                           <span className="font-medium uppercase tracking-[0.18em] text-[#F5EBDD]">
                             {item.platform}
                           </span>
-                          <span className="ml-2 text-[10px] uppercase tracking-[0.16em] text-[#D4A63D]">
+                          <span className="ml-2 text-[11px] uppercase tracking-[0.16em] text-[#D4A63D]">
                             {item.metric_type}
                           </span>
                         </div>
@@ -698,7 +645,7 @@ export function DashboardSection({
                         />
                       </div>
                       {(periodLabel || item.source) && (
-                        <p className="text-[10px] text-[#F5EBDD]/60">
+                        <p className="text-[11px] text-[#F5EBDD]/60">
                           {[periodLabel, item.source].filter(Boolean).join(' · ')}
                         </p>
                       )}
@@ -706,29 +653,11 @@ export function DashboardSection({
                   );
                 })}
               </ul>
-            ) : (
-              <div className="w-full py-10 px-5 border border-dashed border-[#D4A63D]/35 bg-[#180609]/85 text-center rounded-sm">
-                <Globe2 size={24} className="text-[#D4A63D]/75 mx-auto mb-2.5" />
-                <p className="font-display text-xl text-[#F5EBDD]/90">
-                  Platform Breakdown Pending
-                </p>
-                <p className="text-xs text-[#F5EBDD]/70 mt-1.5 leading-relaxed">
-                  Populates automatically from published records in{' '}
-                  <code className="text-[#F3CD75]">studio_platform_metrics</code> managed via
-                  Studio Admin.
-                </p>
-              </div>
-            )}
           </div>
         </section>
+        )}
       </div>
 
-      {schemaPending && (
-        <p className="text-xs text-[#F3CD75]/85 text-center">
-          Dashboard analytics tables are ready — publish verified records in Studio Admin to display
-          them live.
-        </p>
-      )}
     </div>
   );
 }

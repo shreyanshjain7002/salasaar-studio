@@ -30,7 +30,7 @@ export default {
       },
       fontFamily: {
         display: ['"Cormorant Garamond"', 'serif'],
-        body: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        body: ['"Space Grotesk Variable"', 'system-ui', 'sans-serif'],
       },
     },
   },

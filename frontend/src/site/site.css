@@ -244,9 +244,9 @@
   height: 100svh;
   min-height: 620px;
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7.6fr);
   align-items: center;
-  gap: 2vw;
+  gap: 1vw;
   padding: 90px 0 40px var(--gutter);
   overflow: hidden;
   color: var(--ivory);
@@ -259,7 +259,7 @@
   max-width: 30em;
 }
 .service__shot {
-  width: 112%;
+  width: 100%;
   max-width: none;
   height: auto;
   justify-self: start;
@@ -613,7 +613,7 @@
 }
 .contact h2 {
   max-width: 7em;
-  font-size: clamp(3rem, min(6vw, 12vh), 7rem);
+  font-size: clamp(3rem, min(5.2vw, 11vh), 6.4rem);
   margin-bottom: 34px;
 }
 .contact__direct {
@@ -973,8 +973,18 @@
   .reels button {
     scroll-snap-align: start;
   }
+  /* The open container sits above the words instead of behind them */
+  .contact {
+    min-height: 134svh;
+  }
+  .contact picture img {
+    height: 62svh;
+    object-position: 50% 46%;
+  }
   .contact::after {
-    background: linear-gradient(to top, rgb(16 8 22 / 0.96) 34%, rgb(16 8 22 / 0) 78%);
+    height: 62.2svh;
+    bottom: auto;
+    background: linear-gradient(to top, var(--night) 2%, rgb(16 8 22 / 0) 26%);
   }
   .enquiry {
     grid-template-columns: minmax(0, 1fr);

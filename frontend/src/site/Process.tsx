@@ -44,7 +44,7 @@ export function Process() {
   return (
     <section ref={section} id="process" className="process" aria-label="How we work">
       <div className="process__stage">
-        <img ref={load} className="process__load" src="/film/crane.webp" alt="" width="1500" height="1000" loading="lazy" />
+        <img ref={load} className="process__load" src="/film/crane.webp" alt="" width="1200" height="1200" loading="lazy" />
         <ol className="process__copy">
           {STAGES.map((s, i) => (
             <li key={s.id} className={i === stage ? 'is-on' : i < stage ? 'is-past' : ''}>

@@ -34,8 +34,8 @@ export function Services() {
             className="service__shot"
             src={`/film/service-${i + 1}.webp`}
             alt={LOOK[i].alt}
-            width="1300"
-            height="1040"
+            width="1227"
+            height="775"
             loading="lazy"
             decoding="async"
           />

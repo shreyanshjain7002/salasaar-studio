@@ -21,10 +21,17 @@ export function createMediaRouter({
 
   // Admin-protected media & R2 upload/replace/delete endpoints (fail-closed requireStudioAdmin)
   router.post('/embeds', requireStudioAdmin, controller.createEmbedMedia);
+  router.post('/r2/presign', requireStudioAdmin, controller.presignR2Upload);
+  router.post('/r2/complete', requireStudioAdmin, controller.completeR2Upload);
   router.post('/r2/upload', requireStudioAdmin, uploadSingleMediaFile, controller.uploadR2Media);
   router.get('/admin', requireStudioAdmin, controller.listAdminMedia);
   router.get('/admin/:id', requireStudioAdmin, controller.getAdminMediaById);
   router.get('/admin/:id/content', requireStudioAdmin, controller.getAdminMediaContent);
+  router.put(
+    '/admin/:id/replace/complete',
+    requireStudioAdmin,
+    controller.completeReplaceR2Media,
+  );
   router.put(
     '/admin/:id/replace',
     requireStudioAdmin,

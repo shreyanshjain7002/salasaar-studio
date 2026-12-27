@@ -141,6 +141,125 @@ export function createAppearanceController({
   });
 
   /**
+   * POST /api/admin/appearance/background/presign
+   * Issues a short-lived presigned Cloudflare R2 PUT URL for high-resolution background images (<=25MB).
+   */
+  const presignDraftBackground = asyncHandler(async (req, res) => {
+    const result = await r2Service.createR2PresignedUpload({
+      category: 'main-background',
+      filename: req.body?.filename,
+      mimeType: req.body?.mimeType,
+      sizeBytes: req.body?.sizeBytes,
+      isBackground: true,
+    });
+
+    if (!result.valid) {
+      const status = result.code === 'R2_FILE_TOO_LARGE' ? 413 : 400;
+      throw new ApiError(status, result.message, result.code);
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: result.data,
+    });
+  });
+
+  /**
+   * POST /api/admin/appearance/background/complete
+   * Verifies a browser-uploaded background object directly in Cloudflare R2
+   * (magic bytes + 1280x720..8192x8192 resolution + <=25MB), saves draft metadata in Neon,
+   * stages `draft_background_media_id`, and cleans up any previous unpublished draft.
+   */
+  const completeDraftBackground = asyncHandler(async (req, res) => {
+    const objectKey = typeof req.body?.objectKey === 'string' ? req.body.objectKey.trim() : '';
+    const originalFilename =
+      typeof req.body?.originalFilename === 'string' ? req.body.originalFilename.trim() : '';
+
+    if (!objectKey) {
+      throw new ApiError(
+        400,
+        'objectKey is required to complete direct R2 background upload.',
+        'OBJECT_KEY_REQUIRED',
+      );
+    }
+
+    const verified = await r2Service.verifyDirectR2UploadedObject({
+      objectKey,
+      originalFilename,
+      category: 'main-background',
+      visibility: 'private',
+      isBackground: true,
+    });
+
+    if (!verified.valid) {
+      const status =
+        verified.code === 'R2_FILE_TOO_LARGE'
+          ? 413
+          : verified.code === 'R2_UPLOAD_VERIFICATION_FAILED'
+            ? 502
+            : 400;
+      throw new ApiError(status, verified.message, verified.code);
+    }
+
+    const uploadedR2 = verified.data;
+    const title =
+      typeof req.body?.title === 'string' && req.body.title.trim()
+        ? req.body.title.trim().slice(0, 240)
+        : uploadedR2.originalFilename;
+
+    let mediaRecord;
+    let staged;
+    try {
+      mediaRecord = await mediaModel.insertR2MediaAsset({
+        category: 'main-background',
+        title,
+        publicUrl: null,
+        bucketName: uploadedR2.bucketName,
+        objectKey: uploadedR2.objectKey,
+        originalFilename: uploadedR2.originalFilename,
+        mimeType: uploadedR2.mimeType,
+        sizeBytes: uploadedR2.sizeBytes,
+        width: uploadedR2.width,
+        height: uploadedR2.height,
+        etag: uploadedR2.etag,
+        checksumSha256: uploadedR2.checksumSha256,
+        visibility: 'private',
+        status: 'draft',
+        displayOrder: 0,
+        uploadedBy: req.admin?.id ?? null,
+      });
+
+      staged = await appearanceModel.stageDraftBackground({
+        mediaAssetId: mediaRecord.id,
+        adminId: req.admin?.id ?? null,
+      });
+    } catch (dbErr) {
+      await r2Service.deleteR2MediaObject(uploadedR2.objectKey).catch(() => {});
+      if (mediaRecord?.id && typeof mediaModel.deleteMediaAssetById === 'function') {
+        await mediaModel.deleteMediaAssetById(mediaRecord.id).catch(() => {});
+      }
+      throw dbErr;
+    }
+
+    const previousDraftCleanup = await deleteObsoleteR2ObjectSafely(staged.supersededDraftR2);
+    const queueRetry = await drainR2CleanupQueue();
+
+    return res.status(201).json({
+      success: true,
+      message: 'Background image uploaded to draft preview. Publish to apply it to the main page.',
+      data: {
+        ...staged.appearance,
+        pendingCleanupCount: queueRetry.remaining,
+        limits: BACKGROUND_UPLOAD_LIMITS,
+      },
+      meta: {
+        previousDraftDeleted: previousDraftCleanup.deleted,
+        previousDraftQueuedForRetry: previousDraftCleanup.queuedForRetry,
+      },
+    });
+  });
+
+  /**
    * POST /api/admin/appearance/background/upload
    * Validates a high-res JPEG/PNG/WebP image (1280x720..8192x8192, <=25MB), uploads original
    * bytes to Cloudflare R2 under `backgrounds/`, verifies via HeadObject, persists draft metadata
@@ -486,6 +605,8 @@ export function createAppearanceController({
   return {
     getPublicAppearance,
     getAdminAppearance,
+    presignDraftBackground,
+    completeDraftBackground,
     uploadDraftBackground,
     publishBackground,
     discardDraftBackground,

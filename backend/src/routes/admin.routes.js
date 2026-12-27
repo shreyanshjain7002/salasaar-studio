@@ -78,6 +78,8 @@ export function createAdminRouter({
 
   // Main Page Appearance (High-Res Background Manager + 3D PORTFOLIO Heading Colour)
   router.get('/appearance', appearanceController.getAdminAppearance);
+  router.post('/appearance/background/presign', appearanceController.presignDraftBackground);
+  router.post('/appearance/background/complete', appearanceController.completeDraftBackground);
   router.post(
     '/appearance/background/upload',
     uploadSingleMediaFile,

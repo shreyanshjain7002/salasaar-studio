@@ -15,6 +15,9 @@ import { closeDatabasePool } from './config/database.js';
 export function createApp(options = {}) {
   const app = express();
 
+  // Trust Vercel / reverse-proxy headers (x-forwarded-proto, x-forwarded-for)
+  app.set('trust proxy', 1);
+
   // Security headers
   app.use(helmet());
 

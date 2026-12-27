@@ -7,9 +7,13 @@ import {
   HeadObjectCommand,
   PutObjectCommand,
 } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { getR2BucketName, getR2Client } from '../config/cloudflare.js';
 import { env } from '../config/env.js';
-import { readImageDimensionsFromFile } from '../utils/imageDimensions.js';
+import {
+  parseImageDimensionsFromBuffer,
+  readImageDimensionsFromFile,
+} from '../utils/imageDimensions.js';
 
 /**
  * Direct Cloudflare R2 Upload & Validation Service (`salasar-studio-assets`).
@@ -291,7 +295,7 @@ export function validateR2UploadMetadata({ category, mimeType, sizeBytes, filena
 
   const maxBytes = isImage ? R2_MAX_IMAGE_BYTES : R2_MAX_VIDEO_BYTES;
   if (numericSize > maxBytes) {
-    const limitMb = isImage ? 10 : 100;
+    const limitMb = Math.round(maxBytes / (1024 * 1024));
     return {
       valid: false,
       code: 'R2_FILE_TOO_LARGE',
@@ -312,6 +316,73 @@ export function validateR2UploadMetadata({ category, mimeType, sizeBytes, filena
       filename: cleanFilename,
       mediaKind,
       maxBytes,
+    },
+  };
+}
+
+/**
+ * Pre-upload metadata validation specifically for high-res Main Page Background uploads
+ * (JPEG/PNG/WebP only, configurable up to 25 MB).
+ */
+export function validateBackgroundUploadMetadata({ mimeType, sizeBytes, filename }) {
+  const cleanMime = typeof mimeType === 'string' ? mimeType.trim().toLowerCase() : '';
+  const cleanFilename = sanitizeOriginalFilename(filename);
+  const numericSize = Number(sizeBytes);
+
+  if (!cleanFilename) {
+    return {
+      valid: false,
+      code: 'INVALID_R2_FILENAME',
+      message: 'A safe filename without path traversal or separators is required.',
+    };
+  }
+
+  if (!R2_ALLOWED_BACKGROUND_MIMES.has(cleanMime)) {
+    return {
+      valid: false,
+      code: 'UNSUPPORTED_BACKGROUND_FORMAT',
+      message:
+        'Unsupported background image format. Only high-quality JPEG, PNG, and WebP images are permitted (SVG and GIF are not allowed).',
+    };
+  }
+
+  const ext = path.extname(cleanFilename).toLowerCase();
+  const allowedExts = ALLOWED_EXTENSIONS_BY_MIME.get(cleanMime);
+  if (!allowedExts || !allowedExts.has(ext)) {
+    return {
+      valid: false,
+      code: 'R2_EXTENSION_MISMATCH',
+      message: `File extension "${ext || '(none)'}" does not match declared MIME type "${cleanMime}".`,
+    };
+  }
+
+  if (!Number.isFinite(numericSize) || numericSize <= 0) {
+    return {
+      valid: false,
+      code: 'INVALID_R2_FILE_SIZE',
+      message: 'Background image size must be greater than 0 bytes.',
+    };
+  }
+
+  if (numericSize > R2_MAX_BACKGROUND_IMAGE_BYTES) {
+    const limitMb = Math.round(R2_MAX_BACKGROUND_IMAGE_BYTES / (1024 * 1024));
+    return {
+      valid: false,
+      code: 'R2_FILE_TOO_LARGE',
+      message: `Background image exceeds the ${limitMb} MB upload limit.`,
+    };
+  }
+
+  return {
+    valid: true,
+    data: {
+      category: 'main-background',
+      folder: 'backgrounds',
+      mimeType: cleanMime,
+      sizeBytes: numericSize,
+      filename: cleanFilename,
+      mediaKind: 'image',
+      maxBytes: R2_MAX_BACKGROUND_IMAGE_BYTES,
     },
   };
 }
@@ -644,11 +715,283 @@ export async function deleteR2MediaObject(objectKey) {
   };
 }
 
+async function streamBodyToBuffer(body) {
+  if (!body) return Buffer.alloc(0);
+  if (typeof body.transformToByteArray === 'function') {
+    return Buffer.from(await body.transformToByteArray());
+  }
+  const chunks = [];
+  for await (const chunk of body) {
+    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks);
+}
+
+/**
+ * Generates a short-lived presigned Cloudflare R2 PUT URL so the browser can upload
+ * images (up to 10 MB / 25 MB backgrounds) and MP4 videos (up to 100 MB) directly to R2
+ * without hitting serverless function body limits or exposing R2 credentials.
+ */
+export async function createR2PresignedUpload({
+  category,
+  filename,
+  mimeType,
+  sizeBytes,
+  isBackground = false,
+  expiresIn = 600,
+}) {
+  const validation = isBackground
+    ? validateBackgroundUploadMetadata({ mimeType, sizeBytes, filename })
+    : validateR2UploadMetadata({ category, mimeType, sizeBytes, filename });
+
+  if (!validation.valid) {
+    return validation;
+  }
+
+  const client = getR2Client();
+  const bucketName = getR2BucketName();
+  const objectKey = buildSafeR2ObjectKey({
+    folder: validation.data.folder,
+    originalFilename: validation.data.filename,
+    mimeType: validation.data.mimeType,
+  });
+
+  const command = new PutObjectCommand({
+    Bucket: bucketName,
+    Key: objectKey,
+    ContentType: validation.data.mimeType,
+  });
+
+  const uploadUrl = await getSignedUrl(client, command, { expiresIn });
+
+  return {
+    valid: true,
+    data: {
+      uploadUrl,
+      method: 'PUT',
+      headers: {
+        'Content-Type': validation.data.mimeType,
+      },
+      expiresInSeconds: expiresIn,
+      bucketName,
+      objectKey,
+      category: validation.data.category,
+      folder: validation.data.folder,
+      filename: validation.data.filename,
+      mimeType: validation.data.mimeType,
+      mediaKind: validation.data.mediaKind,
+      maxBytes: validation.data.maxBytes,
+    },
+  };
+}
+
+/**
+ * Generates a short-lived presigned Cloudflare R2 GET URL for direct edge delivery & seeking
+ * (bypasses serverless function response limits while keeping the bucket private).
+ */
+export async function createR2PresignedGetUrl(objectKey, { expiresIn = 3600 } = {}) {
+  if (!isSafeManagedObjectKey(objectKey)) {
+    throw new Error('Refusing presigned GET on invalid or unmanaged R2 key.');
+  }
+  const client = getR2Client();
+  const bucketName = getR2BucketName();
+  const command = new GetObjectCommand({
+    Bucket: bucketName,
+    Key: objectKey,
+  });
+  return getSignedUrl(client, command, { expiresIn });
+}
+
+/**
+ * Verifies an object uploaded directly by the browser to Cloudflare R2:
+ * - Confirms object exists via HeadObject and enforces actual byte size limits.
+ * - Inspects actual magic bytes via ranged GetObject (never trusts client MIME claims).
+ * - Validates extension match and (for images/backgrounds) pixel dimensions.
+ * - Automatically deletes rejected objects from R2 so invalid files never linger.
+ */
+export async function verifyDirectR2UploadedObject({
+  objectKey,
+  originalFilename,
+  category,
+  visibility = 'private',
+  isBackground = false,
+}) {
+  if (!isSafeManagedObjectKey(objectKey)) {
+    return {
+      valid: false,
+      code: 'INVALID_R2_OBJECT_KEY',
+      message: 'Rejected invalid or unmanaged Cloudflare R2 object key.',
+    };
+  }
+
+  const safeFilename = sanitizeOriginalFilename(originalFilename);
+  if (!safeFilename) {
+    return {
+      valid: false,
+      code: 'INVALID_R2_FILENAME',
+      message: 'Rejected unsafe or path-traversal filename.',
+    };
+  }
+
+  let head;
+  try {
+    head = await headR2MediaObject(objectKey);
+  } catch {
+    return {
+      valid: false,
+      code: 'R2_UPLOAD_VERIFICATION_FAILED',
+      message: 'Uploaded object could not be found in Cloudflare R2.',
+    };
+  }
+
+  const actualSize = Number(head.contentLength);
+  if (!Number.isFinite(actualSize) || actualSize <= 0) {
+    await deleteR2MediaObject(objectKey).catch(() => {});
+    return {
+      valid: false,
+      code: 'EMPTY_FILE',
+      message: 'Uploaded file is empty.',
+    };
+  }
+
+  // Read first 64 KB directly from R2 for magic-byte + fast dimension inspection
+  const firstEnd = Math.min(actualSize - 1, 65535);
+  const headerResponse = await getR2MediaObject(objectKey, { range: `bytes=0-${firstEnd}` });
+  const headerBuf = await streamBodyToBuffer(headerResponse.Body);
+
+  const signature = detectFileSignatureFromBuffer(headerBuf);
+  if (!signature) {
+    await deleteR2MediaObject(objectKey).catch(() => {});
+    return {
+      valid: false,
+      code: 'INVALID_FILE_SIGNATURE',
+      message:
+        'Unsupported or suspicious file content. Only verified JPEG, PNG, WebP, GIF images and MP4 videos are accepted.',
+    };
+  }
+
+  if (isBackground && !R2_ALLOWED_BACKGROUND_MIMES.has(signature.mimeType)) {
+    await deleteR2MediaObject(objectKey).catch(() => {});
+    return {
+      valid: false,
+      code: 'UNSUPPORTED_BACKGROUND_FORMAT',
+      message:
+        'Unsupported background image format. Only high-quality JPEG, PNG, and WebP images are permitted (SVG and GIF are not allowed).',
+    };
+  }
+
+  const ext = path.extname(safeFilename).toLowerCase();
+  const allowedExts = ALLOWED_EXTENSIONS_BY_MIME.get(signature.mimeType);
+  if (!allowedExts || !allowedExts.has(ext)) {
+    await deleteR2MediaObject(objectKey).catch(() => {});
+    return {
+      valid: false,
+      code: 'R2_EXTENSION_CONTENT_MISMATCH',
+      message: `File extension "${ext || '(none)'}" does not match actual file content (${signature.mimeType}).`,
+    };
+  }
+
+  const maxBytes = isBackground
+    ? R2_MAX_BACKGROUND_IMAGE_BYTES
+    : signature.mediaKind === 'image'
+      ? R2_MAX_IMAGE_BYTES
+      : R2_MAX_VIDEO_BYTES;
+
+  if (actualSize > maxBytes) {
+    await deleteR2MediaObject(objectKey).catch(() => {});
+    const limitMb = Math.round(maxBytes / (1024 * 1024));
+    return {
+      valid: false,
+      code: 'R2_FILE_TOO_LARGE',
+      message: `${isBackground ? 'Background image' : signature.mediaKind === 'image' ? 'Image' : 'Video'} exceeds the ${limitMb} MB Cloudflare R2 upload limit.`,
+    };
+  }
+
+  const mapped = isBackground
+    ? { dbCategory: 'main-background', folder: 'backgrounds' }
+    : normalizeR2CategoryAndFolder(category, signature.mediaKind);
+
+  if (!mapped) {
+    await deleteR2MediaObject(objectKey).catch(() => {});
+    return {
+      valid: false,
+      code: 'INVALID_R2_CATEGORY',
+      message: 'Unsupported R2 storage category.',
+    };
+  }
+
+  let width = null;
+  let height = null;
+  if (signature.mediaKind === 'image' && R2_ALLOWED_BACKGROUND_MIMES.has(signature.mimeType)) {
+    let dims = parseImageDimensionsFromBuffer(headerBuf, signature.mimeType);
+    if (!dims && signature.mimeType === 'image/jpeg' && actualSize > headerBuf.length) {
+      const extEnd = Math.min(actualSize - 1, 1024 * 1024 - 1);
+      const extRes = await getR2MediaObject(objectKey, { range: `bytes=0-${extEnd}` });
+      const extBuf = await streamBodyToBuffer(extRes.Body);
+      dims = parseImageDimensionsFromBuffer(extBuf, signature.mimeType);
+    }
+    if (dims) {
+      width = dims.width;
+      height = dims.height;
+    }
+  }
+
+  if (isBackground) {
+    if (!width || !height) {
+      await deleteR2MediaObject(objectKey).catch(() => {});
+      return {
+        valid: false,
+        code: 'INVALID_IMAGE_HEADER',
+        message:
+          'Could not read valid pixel dimensions from this image file. Upload a non-corrupted JPEG, PNG, or WebP.',
+      };
+    }
+    if (width < BACKGROUND_MIN_WIDTH || height < BACKGROUND_MIN_HEIGHT) {
+      await deleteR2MediaObject(objectKey).catch(() => {});
+      return {
+        valid: false,
+        code: 'BACKGROUND_DIMENSIONS_TOO_SMALL',
+        message: `Image resolution (${width}×${height}) is too small for the main page background. Upload a high-resolution image of at least ${BACKGROUND_MIN_WIDTH}×${BACKGROUND_MIN_HEIGHT} pixels.`,
+      };
+    }
+    if (width > BACKGROUND_MAX_WIDTH || height > BACKGROUND_MAX_HEIGHT) {
+      await deleteR2MediaObject(objectKey).catch(() => {});
+      return {
+        valid: false,
+        code: 'BACKGROUND_DIMENSIONS_TOO_LARGE',
+        message: `Image resolution (${width}×${height}) exceeds the maximum supported ${BACKGROUND_MAX_WIDTH}×${BACKGROUND_MAX_HEIGHT} (8K) limit.`,
+      };
+    }
+  }
+
+  return {
+    valid: true,
+    data: {
+      bucketName: head.bucketName,
+      objectKey,
+      publicUrl: buildR2PublicUrl(objectKey, visibility),
+      originalFilename: safeFilename,
+      mimeType: signature.mimeType,
+      sizeBytes: actualSize,
+      width,
+      height,
+      etag: head.etag ?? null,
+      checksumSha256: null,
+      category: mapped.dbCategory,
+      mediaKind: signature.mediaKind,
+    },
+  };
+}
+
 export const defaultR2MediaService = Object.freeze({
   validateR2UploadMetadata,
+  validateBackgroundUploadMetadata,
   validateUploadedFileOnDisk,
   validateBackgroundImageOnDisk,
   uploadValidatedFileToR2,
+  createR2PresignedUpload,
+  createR2PresignedGetUrl,
+  verifyDirectR2UploadedObject,
   buildR2PublicUrl,
   headR2MediaObject,
   getR2MediaObject,

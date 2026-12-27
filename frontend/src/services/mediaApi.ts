@@ -428,11 +428,184 @@ function sendMultipartWithProgress({
   });
 }
 
+const DIRECT_R2_MULTIPART_FALLBACK_MAX_BYTES = 4 * 1024 * 1024; // 4 MB (safely under Vercel 4.5 MB limit)
+
+interface PresignedR2UploadData {
+  uploadUrl: string;
+  method: string;
+  headers: Record<string, string>;
+  objectKey: string;
+  bucketName: string;
+  category: string;
+  filename: string;
+  mimeType: string;
+}
+
+function putFileDirectToR2({
+  uploadUrl,
+  headers,
+  file,
+  onProgress,
+  signal,
+}: {
+  uploadUrl: string;
+  headers: Record<string, string>;
+  file: File;
+  onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; cancelled?: boolean; corsOrNetworkError?: boolean; status: number; message: string }> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve({ ok: false, cancelled: true, status: 0, message: 'Upload cancelled.' });
+      return;
+    }
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl, true);
+    // Presigned Cloudflare R2 URLs authenticate via query signature, never cookies
+    xhr.withCredentials = false;
+    for (const [key, value] of Object.entries(headers || {})) {
+      xhr.setRequestHeader(key, value);
+    }
+
+    let settled = false;
+    const onAbort = () => {
+      try {
+        xhr.abort();
+      } catch {
+        // Ignore abort errors
+      }
+    };
+
+    const finish = (result: {
+      ok: boolean;
+      cancelled?: boolean;
+      corsOrNetworkError?: boolean;
+      status: number;
+      message: string;
+    }) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    let lastReportedPct = -1;
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        // Reserve 92..100% for post-upload server verification & Neon persistence
+        const pct = Math.min(92, Math.round((event.loaded / event.total) * 92));
+        if (pct !== lastReportedPct) {
+          lastReportedPct = pct;
+          onProgress(pct);
+        }
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress?.(94);
+        finish({ ok: true, status: xhr.status, message: 'Uploaded bytes directly to Cloudflare R2.' });
+        return;
+      }
+      finish({
+        ok: false,
+        status: xhr.status,
+        message: `Direct Cloudflare R2 upload rejected with HTTP ${xhr.status}.`,
+      });
+    };
+
+    xhr.onabort = () => {
+      finish({ ok: false, cancelled: true, status: 0, message: 'Upload cancelled.' });
+    };
+
+    xhr.onerror = () => {
+      finish({
+        ok: false,
+        corsOrNetworkError: true,
+        status: 0,
+        message:
+          'Direct Cloudflare R2 upload was blocked by network or bucket CORS policy. Ensure Cloudflare R2 CORS allows PUT from this site.',
+      });
+    };
+
+    xhr.send(file);
+  });
+}
+
+async function requestR2Presign({
+  endpoint,
+  body,
+  signal,
+}: {
+  endpoint: string;
+  body: Record<string, unknown>;
+  signal?: AbortSignal;
+}): Promise<{
+  ok: boolean;
+  data?: PresignedR2UploadData;
+  status: number;
+  authRequired?: boolean;
+  schemaPending?: boolean;
+  offline?: boolean;
+  cancelled?: boolean;
+  message: string;
+}> {
+  try {
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal,
+    });
+
+    let json: {
+      success?: boolean;
+      data?: PresignedR2UploadData;
+      error?: { code?: string; message?: string };
+    } = {};
+    try {
+      json = (await res.json()) as typeof json;
+    } catch {
+      // Non-JSON response
+    }
+
+    if (res.ok && json.success && json.data?.uploadUrl && json.data?.objectKey) {
+      return { ok: true, data: json.data, status: res.status, message: 'Presigned URL issued.' };
+    }
+
+    return {
+      ok: false,
+      status: res.status,
+      authRequired: res.status === 401,
+      schemaPending:
+        res.status === 503 &&
+        (json.error?.code === 'SCHEMA_NOT_MIGRATED' ||
+          json.error?.code === 'ADMIN_AUTH_UNAVAILABLE'),
+      message: json.error?.message || `Failed to prepare Cloudflare R2 upload (HTTP ${res.status}).`,
+    };
+  } catch (err) {
+    if (signal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
+      return { ok: false, status: 0, cancelled: true, message: 'Upload cancelled.' };
+    }
+    return {
+      ok: false,
+      status: 0,
+      offline: true,
+      message: 'Could not reach the backend API server for Cloudflare R2 upload.',
+    };
+  }
+}
+
 /**
  * Uploads an image (JPEG/PNG/WebP/GIF, max 10 MB) or MP4 video (max 100 MB) to Cloudflare R2
- * via `POST /api/media/r2/upload` with live progress reporting and AbortSignal cancellation.
+ * using direct presigned PUT (`POST /api/media/r2/presign` -> direct R2 PUT -> `POST /api/media/r2/complete`),
+ * bypassing Vercel's 4.5 MB function body limit while keeping R2 credentials strictly on the backend.
  */
-export function uploadFileToR2({
+export async function uploadFileToR2({
   file,
   category,
   title,
@@ -449,27 +622,136 @@ export function uploadFileToR2({
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
 }): Promise<R2UploadResult> {
-  const formData = new FormData();
-  formData.append('file', file);
-  formData.append('category', category);
-  if (title) formData.append('title', title);
-  formData.append('visibility', visibility);
-  formData.append('status', status);
+  const presign = await requestR2Presign({
+    endpoint: `${API_BASE_URL}/media/r2/presign`,
+    body: {
+      category,
+      filename: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    },
+    signal,
+  });
 
-  return sendMultipartWithProgress({
-    method: 'POST',
-    url: `${API_BASE_URL}/media/r2/upload`,
-    formData,
+  if (!presign.ok || !presign.data) {
+    // Only fall back to multipart if presign route is absent on an older local server
+    if (presign.status === 404) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('category', category);
+      if (title) formData.append('title', title);
+      formData.append('visibility', visibility);
+      formData.append('status', status);
+      return sendMultipartWithProgress({
+        method: 'POST',
+        url: `${API_BASE_URL}/media/r2/upload`,
+        formData,
+        onProgress,
+        signal,
+      });
+    }
+    return {
+      ok: false,
+      authRequired: presign.authRequired,
+      schemaPending: presign.schemaPending,
+      offline: presign.offline,
+      cancelled: presign.cancelled,
+      message: presign.message,
+    };
+  }
+
+  const directPut = await putFileDirectToR2({
+    uploadUrl: presign.data.uploadUrl,
+    headers: presign.data.headers,
+    file,
     onProgress,
     signal,
   });
+
+  if (!directPut.ok) {
+    if (directPut.cancelled) {
+      return { ok: false, cancelled: true, message: 'Upload cancelled.' };
+    }
+    // For small files (<=4 MB), gracefully fall back to multipart if R2 CORS isn't enabled yet
+    if (directPut.corsOrNetworkError && file.size <= DIRECT_R2_MULTIPART_FALLBACK_MAX_BYTES) {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('category', category);
+      if (title) formData.append('title', title);
+      formData.append('visibility', visibility);
+      formData.append('status', status);
+      return sendMultipartWithProgress({
+        method: 'POST',
+        url: `${API_BASE_URL}/media/r2/upload`,
+        formData,
+        onProgress,
+        signal,
+      });
+    }
+    return {
+      ok: false,
+      offline: directPut.corsOrNetworkError,
+      message: directPut.message,
+    };
+  }
+
+  try {
+    const completeRes = await fetch(`${API_BASE_URL}/media/r2/complete`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        objectKey: presign.data.objectKey,
+        originalFilename: file.name,
+        category,
+        title,
+        visibility,
+        status,
+      }),
+      signal,
+    });
+
+    const json = (await completeRes.json().catch(() => ({}))) as {
+      success?: boolean;
+      data?: R2MediaAssetRecord;
+      error?: { code?: string; message?: string };
+    };
+
+    if (completeRes.ok && json.success && json.data) {
+      onProgress?.(100);
+      return {
+        ok: true,
+        data: json.data,
+        message: `Uploaded "${json.data.original_filename || file.name}" to Cloudflare R2.`,
+      };
+    }
+
+    return {
+      ok: false,
+      authRequired: completeRes.status === 401,
+      schemaPending:
+        completeRes.status === 503 &&
+        (json.error?.code === 'SCHEMA_NOT_MIGRATED' ||
+          json.error?.code === 'ADMIN_AUTH_UNAVAILABLE'),
+      message: json.error?.message || `Upload verification failed (HTTP ${completeRes.status}).`,
+    };
+  } catch (err) {
+    if (signal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
+      return { ok: false, cancelled: true, message: 'Upload cancelled.' };
+    }
+    return {
+      ok: false,
+      offline: true,
+      message: 'Could not reach the backend API server to finalize Cloudflare R2 upload.',
+    };
+  }
 }
 
 /**
- * Replaces an existing R2 media asset via `PUT /api/media/admin/:id/replace`
- * with live upload progress reporting and AbortSignal cancellation.
+ * Replaces an existing R2 media asset using direct presigned Cloudflare R2 PUT
+ * (`POST /api/media/r2/presign` -> direct R2 PUT -> `PUT /api/media/admin/:id/replace/complete`).
  */
-export function replaceR2MediaFile({
+export async function replaceR2MediaFile({
   mediaId,
   file,
   category,
@@ -488,20 +770,131 @@ export function replaceR2MediaFile({
   onProgress?: (percent: number) => void;
   signal?: AbortSignal;
 }): Promise<R2UploadResult> {
-  const formData = new FormData();
-  formData.append('file', file);
-  if (category) formData.append('category', category);
-  if (title) formData.append('title', title);
-  if (visibility) formData.append('visibility', visibility);
-  if (status) formData.append('status', status);
+  const effectiveCategory = category || 'images';
+  const presign = await requestR2Presign({
+    endpoint: `${API_BASE_URL}/media/r2/presign`,
+    body: {
+      category: effectiveCategory,
+      filename: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    },
+    signal,
+  });
 
-  return sendMultipartWithProgress({
-    method: 'PUT',
-    url: `${API_BASE_URL}/media/admin/${encodeURIComponent(mediaId)}/replace`,
-    formData,
+  if (!presign.ok || !presign.data) {
+    if (presign.status === 404) {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (category) formData.append('category', category);
+      if (title) formData.append('title', title);
+      if (visibility) formData.append('visibility', visibility);
+      if (status) formData.append('status', status);
+      return sendMultipartWithProgress({
+        method: 'PUT',
+        url: `${API_BASE_URL}/media/admin/${encodeURIComponent(mediaId)}/replace`,
+        formData,
+        onProgress,
+        signal,
+      });
+    }
+    return {
+      ok: false,
+      authRequired: presign.authRequired,
+      schemaPending: presign.schemaPending,
+      offline: presign.offline,
+      cancelled: presign.cancelled,
+      message: presign.message,
+    };
+  }
+
+  const directPut = await putFileDirectToR2({
+    uploadUrl: presign.data.uploadUrl,
+    headers: presign.data.headers,
+    file,
     onProgress,
     signal,
   });
+
+  if (!directPut.ok) {
+    if (directPut.cancelled) {
+      return { ok: false, cancelled: true, message: 'Upload cancelled.' };
+    }
+    if (directPut.corsOrNetworkError && file.size <= DIRECT_R2_MULTIPART_FALLBACK_MAX_BYTES) {
+      const formData = new FormData();
+      formData.append('file', file);
+      if (category) formData.append('category', category);
+      if (title) formData.append('title', title);
+      if (visibility) formData.append('visibility', visibility);
+      if (status) formData.append('status', status);
+      return sendMultipartWithProgress({
+        method: 'PUT',
+        url: `${API_BASE_URL}/media/admin/${encodeURIComponent(mediaId)}/replace`,
+        formData,
+        onProgress,
+        signal,
+      });
+    }
+    return {
+      ok: false,
+      offline: directPut.corsOrNetworkError,
+      message: directPut.message,
+    };
+  }
+
+  try {
+    const completeRes = await fetch(
+      `${API_BASE_URL}/media/admin/${encodeURIComponent(mediaId)}/replace/complete`,
+      {
+        method: 'PUT',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          objectKey: presign.data.objectKey,
+          originalFilename: file.name,
+          category,
+          title,
+          visibility,
+          status,
+        }),
+        signal,
+      },
+    );
+
+    const json = (await completeRes.json().catch(() => ({}))) as {
+      success?: boolean;
+      data?: R2MediaAssetRecord;
+      error?: { code?: string; message?: string };
+    };
+
+    if (completeRes.ok && json.success && json.data) {
+      onProgress?.(100);
+      return {
+        ok: true,
+        data: json.data,
+        message: `Replaced media with "${json.data.original_filename || file.name}" in Cloudflare R2.`,
+      };
+    }
+
+    return {
+      ok: false,
+      authRequired: completeRes.status === 401,
+      schemaPending:
+        completeRes.status === 503 &&
+        (json.error?.code === 'SCHEMA_NOT_MIGRATED' ||
+          json.error?.code === 'ADMIN_AUTH_UNAVAILABLE'),
+      message: json.error?.message || `Media replacement verification failed (HTTP ${completeRes.status}).`,
+    };
+  } catch (err) {
+    if (signal?.aborted || (err instanceof DOMException && err.name === 'AbortError')) {
+      return { ok: false, cancelled: true, message: 'Upload cancelled.' };
+    }
+    return {
+      ok: false,
+      offline: true,
+      message: 'Could not reach the backend API server to finalize Cloudflare R2 replacement.',
+    };
+  }
 }
 
 /**

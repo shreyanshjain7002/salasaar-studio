@@ -242,6 +242,227 @@ export function createMediaController({
     });
   };
 
+  const shouldUseDirectR2Redirect = () =>
+    (process.env.VERCEL === '1' || process.env.R2_DIRECT_DELIVERY === 'true') &&
+    typeof r2Service.createR2PresignedGetUrl === 'function';
+
+  /**
+   * POST /api/media/r2/presign (Admin-protected)
+   * Generates a short-lived presigned Cloudflare R2 PUT URL for direct browser uploads
+   * (supports 10 MB images and 100 MB MP4 videos without hitting serverless body limits).
+   */
+  const presignR2Upload = asyncHandler(async (req, res) => {
+    const category =
+      typeof req.body?.category === 'string' && req.body.category.trim()
+        ? req.body.category.trim()
+        : 'images';
+
+    const result = await r2Service.createR2PresignedUpload({
+      category,
+      filename: req.body?.filename,
+      mimeType: req.body?.mimeType,
+      sizeBytes: req.body?.sizeBytes,
+      isBackground: false,
+    });
+
+    if (!result.valid) {
+      const status = result.code === 'R2_FILE_TOO_LARGE' ? 413 : 400;
+      throw new ApiError(status, result.message, result.code);
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: result.data,
+    });
+  });
+
+  /**
+   * POST /api/media/r2/complete (Admin-protected)
+   * Verifies a browser-uploaded object in Cloudflare R2 (existence, size, magic bytes, extension)
+   * and persists its metadata into Neon `public.media_assets`.
+   */
+  const completeR2Upload = asyncHandler(async (req, res) => {
+    const objectKey = typeof req.body?.objectKey === 'string' ? req.body.objectKey.trim() : '';
+    const originalFilename =
+      typeof req.body?.originalFilename === 'string' ? req.body.originalFilename.trim() : '';
+    const category =
+      typeof req.body?.category === 'string' && req.body.category.trim()
+        ? req.body.category.trim()
+        : 'images';
+
+    if (!objectKey) {
+      throw new ApiError(400, 'objectKey is required to complete direct R2 upload.', 'OBJECT_KEY_REQUIRED');
+    }
+
+    const visibility = parseVisibility(req.body?.visibility, 'private');
+    const status = parseStatus(req.body?.status, 'draft');
+    const displayOrder = parseDisplayOrder(req.body?.displayOrder);
+
+    const verified = await r2Service.verifyDirectR2UploadedObject({
+      objectKey,
+      originalFilename,
+      category,
+      visibility,
+      isBackground: false,
+    });
+
+    if (!verified.valid) {
+      const statusCode =
+        verified.code === 'R2_FILE_TOO_LARGE'
+          ? 413
+          : verified.code === 'R2_UPLOAD_VERIFICATION_FAILED'
+            ? 502
+            : 400;
+      throw new ApiError(statusCode, verified.message, verified.code);
+    }
+
+    const uploadedR2 = verified.data;
+    const title = parseTitle(req.body?.title) ?? uploadedR2.originalFilename;
+
+    try {
+      const record = await mediaModel.insertR2MediaAsset({
+        category: uploadedR2.category,
+        title,
+        publicUrl: uploadedR2.publicUrl,
+        bucketName: uploadedR2.bucketName,
+        objectKey: uploadedR2.objectKey,
+        originalFilename: uploadedR2.originalFilename,
+        mimeType: uploadedR2.mimeType,
+        sizeBytes: uploadedR2.sizeBytes,
+        width: uploadedR2.width,
+        height: uploadedR2.height,
+        etag: uploadedR2.etag,
+        checksumSha256: uploadedR2.checksumSha256,
+        visibility,
+        status,
+        displayOrder,
+        uploadedBy: req.admin?.id ?? null,
+      });
+
+      return res.status(201).json({
+        success: true,
+        data: record,
+      });
+    } catch (dbErr) {
+      let r2CleanedUp = false;
+      try {
+        await r2Service.deleteR2MediaObject(uploadedR2.objectKey);
+        r2CleanedUp = true;
+      } catch (cleanupErr) {
+        console.error('[SALASAR R2 Rollback Cleanup Error]', cleanupErr?.message);
+      }
+
+      if (dbErr instanceof ApiError) {
+        dbErr.details = { ...(dbErr.details || {}), r2ObjectCleanedUp: r2CleanedUp };
+        throw dbErr;
+      }
+      throw new ApiError(
+        500,
+        'Database persistence failed after direct R2 upload; uploaded R2 object was cleaned up.',
+        'DB_PERSISTENCE_FAILED',
+        { r2ObjectCleanedUp: r2CleanedUp },
+      );
+    }
+  });
+
+  /**
+   * PUT /api/media/admin/:id/replace/complete (Admin-protected)
+   * Verifies a browser-uploaded replacement object in Cloudflare R2, updates Neon metadata,
+   * and deletes the superseded R2 object safely.
+   */
+  const completeReplaceR2Media = asyncHandler(async (req, res) => {
+    assertValidUuid(req.params.id);
+    const objectKey = typeof req.body?.objectKey === 'string' ? req.body.objectKey.trim() : '';
+    const originalFilename =
+      typeof req.body?.originalFilename === 'string' ? req.body.originalFilename.trim() : '';
+
+    if (!objectKey) {
+      throw new ApiError(400, 'objectKey is required to complete R2 media replacement.', 'OBJECT_KEY_REQUIRED');
+    }
+
+    const existing = await mediaModel.getMediaAssetById(req.params.id, { publicOnly: false });
+    if (!existing || existing.source_type !== 'r2_upload') {
+      await r2Service.deleteR2MediaObject(objectKey).catch(() => {});
+      throw new ApiError(404, 'Existing R2 media asset not found.', 'MEDIA_NOT_FOUND');
+    }
+
+    const category =
+      typeof req.body?.category === 'string' && req.body.category.trim()
+        ? req.body.category.trim()
+        : existing.category;
+    const visibility = parseVisibility(req.body?.visibility, existing.visibility || 'private');
+    const status = parseStatus(req.body?.status, existing.status || 'draft');
+    const title = parseTitle(req.body?.title) ?? existing.title;
+
+    const verified = await r2Service.verifyDirectR2UploadedObject({
+      objectKey,
+      originalFilename,
+      category,
+      visibility,
+      isBackground: false,
+    });
+
+    if (!verified.valid) {
+      const statusCode =
+        verified.code === 'R2_FILE_TOO_LARGE'
+          ? 413
+          : verified.code === 'R2_UPLOAD_VERIFICATION_FAILED'
+            ? 502
+            : 400;
+      throw new ApiError(statusCode, verified.message, verified.code);
+    }
+
+    const newR2 = verified.data;
+    let updatedRecord;
+    try {
+      updatedRecord = await mediaModel.updateR2MediaAssetById(req.params.id, {
+        category: newR2.category,
+        title,
+        publicUrl: newR2.publicUrl,
+        bucketName: newR2.bucketName,
+        objectKey: newR2.objectKey,
+        originalFilename: newR2.originalFilename,
+        mimeType: newR2.mimeType,
+        sizeBytes: newR2.sizeBytes,
+        width: newR2.width,
+        height: newR2.height,
+        etag: newR2.etag,
+        checksumSha256: newR2.checksumSha256,
+        visibility,
+        status,
+      });
+    } catch (dbErr) {
+      await r2Service.deleteR2MediaObject(newR2.objectKey).catch(() => {});
+      throw dbErr;
+    }
+
+    let oldObjectDeleted = false;
+    if (existing.object_key && existing.object_key !== newR2.objectKey) {
+      const stillReferenced =
+        typeof mediaModel.countOtherMediaAssetsUsingObjectKey === 'function'
+          ? (await mediaModel.countOtherMediaAssetsUsingObjectKey(
+              existing.object_key,
+              req.params.id,
+            )) > 0
+          : false;
+
+      if (!stillReferenced) {
+        try {
+          await r2Service.deleteR2MediaObject(existing.object_key);
+          oldObjectDeleted = true;
+        } catch (err) {
+          console.error('[SALASAR R2 Old Object Cleanup Warning]', err?.message);
+        }
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: updatedRecord,
+      meta: { oldObjectDeleted },
+    });
+  });
+
   /**
    * POST /api/media/r2/upload (Admin-protected)
    * 1. Validates actual file content (magic bytes), extension match, and size limit (10 MB / 100 MB).
@@ -386,6 +607,14 @@ export function createMediaController({
       throw new ApiError(404, 'Public media object not found.', 'MEDIA_OBJECT_NOT_FOUND');
     }
 
+    if (shouldUseDirectR2Redirect()) {
+      const targetUrl =
+        record.public_url || (await r2Service.createR2PresignedGetUrl(record.object_key, { expiresIn: 3600 }));
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('Cache-Control', record.public_url ? 'public, max-age=3600' : 'private, no-store');
+      return res.redirect(302, targetUrl);
+    }
+
     const rawRangeHeader = typeof req.headers?.range === 'string' ? req.headers.range : null;
 
     // Serve instant 304 Not Modified for non-range requests when client already cached this immutable ETag
@@ -502,6 +731,13 @@ export function createMediaController({
     const record = await mediaModel.getMediaAssetById(req.params.id, { publicOnly: false });
     if (!record || record.source_type !== 'r2_upload' || !record.object_key) {
       throw new ApiError(404, 'R2 media object not found.', 'MEDIA_OBJECT_NOT_FOUND');
+    }
+
+    if (shouldUseDirectR2Redirect()) {
+      const signedUrl = await r2Service.createR2PresignedGetUrl(record.object_key, { expiresIn: 300 });
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      res.setHeader('Cache-Control', 'private, no-store');
+      return res.redirect(302, signedUrl);
     }
 
     const rawRangeHeader = typeof req.headers?.range === 'string' ? req.headers.range : null;
@@ -855,6 +1091,9 @@ export function createMediaController({
     createEmbedMedia: wrapMediaWrite(createEmbedMedia),
     getPublicEmbedMedia,
     validateR2Upload,
+    presignR2Upload,
+    completeR2Upload: wrapMediaWrite(completeR2Upload),
+    completeReplaceR2Media: wrapMediaWrite(completeReplaceR2Media),
     uploadR2Media: wrapMediaWrite(uploadR2Media),
     listPublicMedia,
     getPublicMediaById,
@@ -874,6 +1113,9 @@ export const {
   createEmbedMedia,
   getPublicEmbedMedia,
   validateR2Upload,
+  presignR2Upload,
+  completeR2Upload,
+  completeReplaceR2Media,
   uploadR2Media,
   listPublicMedia,
   getPublicMediaById,

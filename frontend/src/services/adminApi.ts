@@ -645,7 +645,7 @@ export function fetchAdminAppearanceApi() {
   return apiRequest<AdminAppearanceState>('/admin/appearance');
 }
 
-export function uploadDraftBackgroundApi({
+function uploadDraftBackgroundMultipart({
   file,
   title,
   onProgress,
@@ -737,6 +737,180 @@ export function uploadDraftBackgroundApi({
 
     xhr.send(formData);
   });
+}
+
+function putBackgroundDirectToR2({
+  uploadUrl,
+  headers,
+  file,
+  onProgress,
+  signal,
+}: {
+  uploadUrl: string;
+  headers: Record<string, string>;
+  file: File;
+  onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
+}): Promise<{ ok: boolean; cancelled?: boolean; corsOrNetworkError?: boolean; status: number; message: string }> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve({ ok: false, cancelled: true, status: 0, message: 'Background image upload cancelled.' });
+      return;
+    }
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('PUT', uploadUrl, true);
+    xhr.withCredentials = false;
+    for (const [key, value] of Object.entries(headers || {})) {
+      xhr.setRequestHeader(key, value);
+    }
+
+    let settled = false;
+    const onAbort = () => {
+      try {
+        xhr.abort();
+      } catch {
+        // Ignore abort errors
+      }
+    };
+
+    const finish = (result: {
+      ok: boolean;
+      cancelled?: boolean;
+      corsOrNetworkError?: boolean;
+      status: number;
+      message: string;
+    }) => {
+      if (settled) return;
+      settled = true;
+      signal?.removeEventListener('abort', onAbort);
+      resolve(result);
+    };
+
+    signal?.addEventListener('abort', onAbort, { once: true });
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) {
+        onProgress(Math.min(92, Math.round((event.loaded / event.total) * 92)));
+      }
+    };
+
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        onProgress?.(94);
+        finish({ ok: true, status: xhr.status, message: 'Uploaded directly to Cloudflare R2.' });
+        return;
+      }
+      finish({
+        ok: false,
+        status: xhr.status,
+        message: `Direct Cloudflare R2 background upload failed (HTTP ${xhr.status}).`,
+      });
+    };
+
+    xhr.onabort = () => {
+      finish({ ok: false, cancelled: true, status: 0, message: 'Background image upload cancelled.' });
+    };
+
+    xhr.onerror = () => {
+      finish({
+        ok: false,
+        corsOrNetworkError: true,
+        status: 0,
+        message:
+          'Direct Cloudflare R2 upload was blocked by network or bucket CORS policy. Ensure Cloudflare R2 CORS allows PUT from this site.',
+      });
+    };
+
+    xhr.send(file);
+  });
+}
+
+export async function uploadDraftBackgroundApi({
+  file,
+  title,
+  onProgress,
+  signal,
+}: {
+  file: File;
+  title?: string;
+  onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
+}): Promise<ApiResult<AdminAppearanceState>> {
+  const presign = await apiRequest<{
+    uploadUrl: string;
+    headers: Record<string, string>;
+    objectKey: string;
+  }>('/admin/appearance/background/presign', {
+    method: 'POST',
+    body: {
+      filename: file.name,
+      mimeType: file.type,
+      sizeBytes: file.size,
+    },
+    signal,
+  });
+
+  if (!presign.ok || !presign.data?.uploadUrl || !presign.data?.objectKey) {
+    if (presign.status === 404) {
+      return uploadDraftBackgroundMultipart({ file, title, onProgress, signal });
+    }
+    return {
+      ok: false,
+      status: presign.status,
+      code: presign.code,
+      sessionExpired: presign.sessionExpired,
+      schemaPending: presign.schemaPending,
+      offline: presign.offline,
+      aborted: presign.aborted,
+      message: presign.message,
+    };
+  }
+
+  const directPut = await putBackgroundDirectToR2({
+    uploadUrl: presign.data.uploadUrl,
+    headers: presign.data.headers,
+    file,
+    onProgress,
+    signal,
+  });
+
+  if (!directPut.ok) {
+    if (directPut.cancelled) {
+      return {
+        ok: false,
+        status: 0,
+        code: 'UPLOAD_CANCELLED',
+        aborted: true,
+        message: 'Background image upload cancelled.',
+      };
+    }
+    if (directPut.corsOrNetworkError && file.size <= 4 * 1024 * 1024) {
+      return uploadDraftBackgroundMultipart({ file, title, onProgress, signal });
+    }
+    return {
+      ok: false,
+      status: directPut.status,
+      offline: directPut.corsOrNetworkError,
+      message: directPut.message,
+    };
+  }
+
+  const complete = await apiRequest<AdminAppearanceState>('/admin/appearance/background/complete', {
+    method: 'POST',
+    body: {
+      objectKey: presign.data.objectKey,
+      originalFilename: file.name,
+      title,
+    },
+    timeoutMs: 30_000,
+    signal,
+  });
+
+  if (complete.ok) {
+    onProgress?.(100);
+  }
+  return complete;
 }
 
 export function publishBackgroundApi(payload: {

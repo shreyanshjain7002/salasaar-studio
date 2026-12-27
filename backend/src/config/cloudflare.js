@@ -60,6 +60,9 @@ export function getR2Client() {
     r2ClientInstance = new S3Client({
       region: env.r2.region || 'auto',
       endpoint: resolveR2Endpoint(),
+      // Required by AWS SDK v3.729+ for Cloudflare R2 presigned browser PUT URLs
+      requestChecksumCalculation: 'WHEN_REQUIRED',
+      responseChecksumValidation: 'WHEN_REQUIRED',
       credentials: {
         accessKeyId: env.r2.accessKeyId,
         secretAccessKey: env.r2.secretAccessKey,

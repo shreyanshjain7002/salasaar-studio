@@ -120,7 +120,7 @@ export const StudioLighting = memo(function StudioLighting({ isMobile = false }:
         shadow-normalBias={0.022}
       />
       <directionalLight position={[-14, 9, 6]} intensity={0.35} color="#E8707A" />
-      <directionalLight position={[-6, 9, -14]} intensity={1.5} color="#FF9A6B" />
+      <directionalLight position={[1, 11, -14]} intensity={0.9} color="#FF9A6B" />
     </>
   );
 });

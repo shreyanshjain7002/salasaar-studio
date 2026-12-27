@@ -601,7 +601,7 @@ function DepotStage({
 
     // Opening sequence: the crane yard is stacked in front of the visitor. A click skips it.
     if (introRef.current < INTRO_SECONDS) {
-      introRef.current = desired ? INTRO_SECONDS : introRef.current + delta;
+      introRef.current = desired ? INTRO_SECONDS : introRef.current + Math.min(rawDelta, 0.25);
       frameTimeRef.current = THREE.MathUtils.lerp(frameTimeRef.current, rawDelta, 0.08);
       moving = true;
     }

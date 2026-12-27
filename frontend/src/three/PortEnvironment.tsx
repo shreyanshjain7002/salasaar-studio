@@ -1,6 +1,6 @@
-import { memo, useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 
 /**
  * Procedural weathered concrete dock diffuse + roughness textures so natural daylight
@@ -139,32 +139,11 @@ const PortWorker = memo(function PortWorker({
   position,
   rotationY = 0,
   withClipboard = false,
-  phaseOffset = 0,
-  reducedMotion = false,
 }: {
   position: [number, number, number];
   rotationY?: number;
   withClipboard?: boolean;
-  phaseOffset?: number;
-  reducedMotion?: boolean;
 }) {
-  const headRef = useRef<THREE.Group>(null);
-  const armRef = useRef<THREE.Group>(null);
-
-  useFrame((state) => {
-    if (reducedMotion) return;
-    const t = state.clock.elapsedTime + phaseOffset;
-    if (headRef.current) {
-      headRef.current.rotation.y = Math.sin(t * 0.7) * 0.14;
-      headRef.current.rotation.x = withClipboard
-        ? 0.14 + Math.sin(t * 0.9) * 0.05
-        : Math.sin(t * 0.5) * 0.03;
-    }
-    if (armRef.current && withClipboard) {
-      armRef.current.rotation.x = -0.58 + Math.sin(t * 0.9) * 0.04;
-    }
-  });
-
   return (
     <group position={position} rotation={[0, rotationY, 0]} scale={0.92}>
       {/* Work boots */}
@@ -207,7 +186,6 @@ const PortWorker = memo(function PortWorker({
         </mesh>
       </group>
       <group
-        ref={armRef}
         position={[0.21, 1.16, 0]}
         rotation={[withClipboard ? -0.58 : -0.06, 0, -0.08]}
       >
@@ -230,7 +208,7 @@ const PortWorker = memo(function PortWorker({
       </group>
 
       {/* Head & White Industrial Safety Hardhat */}
-      <group ref={headRef} position={[0, 1.32, 0]}>
+      <group position={[0, 1.32, 0]} rotation={[withClipboard ? 0.14 : 0, 0, 0]}>
         <mesh position={[0, 0.03, 0]} castShadow>
           <sphereGeometry args={[0.095, 12, 12]} />
           <meshStandardMaterial color="#C6926E" roughness={0.68} />
@@ -349,7 +327,6 @@ const DockForkliftAndCrates = memo(function DockForkliftAndCrates({
 export interface PortEnvironmentProps {
   layoutScale: number;
   isMobile: boolean;
-  reducedMotion: boolean;
   tier2Slots: { id: string; pos: [number, number, number]; rotY: number }[];
   containerDims: [number, number, number];
   riserHeight: number;
@@ -366,7 +343,6 @@ export interface PortEnvironmentProps {
 export const PortEnvironment = memo(function PortEnvironment({
   layoutScale,
   isMobile,
-  reducedMotion,
   tier2Slots,
   containerDims,
   riserHeight,
@@ -386,7 +362,7 @@ export const PortEnvironment = memo(function PortEnvironment({
   }, [dockMap, dockRoughMap, bayStencilTex]);
 
   return (
-    <group>
+    <Baked bakeKey={`${layoutScale}-${isMobile}`}>
       {/* ==================== CONCRETE SHIPPING DOCK FLOOR (z = -6.2 to +24, y = 0) ==================== */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.004, 8.9]} receiveShadow>
         <planeGeometry args={[110, 30.2]} />
@@ -523,21 +499,15 @@ export const PortEnvironment = memo(function PortEnvironment({
           <PortWorker
             position={[-9.55 * layoutScale, 0, 2.05]}
             rotationY={2.75}
-            phaseOffset={0.4}
-            reducedMotion={reducedMotion}
           />
           <PortWorker
             position={[-8.75 * layoutScale, 0, 1.55]}
             rotationY={2.95}
-            phaseOffset={2.1}
-            reducedMotion={reducedMotion}
           />
           <PortWorker
             position={[9.55 * layoutScale, 0, 2.35]}
             rotationY={-0.85}
             withClipboard
-            phaseOffset={1.2}
-            reducedMotion={reducedMotion}
           />
           <DockForkliftAndCrates position={[10.35 * layoutScale, 0, -1.65]} />
 
@@ -562,6 +532,6 @@ export const PortEnvironment = memo(function PortEnvironment({
           </mesh>
         </group>
       )}
-    </group>
+    </Baked>
   );
 });

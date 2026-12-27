@@ -15,7 +15,8 @@ const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2
  * Clamps frame delta to prevent tab-switch spikes and skips redundant matrix work once settled.
  */
 export function CameraController({ getTarget }: { getTarget: () => CameraTarget }) {
-  const { camera } = useThree();
+  const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
   const getTargetRef = useRef(getTarget);
   getTargetRef.current = getTarget;
 
@@ -43,9 +44,12 @@ export function CameraController({ getTarget }: { getTarget: () => CameraTarget 
     const cam = camera as THREE.PerspectiveCamera;
     const fovDiff = target.fov ? Math.abs(cam.fov - target.fov) : 0;
 
-    if (posDistSq < 1e-6 && lookDistSq < 1e-6 && fovDiff <= 0.01) {
+    if (posDistSq < 1e-5 && lookDistSq < 1e-5 && fovDiff <= 0.01) {
       return;
     }
+
+    // Keeps on-demand canvases rendering until the camera has settled.
+    invalidate();
 
     const t = 1 - Math.pow(0.001, dt);
     const eased = easeInOutCubic(Math.min(t * 1.6, 1));
@@ -58,6 +62,9 @@ export function CameraController({ getTarget }: { getTarget: () => CameraTarget 
       cam.updateProjectionMatrix();
     }
   });
+
+  // A new framing (resize, breakpoint) must wake an on-demand canvas.
+  useEffect(() => invalidate(), [getTarget, invalidate]);
 
   useEffect(() => {
     const target = getTargetRef.current();

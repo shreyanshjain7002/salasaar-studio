@@ -1,6 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 
 export const CONTAINER_DIMS: [number, number, number] = [3.38, 2.54, 3.9];
 
@@ -568,16 +569,6 @@ const ContainerCargoInterior = memo(function ContainerCargoInterior({
         <meshStandardMaterial color="#9E7442" roughness={0.68} metalness={0.08} />
       </mesh>
 
-      {lit && (
-        <pointLight
-          position={[-0.15, h / 2 - 0.42, 0.45]}
-          color="#FFD384"
-          intensity={2.35}
-          distance={5.5}
-          decay={1.6}
-        />
-      )}
-
       {/* VARIANT A: Container 01 ('studio') — Cinema flight case + stacked kraft boxes (matches Ref Image 2!) */}
       {variant === 'studio' && (
         <group>
@@ -687,8 +678,6 @@ export interface ShippingContainerMeshProps {
   shortTitle?: string;
   cargoVariant?: CargoVariant;
   ajarDoor?: AjarDoorSide;
-  hovered?: boolean;
-  selected?: boolean;
   leftDoorRef?: React.Ref<THREE.Group>;
   rightDoorRef?: React.Ref<THREE.Group>;
 }
@@ -708,8 +697,6 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
   shortTitle,
   cargoVariant = 'minimal',
   ajarDoor,
-  hovered = false,
-  selected = false,
   leftDoorRef,
   rightDoorRef,
 }: ShippingContainerMeshProps) {
@@ -782,23 +769,24 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
   const halfDoorW = innerOpeningW / 2;
   const doorH = h - postT * 2;
 
-  const coatRoughness = hovered || selected ? 0.28 : 0.35;
+  const coatRoughness = 0.35;
   const coatMetalness = 0.24;
-  const emissiveBoost = hovered ? 0.06 : selected ? 0.03 : 0;
 
   // Positions of the 4 vertical cam-locking rods across the front opening
   const leftDoorRods = [-halfDoorW * 0.22, halfDoorW * 0.34];
   const rightDoorRods = [-halfDoorW * 0.34, halfDoorW * 0.22];
 
+  // Hover/selection feedback is the lift, scale and label, so the merged paint never needs a rebuild.
   return (
     <group>
+      <Baked bakeKey={color}>
       {/* Realistic Lit Corrugated Cargo Interior + Selective Cargo Boxes */}
       <ContainerCargoInterior
         variant={cargoVariant}
         w={w}
         h={h}
         d={d}
-        lit={Boolean(ajarDoor) || selected}
+        lit={Boolean(ajarDoor)}
       />
 
       {/* Recessed Exterior Steel Shell Panels */}
@@ -832,8 +820,6 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
         color={shades.rib}
         roughness={coatRoughness}
         metalness={coatMetalness}
-        emissive={shades.rib}
-        emissiveIntensity={emissiveBoost}
         castShadow
         receiveShadow
       />
@@ -942,8 +928,11 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
         );
       })}
 
+      </Baked>
+
       {/* ==================== LEFT FRONT CARGO DOOR ==================== */}
       <group ref={leftDoorRef} position={[-w / 2 + postT, 0, d / 2 - 0.052]}>
+        <Baked bakeKey={color}>
         <group position={[halfDoorW / 2, 0, 0]}>
           {/* Black EPDM rubber perimeter weather seal */}
           <mesh position={[0, 0, -0.004]}>
@@ -966,8 +955,6 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
                   color={shades.rib}
                   roughness={coatRoughness}
                   metalness={coatMetalness}
-                  emissive={shades.rib}
-                  emissiveIntensity={emissiveBoost}
                 />
               </mesh>
             );
@@ -1028,10 +1015,12 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
             </group>
           ))}
         </group>
+        </Baked>
       </group>
 
       {/* ==================== RIGHT FRONT CARGO DOOR ==================== */}
       <group ref={rightDoorRef} position={[w / 2 - postT, 0, d / 2 - 0.052]}>
+        <Baked bakeKey={color}>
         <group position={[-halfDoorW / 2, 0, 0]}>
           {/* Black EPDM rubber perimeter weather seal + center astragal */}
           <mesh position={[-0.008, 0, -0.003]}>
@@ -1054,8 +1043,6 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
                   color={shades.rib}
                   roughness={coatRoughness}
                   metalness={coatMetalness}
-                  emissive={shades.rib}
-                  emissiveIntensity={emissiveBoost}
                 />
               </mesh>
             );
@@ -1115,6 +1102,7 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
             </group>
           ))}
         </group>
+        </Baked>
       </group>
     </group>
   );

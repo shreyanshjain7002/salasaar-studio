@@ -5,7 +5,7 @@ import { ROYAL_PALETTE } from './studioContent';
 
 
 // Permanent, bundled public asset. No admin/profile URL or runtime URL prop is used.
-const STUDIO_LOGO_ASSET = '/assets/salasar-studio-logo.jpg';
+const STUDIO_LOGO_ASSET = '/assets/salasar-studio-logo.webp';
 
 /**
  * Generates an elliptical horizontal TubeGeometry so the two golden rings

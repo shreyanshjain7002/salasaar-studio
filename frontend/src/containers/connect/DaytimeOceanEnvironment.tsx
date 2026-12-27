@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { NOISE_LOOKUP_GLSL, getNoiseTexture } from '@/three/noiseTexture';
 
 /**
  * High-resolution procedural soft white daytime cumulus cloud texture.
@@ -240,31 +241,14 @@ const OCEAN_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vWorldNormal;
 
-  // Smooth hash & 2D quintic value noise (eliminates all pixelation and geometric patterns)
-  float hash21(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-
-  float vnoise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-    float a = hash21(i);
-    float b = hash21(i + vec2(1.0, 0.0));
-    float c = hash21(i + vec2(0.0, 1.0));
-    float d = hash21(i + vec2(1.0, 1.0));
-    return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-  }
-
+${NOISE_LOOKUP_GLSL}
   // Rotated 4-octave organic FBM for realistic silky water micro-facets & subtle sea-foam
   float waterFbm(vec2 p) {
     const mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
     float sum = 0.0;
     float amp = 0.5;
     for (int i = 0; i < 4; i++) {
-      sum += amp * vnoise(p);
+      sum += amp * latticeNoise(p);
       p = rot * p * 2.04 + vec2(11.3, 7.7);
       amp *= 0.5;
     }
@@ -349,6 +333,7 @@ const FlowingBlueOcean = memo(function FlowingBlueOcean({
       new THREE.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
+          uNoise: { value: getNoiseTexture() },
           uDeepBlue: { value: new THREE.Color('#09365E') },
           uOceanBlue: { value: new THREE.Color('#125D92') },
           uTurquoiseWater: { value: new THREE.Color('#1D8EB2') },

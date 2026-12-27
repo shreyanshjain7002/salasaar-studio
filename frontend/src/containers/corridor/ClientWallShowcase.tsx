@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 import type { ClientRow } from '@/lib/data';
 import { ROYAL_PALETTE } from '@/containers/studio/studioContent';
 import { resolveLocalClientLogoCandidates } from './clientLogos';
@@ -292,6 +293,7 @@ export function ClientWallShowcase({
   return (
     <group position={[wallX, 2.38, z]} rotation={[0, rotY, 0]}>
       {/* Brass Gallery Picture Light Bar Mounted Above the Architectural Frame */}
+      <Baked>
       <group position={[0, 1.48, 0.24]}>
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[0.032, 0.032, 1.38, 12]} />
@@ -309,6 +311,7 @@ export function ClientWallShowcase({
           <meshBasicMaterial color="#FFF3D2" />
         </mesh>
       </group>
+      </Baked>
 
       {/* Interactive Architectural Showcase Frame + Logo + Integrated Nameplate Below Logo */}
       <group

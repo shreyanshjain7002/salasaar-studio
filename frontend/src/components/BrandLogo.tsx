@@ -3,7 +3,7 @@ import { useState } from 'react';
 /**
  * Official SALASAR STUDIO square logo asset (used verbatim without cropping or distortion).
  */
-export const STUDIO_LOGO_PATH = '/assets/salasar-studio-logo.jpg';
+export const STUDIO_LOGO_PATH = '/assets/salasar-studio-logo.webp';
 
 interface BrandLogoProps {
   logoUrl?: string | null;

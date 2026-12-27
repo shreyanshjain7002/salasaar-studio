@@ -5,6 +5,7 @@ import { ContactShadows, Environment, Float, Lightformer, Text } from '@react-th
 import { motion, AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
 import { X } from 'lucide-react';
+import { AdaptiveResolution, LOW_POWER_DEVICE, ShadowsOnChange } from '@/three/SceneQuality';
 import { CameraController, type CameraTarget } from '@/three/CameraController';
 import { BrandLogo, STUDIO_LOGO_PATH } from '@/components/BrandLogo';
 import { useStudio } from '@/state/studioState';
@@ -306,6 +307,7 @@ const ExhibitionDisplayBooth = memo(function ExhibitionDisplayBooth({
 
         {/* Upgrade Numeral Crest at Top of Display */}
         <Text
+          font="/fonts/CormorantGaramond-Bold.ttf"
           position={[0, 1.28, 0.74]}
           fontSize={0.21}
           letterSpacing={0.2}
@@ -358,6 +360,7 @@ const ExhibitionDisplayBooth = memo(function ExhibitionDisplayBooth({
           <meshStandardMaterial color={accent.plinth} metalness={0.26} roughness={0.44} />
         </mesh>
         <Text
+          font="/fonts/CormorantGaramond-Bold.ttf"
           position={[0, -1.02, 0.78]}
           fontSize={0.115}
           letterSpacing={0.025}
@@ -646,7 +649,7 @@ function ExhibitionGalleryStage({
 
       {/* Floating Exhibition Title (No Dark Backdrop Plane — Continuous Royal Burgundy Edge-to-Edge) */}
       <Text
-        font="/fonts/CormorantGaramond-Bold.ttf"
+       font="/fonts/CormorantGaramond-Bold.ttf"
         position={[0, 8.1, -6.2]}
         fontSize={isMobile ? 0.76 : 1.12}
         letterSpacing={0.28}
@@ -761,15 +764,18 @@ export function ServicesExhibitionScene({
       <Canvas
         camera={{ position: [0, 2.0, 21.5], fov: 42 }}
         dpr={[1, 1.5]}
-        shadows
+        frameloop={focusedCategoryId ? 'demand' : 'always'}
+        shadows={!LOW_POWER_DEVICE}
         gl={{
-          antialias: true,
+          antialias: !LOW_POWER_DEVICE,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.06,
         }}
         className="!absolute inset-0"
       >
+        <AdaptiveResolution />
+        <ShadowsOnChange />
         <ExhibitionGalleryStage
           categories={categories}
           focusedCategoryId={focusedCategoryId}

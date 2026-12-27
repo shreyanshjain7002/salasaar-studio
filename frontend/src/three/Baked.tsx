@@ -40,7 +40,7 @@ function getBakedMaterial(side: THREE.Side) {
 
 function isBakeable(object: THREE.Object3D): object is THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> {
   const mesh = object as THREE.Mesh;
-  if (!mesh.isMesh || !mesh.visible || Array.isArray(mesh.material)) return false;
+  if (!mesh.isMesh || (mesh as THREE.InstancedMesh).instanceColor || !mesh.visible || Array.isArray(mesh.material)) return false;
   const m = mesh.material as THREE.MeshStandardMaterial;
   return (
     m.type === 'MeshStandardMaterial' &&

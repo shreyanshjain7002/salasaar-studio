@@ -2,6 +2,7 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'rea
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 import type { ClientRow } from '@/lib/data';
 import {
   CLIENT_CONTAINER_DIMS,
@@ -10,6 +11,8 @@ import {
   getClientDisplayName,
   isBoxedBrand,
 } from './workConfig';
+
+const LIVE = { live: true };
 
 export type ContainerAnimPhase = 'idle' | 'presenting' | 'open' | 'returning';
 
@@ -474,6 +477,7 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
         }
       }}
     >
+      <Baked bakeKey={color}>
       {/* ==================== HOLLOW STRUCTURAL SHELL (5 WALLS; +X OPEN FOR HINGED DOORS) ==================== */}
       <mesh
         position={[0, -H / 2 + 0.055, 0]}
@@ -526,7 +530,7 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
       {/* Top & Bottom Longitudinal Structural Steel Rails */}
       {[-W / 2 + 0.04, W / 2 - 0.04].map((rz, idx) => (
         <group key={`rails-${idx}`}>
-          <mesh position={[0, H / 2 + 0.01, rz]} geometry={SHARED_GEO.topRail} material={topRailMat} />
+          <mesh position={[0, H / 2 + 0.01, rz]} geometry={SHARED_GEO.topRail} material={topRailMat} userData={LIVE} />
           <mesh
             position={[0, -H / 2 - 0.005, rz]}
             geometry={SHARED_GEO.botRail}
@@ -545,9 +549,12 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
         />
       ))}
 
+      </Baked>
+
       {/* ==================== HINGED DOUBLE CARGO DOORS (+X END) ==================== */}
       {/* Left Door (-Z Hinge Pivot) */}
       <group ref={leftDoorRef} position={[L / 2 - 0.03, 0, -W / 2 + 0.08]}>
+        <Baked bakeKey={color}>
         <mesh
           position={[0, 0, DOOR_HALF_W / 2]}
           geometry={SHARED_GEO.door}
@@ -568,10 +575,12 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
             <mesh position={[0.02, -0.22, 0.05]} geometry={SHARED_GEO.handle} material={SHARED_MAT.handle} />
           </group>
         ))}
+        </Baked>
       </group>
 
       {/* Right Door (+Z Hinge Pivot) */}
       <group ref={rightDoorRef} position={[L / 2 - 0.03, 0, W / 2 - 0.08]}>
+        <Baked bakeKey={color}>
         <mesh
           position={[0, 0, -DOOR_HALF_W / 2]}
           geometry={SHARED_GEO.door}
@@ -592,6 +601,7 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
             <mesh position={[0.02, -0.22, -0.05]} geometry={SHARED_GEO.handle} material={SHARED_MAT.handle} />
           </group>
         ))}
+        </Baked>
       </group>
 
       {/* ==================== LIT STUDIO CARGO INTERIOR (RENDERED WHEN OPENING/OPEN) ==================== */}
@@ -599,14 +609,12 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
         <group>
           <mesh position={[-L / 2 + 0.15, 0, 0]}>
             <boxGeometry args={[0.04, H - 0.24, W - 0.24]} />
-            <meshStandardMaterial color="#4A0D16" roughness={0.55} />
+            <meshStandardMaterial color="#4A0D16" emissive="#7A2A18" emissiveIntensity={0.5} roughness={0.55} />
           </mesh>
           <mesh position={[0.2, H / 2 - 0.14, 0]}>
             <boxGeometry args={[L * 0.65, 0.04, 0.2]} />
-            <meshStandardMaterial color="#FFF3CC" emissive="#F3CD75" emissiveIntensity={2.4} />
+            <meshStandardMaterial color="#FFF3CC" emissive="#F3CD75" emissiveIntensity={3} />
           </mesh>
-          <pointLight position={[0.9, 0.15, 0]} color="#FFD685" intensity={3.2} distance={6.5} />
-
           <mesh position={[-0.75, -H / 2 + 0.42, -0.28]}>
             <boxGeometry args={[0.95, 0.62, 0.68]} />
             <meshStandardMaterial color="#C69C6D" roughness={0.76} />

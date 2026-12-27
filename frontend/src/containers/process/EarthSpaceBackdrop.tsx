@@ -1,7 +1,7 @@
 import { memo, useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 
-export const LOCAL_EARTH_IMAGE_PATH = '/assets/earth/earth-night.png';
+export const LOCAL_EARTH_IMAGE_PATH = '/assets/earth/earth-night.webp';
 
 const STAR_VERTEX_SHADER = /* glsl */ `
   attribute float aSize;
@@ -30,7 +30,7 @@ const STAR_FRAGMENT_SHADER = /* glsl */ `
 
 /**
  * Single, completely static high-resolution nighttime Earth background for Container 04.
- * Renders ONLY the local `/assets/earth/earth-night.png` (1672×941) at native sharpness
+ * Renders ONLY the local `/assets/earth/earth-night.webp` (1672×941) at native sharpness
  * behind the transparent 3D WebGL canvas — zero duplicate Earth layers, zero obsolete NASA
  * sphere textures, zero stretching, zero rotation, zero parallax, and zero extra blue halo.
  */

@@ -8,19 +8,19 @@ import { useStudio } from '@/state/studioState';
 // Permanent client logos are stored locally in public/assets/clients.
 // Match by client name so the logo mapping does not depend on database row order.
 const CLIENT_LOGOS: Record<string, string> = {
-  kalyanmedicare: '/assets/clients/client-01-logo.jpeg',
-  guptaindustry: '/assets/clients/client-02-logo.jpeg',
-  diyaenterprises: '/assets/clients/client-03-logo.jpeg',
+  kalyanmedicare: '/assets/clients/client-01-logo.webp',
+  guptaindustry: '/assets/clients/client-02-logo.webp',
+  diyaenterprises: '/assets/clients/client-03-logo.webp',
   arghadesigners: '/assets/clients/client-04-logo.jpeg',
   arghadesigner: '/assets/clients/client-04-logo.jpeg',
-  shreeduggar: '/assets/clients/client-05-logo.jpeg',
+  shreeduggar: '/assets/clients/client-05-logo.webp',
   osiyabybafnas: '/assets/clients/client-06-logo.jpeg',
   oriyabybafnas: '/assets/clients/client-06-logo.jpeg',
   rajgharana: '/assets/clients/client-07-logo.jpeg',
   rajgarana: '/assets/clients/client-07-logo.jpeg',
   rajgharna: '/assets/clients/client-07-logo.jpeg',
-  salasarweddingdecor: '/assets/clients/client-08-logo.jpeg',
-  nakhralirestaurent: '/assets/clients/client-09-logo.jpeg',
+  salasarweddingdecor: '/assets/clients/client-08-logo.webp',
+  nakhralirestaurent: '/assets/clients/client-09-logo.webp',
   '15ad': '/assets/clients/client-10-logo.jpeg',
   isad: '/assets/clients/client-10-logo.jpeg',
 };

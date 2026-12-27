@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { NOISE_LOOKUP_GLSL, getNoiseTexture } from '@/three/noiseTexture';
 
 const SKY_VERTEX_SHADER = /* glsl */ `
   varying vec3 vWorldPos;
@@ -146,28 +147,14 @@ const OCEAN_FRAGMENT_SHADER = /* glsl */ `
   varying vec3 vNormal;
   varying float vWaveCrest;
 
-  float hash(vec2 p) {
-    return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-  }
-
-  float noise(vec2 p) {
-    vec2 i = floor(p);
-    vec2 f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(
-      mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
-      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
-      f.y
-    );
-  }
-
+${NOISE_LOOKUP_GLSL}
   // Non-tiling rotated FBM for organic water chop and natural foam breakup
   float fbm(vec2 p) {
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
     for (int i = 0; i < 4; i++) {
-      v += a * noise(p);
+      v += a * latticeNoise(p);
       p = rot * p * 2.03;
       a *= 0.5;
     }
@@ -184,7 +171,7 @@ const OCEAN_FRAGMENT_SHADER = /* glsl */ `
     vec2 flowB = vec2(-uTime * 0.28, uTime * 0.46);
     float c1 = fbm(p * 0.34 + flowA);
     float c2 = fbm(p * 0.82 + flowB);
-    float c3 = noise(p * 2.15 + vec2(uTime * 0.72, -uTime * 0.38));
+    float c3 = latticeNoise(p * 2.15 + vec2(uTime * 0.72, -uTime * 0.38));
 
     // Domain-warped normal perturbation for realistic sunlit wavelets & trough shadows
     float nx = ((c1 - 0.5) * 0.44 + (c2 - 0.5) * 0.32 + (c3 - 0.5) * 0.14) * detailFade;
@@ -322,6 +309,7 @@ export const OceanSunsetEnvironment = memo(function OceanSunsetEnvironment({
         fragmentShader: OCEAN_FRAGMENT_SHADER,
         uniforms: {
           uTime: { value: 0 },
+          uNoise: { value: getNoiseTexture() },
           uLightDir: { value: lightDirection.clone() },
         },
       }),
@@ -367,7 +355,7 @@ export const OceanSunsetEnvironment = memo(function OceanSunsetEnvironment({
         intensity={1.9}
         color="#FFFFFF"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[1536, 1536]}
         shadow-bias={-0.0004}
         shadow-camera-left={-30}
         shadow-camera-right={30}
@@ -393,7 +381,7 @@ export const OceanSunsetEnvironment = memo(function OceanSunsetEnvironment({
         material={oceanMaterial}
         receiveShadow
       >
-        <planeGeometry args={[420, 420, 144, 144]} />
+        <planeGeometry args={[420, 420, 112, 112]} />
       </mesh>
     </>
   );

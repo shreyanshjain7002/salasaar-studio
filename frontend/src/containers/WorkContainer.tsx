@@ -7,6 +7,7 @@ import { Compass, Eye, RotateCcw, X } from 'lucide-react';
 import { BrandLogo, STUDIO_LOGO_PATH } from '@/components/BrandLogo';
 import { useClients, type ClientRow } from '@/lib/data';
 import { useStudio } from '@/state/studioState';
+import { AdaptiveResolution, LOW_POWER_DEVICE, ShadowsOnChange } from '@/three/SceneQuality';
 import { CargoShipScene, type ShipCameraCommand } from './work/CargoShipScene';
 import { ClientShowcaseModal } from './work/ClientShowcaseModal';
 import type { ContainerAnimPhase } from './work/ClientDeckContainer';
@@ -165,15 +166,18 @@ export function WorkContainer() {
             <Canvas
               camera={{ position: [38, 7.5, 29], fov: 40, near: 0.3, far: 420 }}
               dpr={[1, 1.5]}
-              shadows
+              frameloop={showcaseOpen && activePhase === 'open' ? 'demand' : 'always'}
+              shadows={!LOW_POWER_DEVICE}
               gl={{
-                antialias: true,
+                antialias: !LOW_POWER_DEVICE,
                 powerPreference: 'high-performance',
                 toneMapping: THREE.ACESFilmicToneMapping,
                 toneMappingExposure: 1.08,
               }}
               className="!absolute inset-0"
             >
+              <AdaptiveResolution />
+              <ShadowsOnChange trigger={activePhase} seconds={2.5} />
               <CargoShipScene
                 clients={tenClients}
                 activeClientId={activeClientId}

@@ -201,6 +201,7 @@ export function ClientsCorridorContainer() {
               clients={clients}
               scrollProgressRef={scrollProgressRef}
               viewportWidth={viewport.width}
+              paused={overlay.clientId !== null}
               isLowPerf={isLowPerf}
               reducedMotion={reducedMotion}
               logoUrl={logoUrl}

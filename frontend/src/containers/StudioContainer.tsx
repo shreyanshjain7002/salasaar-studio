@@ -144,6 +144,7 @@ export function StudioContainer() {
             <RoyalStudioScene
               pointerRef={pointerRef}
               isCompact={isCompact}
+              paused={storyOpen}
               isLowPerf={isLowPerf}
               reducedMotion={reducedMotion}
               onReady={handleSceneReady}

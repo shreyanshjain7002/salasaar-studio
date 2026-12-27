@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 import { ROYAL_PALETTE } from './studioContent';
 
 /**
@@ -309,7 +310,8 @@ function CeilingMandala({ reducedMotion }: { reducedMotion: boolean }) {
       </mesh>
 
       {/* Slowly rotating illuminated golden mandala filigree */}
-      <group ref={mandalaRef} position={[0, 0.28, 0]}>
+      <group ref={mandalaRef} position={[0, 0.28, 0]} userData={{ live: true }}>
+        <Baked>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[4.55, 0.075, 12, 64]} />
           <meshStandardMaterial
@@ -400,6 +402,7 @@ function CeilingMandala({ reducedMotion }: { reducedMotion: boolean }) {
             emissiveIntensity={0.8}
           />
         </mesh>
+        </Baked>
       </group>
     </group>
   );
@@ -575,7 +578,7 @@ export function RoyalPalaceArchitecture({ reducedMotion }: RoyalPalaceArchitectu
   ];
 
   return (
-    <group>
+    <Baked>
       {/* Enclosing Midnight-Maroon & Deep-Crimson Rotunda Shell so no harbour ever shows */}
       <mesh position={[0, 4.5, -1.0]}>
         <cylinderGeometry args={[14.5, 14.5, 13.5, 32, 1, true]} />
@@ -657,6 +660,6 @@ export function RoyalPalaceArchitecture({ reducedMotion }: RoyalPalaceArchitectu
 
       {/* Illuminated Rotating Ceiling Mandala */}
       <CeilingMandala reducedMotion={reducedMotion} />
-    </group>
+    </Baked>
   );
 }

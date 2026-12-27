@@ -127,6 +127,7 @@ export function ConnectModal() {
             <ConnectScene
               blocks={blocks}
               dropped={dropped}
+              paused={inquiryModalOpen}
               reducedMotion={reducedMotion}
               onActivateBlock={handleActivateBlock}
             />

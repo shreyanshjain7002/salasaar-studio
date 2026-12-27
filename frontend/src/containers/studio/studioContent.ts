@@ -7,7 +7,7 @@ export const ROYAL_PALETTE = {
   midnightMaroon: '#180609',
 } as const;
 
-export const FOUNDER_PORTRAIT_PATH = '/assets/founder-hardik-sharda.jpg';
+export const FOUNDER_PORTRAIT_PATH = '/assets/founder-hardik-sharda.webp';
 
 export const STUDIO_MAIN_CONTENT = {
   identityLabel: 'SALASAR STUDIO',

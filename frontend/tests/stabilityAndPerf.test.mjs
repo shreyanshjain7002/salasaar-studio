@@ -347,28 +347,28 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
   assert.match(serviceDetailSrc, /onClick=\{onReturnToExhibition\}/);
   assert.match(serviceDetailSrc, /e\.stopPropagation\(\)/);
 
-  // Container 04: SINGLE crisp static local Earth image (/assets/earth/earth-night.png) behind transparent 3D scene
+  // Container 04: SINGLE crisp static local Earth image (/assets/earth/earth-night.webp) behind transparent 3D scene
   // + static upper-sky starfield + stationary central 3D Moon with embossed borderless SALASAR logo + 5 independent floating islands
   const moonSrc = readSrc('containers/process/CentralMoon3D.tsx');
   const islandsSrc = readSrc('containers/process/WorkflowIslands3D.tsx');
   assert.match(workflowSrc, /<EarthSpaceBackdrop \/>/);
   assert.match(workflowSrc, /<StaticDeepSpaceStarfield /);
   assert.match(workflowSrc, /alpha: true/);
-  assert.doesNotMatch(workflowSrc, /<color attach="background"/, 'Transparent WebGL canvas must not paint an opaque background over earth-night.png');
+  assert.doesNotMatch(workflowSrc, /<color attach="background"/, 'Transparent WebGL canvas must not paint an opaque background over earth-night.webp');
   assert.match(workflowSrc, /<StationaryCentralMoon /);
   assert.doesNotMatch(workflowSrc, /GoldenRadialBridge|StationaryCentralHub/);
   assert.doesNotMatch(islandsSrc, /GoldenRadialBridge|StationaryCentralHub/);
-  assert.match(moonSrc, /moon-lroc-nasa\.jpg/);
-  assert.match(moonSrc, /salasar-logo-transparent\.png/);
+  assert.match(moonSrc, /moon-lroc-nasa\.webp/);
+  assert.match(moonSrc, /salasar-logo-transparent\.webp/);
   assert.match(moonSrc, /position=\{\[0, 0\.35, 0\]\} scale=\{0\.7\}/);
   assert.match(moonSrc, /color="#F4F5F7"/);
   assert.match(moonSrc, /color="#F8FAFC"/);
   assert.doesNotMatch(moonSrc, /useFrame\(/, 'Central 3D Moon must remain completely stationary');
   assert.doesNotMatch(moonSrc, /boxGeometry|cylinderGeometry/, 'Central Moon must have no rectangular logo frame or pedestal');
   for (const processAsset of [
-    'assets/earth/earth-night.png',
-    'assets/process/moon-lroc-nasa.jpg',
-    'assets/process/salasar-logo-transparent.png',
+    'assets/earth/earth-night.webp',
+    'assets/process/moon-lroc-nasa.webp',
+    'assets/process/salasar-logo-transparent.webp',
   ]) {
     const assetDiskPath = path.resolve(__dirname, '..', 'public', processAsset);
     assert.equal(fs.existsSync(assetDiskPath), true, `Missing Container 04 asset on disk: ${assetDiskPath}`);
@@ -386,14 +386,14 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
   assert.match(workflowSrc, /addEventListener\('wheel', blockZoom/);
   assert.doesNotMatch(workflowSrc, /OrbitControls/);
   assert.doesNotMatch(workflowSrc, /<ContactShadows/);
-  assert.match(earthSrc, /\/assets\/earth\/earth-night\.png/);
+  assert.match(earthSrc, /\/assets\/earth\/earth-night\.webp/);
   assert.match(earthSrc, /object-cover/);
-  assert.doesNotMatch(earthSrc, /sphereGeometry/, 'Must not render a second 3D Earth sphere over earth-night.png');
+  assert.doesNotMatch(earthSrc, /sphereGeometry/, 'Must not render a second 3D Earth sphere over earth-night.webp');
   assert.doesNotMatch(earthSrc, /useFrame\(|http:\/\/|https:\/\//, 'EarthSpaceBackdrop and starfield must stay static and local-only');
   assert.doesNotMatch(
     earthSrc,
     /ATMOSPHERE_VERTEX_SHADER|atmoMat|atmoColor|AdditiveBlending|earth-night-nasa|earth-blue-marble-nasa/,
-    'EarthSpaceBackdrop must render only the sharp local earth-night.png without extra blue halos or old NASA sphere textures',
+    'EarthSpaceBackdrop must render only the sharp local earth-night.webp without extra blue halos or old NASA sphere textures',
   );
   const workflowContainerCode = workflowContainerSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
   assert.doesNotMatch(workflowContainerCode, /Island 01|Zone 01|Previous|Next|ChevronLeft|ChevronRight/);

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { AdaptiveResolution, ShadowsOnChange } from '@/three/SceneQuality';
 import type { ClientRow } from '@/lib/data';
 import { ROYAL_PALETTE } from '@/containers/studio/studioContent';
 import { HotelCorridorArchitecture } from './HotelCorridorArchitecture';
@@ -102,6 +103,8 @@ export interface ClientCorridorSceneProps {
   clients: ClientRow[];
   scrollProgressRef: React.MutableRefObject<number>;
   viewportWidth: number;
+  /** Stops rendering while a panel covers the scene. */
+  paused: boolean;
   isLowPerf: boolean;
   reducedMotion: boolean;
   logoUrl?: string | null;
@@ -118,6 +121,7 @@ export function ClientCorridorScene({
   clients,
   scrollProgressRef,
   viewportWidth,
+  paused,
   isLowPerf,
   reducedMotion,
   logoUrl,
@@ -157,8 +161,9 @@ export function ClientCorridorScene({
 
   return (
     <Canvas
+      frameloop={paused ? 'demand' : 'always'}
       shadows={!isLowPerf}
-      dpr={isLowPerf ? [1, 1.25] : [1, 1.75]}
+      dpr={isLowPerf ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [0, 2.05, bounds.startZ], fov: bounds.fov, near: 0.2, far: 80 }}
       gl={{
         antialias: !isLowPerf,
@@ -174,6 +179,8 @@ export function ClientCorridorScene({
       }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
+      <AdaptiveResolution />
+      <ShadowsOnChange />
       <color attach="background" args={[ROYAL_PALETTE.midnightMaroon]} />
       <fog attach="fog" args={[ROYAL_PALETTE.midnightMaroon, 26, 64]} />
 

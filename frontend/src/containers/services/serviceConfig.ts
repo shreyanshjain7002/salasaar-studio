@@ -38,7 +38,7 @@ export const SERVICE_DISPLAY_ASSETS: readonly ServiceDisplayAsset[] = [
     shortTitle: 'Creative & Digital Marketing',
     categoryDescription:
       'High-craft cinematography, cohesive brand visuals and strategic digital marketing designed to capture attention and elevate brand presence.',
-    imagePath: '/assets/services/Our Service 1.png',
+    imagePath: '/assets/services/service-1.webp',
     accent: { plinth: '#5C0D18', trim: '#E6BD6A', halo: '#FFCB7D' },
   },
   {
@@ -47,7 +47,7 @@ export const SERVICE_DISPLAY_ASSETS: readonly ServiceDisplayAsset[] = [
     shortTitle: 'Website Development',
     categoryDescription:
       'Modern, responsive websites and custom digital platforms engineered for visual authority, speed and measurable client conversion.',
-    imagePath: '/assets/services/Our Service 2.png',
+    imagePath: '/assets/services/service-2.webp',
     accent: { plinth: '#4A0D16', trim: '#D4A63D', halo: '#F3CD75' },
   },
   {
@@ -56,7 +56,7 @@ export const SERVICE_DISPLAY_ASSETS: readonly ServiceDisplayAsset[] = [
     shortTitle: 'Business Automation',
     categoryDescription:
       'Intelligent workflows, AI-assisted customer engagement and management systems that streamline daily operations effortlessly.',
-    imagePath: '/assets/services/Our Service 3.png',
+    imagePath: '/assets/services/service-3.webp',
     accent: { plinth: '#630E1A', trim: '#F3CD75', halo: '#FFD285' },
   },
   {
@@ -65,7 +65,7 @@ export const SERVICE_DISPLAY_ASSETS: readonly ServiceDisplayAsset[] = [
     shortTitle: 'Business Consulting',
     categoryDescription:
       'Actionable market research, competitor intelligence and structured strategic guidance built around real business objectives.',
-    imagePath: '/assets/services/Our Service 4.png',
+    imagePath: '/assets/services/service-4.webp',
     accent: { plinth: '#4A0D16', trim: '#D4A63D', halo: '#F3CD75' },
   },
   {
@@ -74,7 +74,7 @@ export const SERVICE_DISPLAY_ASSETS: readonly ServiceDisplayAsset[] = [
     shortTitle: 'Business Growth',
     categoryDescription:
       'Continuous performance review, operational refinement and market expansion planning to help ambitious brands scale sustainably.',
-    imagePath: '/assets/services/Our Service 5.png',
+    imagePath: '/assets/services/service-5.webp',
     accent: { plinth: '#5C0D18', trim: '#E6BD6A', halo: '#FFCB7D' },
   },
 ] as const;

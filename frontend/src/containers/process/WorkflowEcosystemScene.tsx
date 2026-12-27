@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { AdaptiveResolution, LOW_POWER_DEVICE } from '@/three/SceneQuality';
 import { PROCESS_ISLANDS, type ProcessIslandSpec } from './processContent';
 import { EarthSpaceBackdrop, StaticDeepSpaceStarfield } from './EarthSpaceBackdrop';
 import { StationaryCentralMoon } from './CentralMoon3D';
@@ -365,18 +366,20 @@ export function WorkflowEcosystemScene({
       <EarthSpaceBackdrop />
 
       <Canvas
-        shadows
+        frameloop={paused ? 'demand' : 'always'}
+        shadows={!LOW_POWER_DEVICE}
         dpr={[1, 1.5]}
         camera={{ position: [0, 8.9, 18.1], fov: 42, near: 0.25, far: 320 }}
         gl={{
           alpha: true,
-          antialias: true,
+          antialias: !LOW_POWER_DEVICE,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08,
         }}
         style={{ position: 'relative', zIndex: 1, width: '100%', height: '100%', display: 'block' }}
       >
+        <AdaptiveResolution />
         <WorkflowEcosystemRig
           islands={PROCESS_ISLANDS}
           paused={paused}

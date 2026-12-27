@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 import { STUDIO_LOGO_PATH } from '@/components/BrandLogo';
 import { ROYAL_PALETTE } from '@/containers/studio/studioContent';
 import { CORRIDOR_WALL_END_Z, CORRIDOR_WALL_START_Z } from './corridorConfig';
@@ -374,7 +375,7 @@ function FarEndSanctuaryWall({
 
       {/* Subtle Architectural Engraving Below Logo — Centered Cleanly Between Side Curtains */}
       <Text
-        font="/fonts/CormorantGaramond-Bold.ttf"
+       font="/fonts/CormorantGaramond-Bold.ttf"
         position={[0, 1.44, 0.24]}
         fontSize={0.27}
         letterSpacing={0.16}
@@ -385,6 +386,7 @@ function FarEndSanctuaryWall({
         THE CLIENT CORRIDOR
       </Text>
       <Text
+        font="/fonts/CormorantGaramond-Bold.ttf"
         position={[0, 1.06, 0.24]}
         fontSize={0.11}
         letterSpacing={0.22}
@@ -508,7 +510,7 @@ export function HotelCorridorArchitecture({
   }, []);
 
   return (
-    <group>
+    <Baked>
       {/* ==================== POLISHED ROYAL MARBLE FLOOR & WOVEN RUNNER ==================== */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, centerZ]} receiveShadow>
         <planeGeometry args={[corridorWidth, length]} />
@@ -705,6 +707,6 @@ export function HotelCorridorArchitecture({
         height={ceilingHeight}
         logoUrl={logoUrl}
       />
-    </group>
+    </Baked>
   );
 }

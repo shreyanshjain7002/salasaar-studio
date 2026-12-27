@@ -1,8 +1,8 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 
-const MOON_SURFACE_TEXTURE = '/assets/process/moon-lroc-nasa.jpg';
-const EMBOSSED_LOGO_TEXTURE = '/assets/process/salasar-logo-transparent.png';
+const MOON_SURFACE_TEXTURE = '/assets/process/moon-lroc-nasa.webp';
+const EMBOSSED_LOGO_TEXTURE = '/assets/process/salasar-logo-transparent.webp';
 const LOGO_ASPECT = 1024 / 650; // Exact extracted dimensions of original SALASAR STUDIO lettering
 
 /**

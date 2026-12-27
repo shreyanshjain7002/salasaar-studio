@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 import { ROYAL_PALETTE } from './studioContent';
 
 /**
@@ -233,7 +234,7 @@ function CurvedFilmstrip({
   });
 
   return (
-    <group ref={groupRef} position={position} rotation={[0.08, 0.36, 0.24]}>
+    <group ref={groupRef} userData={{ live: true }} position={position} rotation={[0.08, 0.36, 0.24]}>
       <mesh geometry={ribbonGeo}>
         <meshStandardMaterial
           map={filmTex ?? undefined}
@@ -298,7 +299,8 @@ function CinemaCameraOnTripod({
       </mesh>
 
       {/* Swiveling Fluid Head + Cinema Camera Body */}
-      <group ref={headRef} position={[0, 2.22, 0]} rotation={[0.04, 0.42, 0]}>
+      <group ref={headRef} userData={{ live: true }} position={[0, 2.22, 0]} rotation={[0.04, 0.42, 0]}>
+        <Baked>
         {/* Main cinema camera body */}
         <mesh castShadow>
           <boxGeometry args={[0.52, 0.48, 0.78]} />
@@ -352,6 +354,7 @@ function CinemaCameraOnTripod({
           <sphereGeometry args={[0.026, 8, 8]} />
           <meshBasicMaterial color="#FF3B30" />
         </mesh>
+        </Baked>
       </group>
     </group>
   );
@@ -393,7 +396,7 @@ function HoveringDrone({
   ];
 
   return (
-    <group ref={droneRef} position={position} rotation={[0.08, -0.45, 0]}>
+    <group ref={droneRef} userData={{ live: true }} position={position} rotation={[0.08, -0.45, 0]}>
       {/* Central fuselage */}
       <mesh castShadow>
         <boxGeometry args={[0.46, 0.14, 0.56]} />
@@ -504,7 +507,8 @@ function EditingLaptopStation({
       </mesh>
 
       {/* Sleek Laptop */}
-      <group ref={floatRef} position={[0, 1.64, 0]} rotation={[0, -0.52, 0]}>
+      <group ref={floatRef} userData={{ live: true }} position={[0, 1.64, 0]} rotation={[0, -0.52, 0]}>
+        <Baked>
         {/* Keyboard deck */}
         <mesh position={[0, 0.02, 0.08]} castShadow>
           <boxGeometry args={[0.92, 0.036, 0.64]} />
@@ -534,6 +538,7 @@ function EditingLaptopStation({
             />
           </mesh>
         </group>
+        </Baked>
       </group>
     </group>
   );
@@ -728,7 +733,8 @@ function StudioKeyLight({
       </mesh>
 
       {/* Floating royal founder plaque */}
-      <group ref={crestRef} position={[0, 3.15, 0]} rotation={[0, -0.78, 0]}>
+      <group ref={crestRef} userData={{ live: true }} position={[0, 3.15, 0]} rotation={[0, -0.78, 0]}>
+        <Baked>
         {/* Outer dimensional gold frame */}
         <mesh castShadow>
           <boxGeometry args={[1.65, 1.85, 0.18]} />
@@ -772,6 +778,7 @@ function StudioKeyLight({
             depthWrite={false}
           />
         </mesh>
+        </Baked>
       </group>
     </group>
   );
@@ -794,7 +801,7 @@ export function StudioCreativeProps({ isCompact, reducedMotion }: StudioCreative
   const xSpread = isCompact ? 0.78 : 1;
 
   return (
-    <group>
+    <Baked bakeKey={xSpread}>
       {/* Upper-Left Behind Logo: Curved Floating Filmstrip */}
       <CurvedFilmstrip position={[-3.65 * xSpread, 4.45, -2.55]} reducedMotion={reducedMotion} />
 
@@ -809,6 +816,6 @@ export function StudioCreativeProps({ isCompact, reducedMotion }: StudioCreative
 
       {/* Right Side: Professional Studio Key Light on Tall Stand */}
       <StudioKeyLight position={[5.65 * xSpread, 0, -0.45]} />
-    </group>
+    </Baked>
   );
 }

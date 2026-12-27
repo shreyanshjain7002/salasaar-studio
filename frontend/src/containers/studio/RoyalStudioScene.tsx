@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { AdaptiveResolution, ShadowsOnChange } from '@/three/SceneQuality';
 import { RoyalPalaceArchitecture } from './RoyalPalaceArchitecture';
 import { CentralLogoStage } from './CentralLogoStage';
 import { StudioCreativeProps } from './StudioCreativeProps';
@@ -56,6 +57,8 @@ function RoyalStudioCameraRig({
 interface RoyalStudioSceneProps {
   pointerRef: React.MutableRefObject<PointerOffset>;
   isCompact: boolean;
+  /** Stops rendering while a panel covers the scene. */
+  paused: boolean;
   isLowPerf: boolean;
   reducedMotion: boolean;
   onReady: () => void;
@@ -67,6 +70,7 @@ interface RoyalStudioSceneProps {
 export function RoyalStudioScene({
   pointerRef,
   isCompact,
+  paused,
   isLowPerf,
   reducedMotion,
   onReady,
@@ -90,6 +94,7 @@ export function RoyalStudioScene({
 
   return (
     <Canvas
+      frameloop={paused ? 'demand' : 'always'}
       shadows={!isLowPerf}
       dpr={isLowPerf ? [1, 1.25] : [1, 1.5]}
       camera={{ position: [0, isCompact ? 2.45 : 2.35, isCompact ? 13.4 : 11.2], fov: isCompact ? 50 : 46, near: 0.2, far: 60 }}
@@ -101,6 +106,8 @@ export function RoyalStudioScene({
       }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
+      <AdaptiveResolution />
+      <ShadowsOnChange />
       <color attach="background" args={[ROYAL_PALETTE.midnightMaroon]} />
       <fog attach="fog" args={[ROYAL_PALETTE.midnightMaroon, 11.5, 24]} />
 

@@ -18,10 +18,10 @@ function buildNumberedAndSlugCandidates(index: number, slug: string): readonly s
   const numberedBase = `/assets/clients/client-${num}-logo`;
   const slugBase = `/assets/clients/${slug}`;
   return [
+    `${numberedBase}.webp`,
     `${numberedBase}.jpeg`,
     `${numberedBase}.jpg`,
     `${numberedBase}.png`,
-    `${numberedBase}.webp`,
     `${numberedBase}.svg`,
     `${slugBase}.jpeg`,
     `${slugBase}.jpg`,
@@ -46,21 +46,21 @@ export const CLIENT_LOCAL_LOGO_MAP: Record<string, LocalClientLogoEntry> = {
     index: 1,
     slug: 'kalyan-medicare',
     clientName: 'Kalyan Medicare',
-    primaryPath: '/assets/clients/client-01-logo.jpeg',
+    primaryPath: '/assets/clients/client-01-logo.webp',
     candidatePaths: buildNumberedAndSlugCandidates(1, 'kalyan-medicare'),
   },
   'gupta-industries': {
     index: 2,
     slug: 'gupta-industries',
     clientName: 'Gupta Industries',
-    primaryPath: '/assets/clients/client-02-logo.jpeg',
+    primaryPath: '/assets/clients/client-02-logo.webp',
     candidatePaths: buildNumberedAndSlugCandidates(2, 'gupta-industries'),
   },
   'diya-enterprises': {
     index: 3,
     slug: 'diya-enterprises',
     clientName: 'Diya Enterprises',
-    primaryPath: '/assets/clients/client-03-logo.jpeg',
+    primaryPath: '/assets/clients/client-03-logo.webp',
     candidatePaths: buildNumberedAndSlugCandidates(3, 'diya-enterprises'),
   },
   'argha-designers': {
@@ -74,7 +74,7 @@ export const CLIENT_LOCAL_LOGO_MAP: Record<string, LocalClientLogoEntry> = {
     index: 5,
     slug: 'shree-duggar',
     clientName: 'Shree Duggar',
-    primaryPath: '/assets/clients/client-05-logo.jpeg',
+    primaryPath: '/assets/clients/client-05-logo.webp',
     candidatePaths: buildNumberedAndSlugCandidates(5, 'shree-duggar'),
   },
   'osiya-by-bafnas': {
@@ -95,14 +95,14 @@ export const CLIENT_LOCAL_LOGO_MAP: Record<string, LocalClientLogoEntry> = {
     index: 8,
     slug: 'salasar-wedding-decor',
     clientName: 'Salasar Wedding Decor',
-    primaryPath: '/assets/clients/client-08-logo.jpeg',
+    primaryPath: '/assets/clients/client-08-logo.webp',
     candidatePaths: buildNumberedAndSlugCandidates(8, 'salasar-wedding-decor'),
   },
   'nakhrali-restaurant': {
     index: 9,
     slug: 'nakhrali-restaurant',
     clientName: 'Nakhrali Restaurant',
-    primaryPath: '/assets/clients/client-09-logo.jpeg',
+    primaryPath: '/assets/clients/client-09-logo.webp',
     candidatePaths: buildNumberedAndSlugCandidates(9, 'nakhrali-restaurant'),
   },
   '15-ad': {

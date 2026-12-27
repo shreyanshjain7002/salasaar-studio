@@ -2,6 +2,7 @@ import { memo, useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import { Baked } from '@/three/Baked';
 import {
   BACKGROUND_CARGO_PALETTE,
   CLIENT_BAY_XS,
@@ -528,11 +529,11 @@ function NavigationBridgeSuperstructure({ reducedMotion }: { reducedMotion: bool
           </mesh>
         ))}
         {/* Rotating X-band & S-band Radar Scanners */}
-        <mesh ref={radarUpperRef} position={[0, 3.4, 0]}>
+        <mesh ref={radarUpperRef} userData={{ live: true }} position={[0, 3.4, 0]}>
           <boxGeometry args={[0.16, 0.14, 1.85]} />
           <meshStandardMaterial color="#FFFFFF" roughness={0.26} metalness={0.25} />
         </mesh>
-        <mesh ref={radarLowerRef} position={[0.42, 2.15, 0]}>
+        <mesh ref={radarLowerRef} userData={{ live: true }} position={[0.42, 2.15, 0]}>
           <boxGeometry args={[0.14, 0.12, 1.3]} />
           <meshStandardMaterial color="#FFFFFF" roughness={0.26} metalness={0.25} />
         </mesh>
@@ -648,7 +649,7 @@ export const RealisticCargoVessel = memo(function RealisticCargoVessel({
   }, []);
 
   return (
-    <group position={[0, 0, 0]}>
+    <Baked>
       {/* Deep Royal Crimson Lower Waterline Hull */}
       <mesh geometry={lowerHullGeo} position={[0, -3.58, 0]} receiveShadow>
         <meshStandardMaterial
@@ -845,6 +846,7 @@ export const RealisticCargoVessel = memo(function RealisticCargoVessel({
       ].map(({ z, rotY }, idx) => (
         <group key={`hull-brand-${idx}`} position={[3.6, -0.86, z]} rotation={[0, rotY, 0]}>
           <Text
+            font="/fonts/CormorantGaramond-Bold.ttf"
             fontSize={0.68}
             letterSpacing={0.22}
             color="#7A111D"
@@ -868,6 +870,7 @@ export const RealisticCargoVessel = memo(function RealisticCargoVessel({
 
       {/* Stern Transom Vessel Name (Visible During 360° Aft Exploration) */}
       <Text
+        font="/fonts/CormorantGaramond-Bold.ttf"
         position={[-24.9, -0.82, 0]}
         rotation={[0, -Math.PI / 2, 0]}
         fontSize={0.52}
@@ -885,6 +888,6 @@ export const RealisticCargoVessel = memo(function RealisticCargoVessel({
 
       {/* Realistic Stacked Background Cargo Containers (Non-Interactive InstancedMesh) */}
       <BackgroundCargoStacks />
-    </group>
+    </Baked>
   );
 });

@@ -822,6 +822,7 @@ export function FloatingWorkflowIsland({
                 rotation={[0, zFace < 0 ? Math.PI : 0, 0]}
               >
                 <Text
+                  font="/fonts/CormorantGaramond-Bold.ttf"
                   position={[0, 0.2, 0]}
                   fontSize={0.165}
                   letterSpacing={0.26}
@@ -833,7 +834,7 @@ export function FloatingWorkflowIsland({
                   {`ZONE ${spec.numberLabel}`}
                 </Text>
                 <Text
-                  font="/fonts/CormorantGaramond-Bold.ttf"
+                 font="/fonts/CormorantGaramond-Bold.ttf"
                   position={[0, -0.12, 0]}
                   fontSize={0.265}
                   letterSpacing={0.07}

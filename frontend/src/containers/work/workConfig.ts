@@ -56,24 +56,24 @@ export const BACKGROUND_CARGO_PALETTE: readonly string[] = [
  * spurious 404 requests occur; database/IndexedDB `client.logo_url` is always respected first.
  */
 const VERIFIED_LOCAL_LOGOS_BY_SLUG: Record<string, string> = {
-  'kalyan-medicare': '/assets/clients/client-01-logo.jpeg',
-  'gupta-industries': '/assets/clients/client-02-logo.jpeg',
-  'gupta-industry': '/assets/clients/client-02-logo.jpeg',
-  'diya-enterprises': '/assets/clients/client-03-logo.jpeg',
-  'shree-duggar': '/assets/clients/client-05-logo.jpeg',
-  'shree-duggars': '/assets/clients/client-05-logo.jpeg',
-  'salasar-wedding-decor': '/assets/clients/client-08-logo.jpeg',
-  'nakhrali-restaurant': '/assets/clients/client-09-logo.jpeg',
-  'nakhrali-restaurent': '/assets/clients/client-09-logo.jpeg',
+  'kalyan-medicare': '/assets/clients/client-01-logo.webp',
+  'gupta-industries': '/assets/clients/client-02-logo.webp',
+  'gupta-industry': '/assets/clients/client-02-logo.webp',
+  'diya-enterprises': '/assets/clients/client-03-logo.webp',
+  'shree-duggar': '/assets/clients/client-05-logo.webp',
+  'shree-duggars': '/assets/clients/client-05-logo.webp',
+  'salasar-wedding-decor': '/assets/clients/client-08-logo.webp',
+  'nakhrali-restaurant': '/assets/clients/client-09-logo.webp',
+  'nakhrali-restaurent': '/assets/clients/client-09-logo.webp',
 };
 
 const VERIFIED_LOCAL_LOGOS_BY_ID: Record<string, string> = {
-  'cl-1': '/assets/clients/client-01-logo.jpeg',
-  'cl-2': '/assets/clients/client-02-logo.jpeg',
-  'cl-3': '/assets/clients/client-03-logo.jpeg',
-  'cl-5': '/assets/clients/client-05-logo.jpeg',
-  'cl-8': '/assets/clients/client-08-logo.jpeg',
-  'cl-9': '/assets/clients/client-09-logo.jpeg',
+  'cl-1': '/assets/clients/client-01-logo.webp',
+  'cl-2': '/assets/clients/client-02-logo.webp',
+  'cl-3': '/assets/clients/client-03-logo.webp',
+  'cl-5': '/assets/clients/client-05-logo.webp',
+  'cl-8': '/assets/clients/client-08-logo.webp',
+  'cl-9': '/assets/clients/client-09-logo.webp',
 };
 
 function normalizeClientKey(raw: string | undefined | null): string {

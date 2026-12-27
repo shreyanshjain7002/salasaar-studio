@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
+import { AdaptiveResolution, LOW_POWER_DEVICE, ShadowsOnChange } from '@/three/SceneQuality';
 import { CameraController, type CameraTarget } from '@/three/CameraController';
 import { DaytimeOceanEnvironment } from './connect/DaytimeOceanEnvironment';
 import { AppCubeBlock } from './connect/AppCubeBlock';
@@ -188,6 +189,8 @@ function ConnectSceneContent({
 export interface ConnectSceneProps {
   blocks: ConnectBlockConfig[];
   dropped: boolean;
+  /** Stops rendering while a dialog covers the scene. */
+  paused?: boolean;
   reducedMotion: boolean;
   onActivateBlock: (block: ConnectBlockConfig) => void;
 }
@@ -198,22 +201,26 @@ export interface ConnectSceneProps {
 export function ConnectScene({
   blocks,
   dropped,
+  paused = false,
   reducedMotion,
   onActivateBlock,
 }: ConnectSceneProps) {
   return (
     <Canvas
-      shadows
+      frameloop={paused ? 'demand' : 'always'}
+      shadows={!LOW_POWER_DEVICE}
       dpr={[1, 1.5]}
       camera={{ position: [0, 2.15, 12.1], fov: 40, near: 0.2, far: 165 }}
       gl={{
-        antialias: true,
+        antialias: !LOW_POWER_DEVICE,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.02,
       }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >
+      <AdaptiveResolution />
+      <ShadowsOnChange trigger={String(dropped)} seconds={3} />
       <ConnectSceneContent
         blocks={blocks}
         dropped={dropped}

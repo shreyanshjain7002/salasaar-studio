@@ -141,14 +141,14 @@ export function StudioInsideModal() {
                 <button
                   type="button"
                   onClick={() => setActiveSection(null)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] shadow-[0_4px_16px_rgba(0,0,0,0.45)] transition-all rounded-sm flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] shadow-[0_4px_16px_rgba(0,0,0,0.45)] transition-all rounded-sm flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
                 >
                   <ArrowLeft size={14} />
                   <span>Back to Hub</span>
                 </button>
 
                 <div className="min-w-0 hidden sm:block">
-                  <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] truncate">
+                  <p className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] truncate">
                     06 / GROWTH &amp; PERFORMANCE CENTER
                   </p>
                   <p className="font-display text-xl sm:text-2xl text-[#F5EBDD] leading-tight truncate">
@@ -162,7 +162,7 @@ export function StudioInsideModal() {
                   <BrandLogo logoUrl={logoUrl} variant="hero" className="!w-full !h-full" />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-[0.32em] text-[#F3CD75] truncate">
+                  <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] truncate">
                     06 / STUDIO HUB · SALASAR STUDIO
                   </p>
                   <h1 className="font-display text-xl sm:text-2xl md:text-3xl text-[#F5EBDD] leading-tight truncate">
@@ -185,7 +185,7 @@ export function StudioInsideModal() {
                       key={b.id}
                       type="button"
                       onClick={() => setActiveSection(b.id)}
-                      className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.22em] rounded-sm border transition-all ${
+                      className={`px-3.5 py-1.5 text-[13px] uppercase tracking-[0.06em] rounded-sm border transition-all ${
                         isCurrent
                           ? 'border-[#F3CD75] bg-[#710F1B] text-[#F3CD75] shadow-[0_0_16px_rgba(212,166,61,0.3)]'
                           : 'border-[#D4A63D]/25 bg-[#180609]/60 text-[#F5EBDD]/75 hover:text-[#F3CD75] hover:border-[#D4A63D]/60'
@@ -204,7 +204,7 @@ export function StudioInsideModal() {
               type="button"
               onClick={handleCloseAll}
               aria-label="Close Growth & Performance Center and return to container yard"
-              className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.35)] transition-all rounded-sm flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+              className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.35)] transition-all rounded-sm flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
             >
               <span>CLOSE</span>
               <X size={15} />
@@ -228,7 +228,7 @@ export function StudioInsideModal() {
                   className="min-h-full w-full max-w-7xl mx-auto flex flex-col justify-center gap-6 lg:gap-8"
                 >
                   <div className="text-center max-w-3xl mx-auto">
-                    <p className="text-[11px] sm:text-[11px] uppercase tracking-[0.38em] text-[#F3CD75] font-semibold">
+                    <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                       SALASAR STUDIO · PERFORMANCE &amp; PRODUCTION
                     </p>
                     <h2
@@ -283,7 +283,7 @@ export function StudioInsideModal() {
                             />
 
                             {/* Section Number Crest */}
-                            <span className="absolute top-3 left-3.5 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/65 backdrop-blur-sm rounded-sm">
+                            <span className="absolute top-3 left-3.5 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/65 backdrop-blur-sm rounded-sm">
                               {block.number}
                             </span>
 
@@ -296,7 +296,7 @@ export function StudioInsideModal() {
                           {/* Card Typography & Clear Click Affordance */}
                           <div className="p-5 lg:p-6 flex-1 flex flex-col justify-between gap-4">
                             <div>
-                              <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] font-semibold">
+                              <p className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] font-semibold">
                                 {block.eyebrow}
                               </p>
                               <h3 className="font-display text-2xl lg:text-3xl text-[#F5EBDD] group-hover:text-[#F3CD75] transition-colors mt-1">
@@ -307,7 +307,7 @@ export function StudioInsideModal() {
                               </p>
                             </div>
 
-                            <div className="pt-3.5 border-t border-[#D4A63D]/25 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75]">
+                            <div className="pt-3.5 border-t border-[#D4A63D]/25 flex items-center justify-between text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75]">
                               <span>Open {block.title}</span>
                               <ArrowRight
                                 size={15}

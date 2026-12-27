@@ -117,7 +117,7 @@ export function ClientInquiryModal({
 
   return (
     <motion.div
-      className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-6 bg-[#180609]/82 backdrop-blur-md overflow-y-auto"
+      className="fixed inset-0 z-[85] flex items-center justify-center p-3 sm:p-6 bg-[#180609]/[0.82] backdrop-blur-md overflow-y-auto"
       initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -161,7 +161,7 @@ export function ClientInquiryModal({
             </div>
 
             <div className="space-y-2.5 max-w-md mx-auto">
-              <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] font-semibold">
+              <p className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] font-semibold">
                 ONE STEP LEFT
               </p>
               <h2
@@ -207,7 +207,7 @@ export function ClientInquiryModal({
             {/* Header */}
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#D4A63D]/35">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[11px] sm:text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <p className="inline-flex items-center gap-1.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                   <Sparkles size={12} className="text-[#D4A63D]" />
                   <span>SALASAR STUDIO · CLIENT Q&amp;A</span>
                 </p>
@@ -219,7 +219,7 @@ export function ClientInquiryModal({
                       'linear-gradient(180deg, #FFF5D6 0%, #F3CD75 50%, #D4A63D 100%)',
                   }}
                 >
-                  LET&apos;S TALK ABOUT YOUR PROJECT
+                  Let&apos;s talk about your project
                 </h2>
                 <p className="text-xs sm:text-sm text-[#F5EBDD]/85 mt-1.5 leading-relaxed">
                   Have a question about our services or planning a project? Tell us what you
@@ -252,7 +252,7 @@ export function ClientInquiryModal({
               <div>
                 <label
                   htmlFor="inquiry-full-name"
-                  className="block text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold mb-1.5"
+                  className="block text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold mb-1.5"
                 >
                   Full Name <span className="text-[#D4A63D]">*</span>
                 </label>
@@ -293,7 +293,7 @@ export function ClientInquiryModal({
                 <div>
                   <label
                     htmlFor="inquiry-phone"
-                    className="block text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold mb-1.5"
+                    className="block text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold mb-1.5"
                   >
                     Phone Number <span className="text-[#D4A63D]">*</span>
                   </label>
@@ -331,7 +331,7 @@ export function ClientInquiryModal({
                 <div>
                   <label
                     htmlFor="inquiry-email"
-                    className="block text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold mb-1.5"
+                    className="block text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold mb-1.5"
                   >
                     Email Address <span className="text-[#D4A63D]">*</span>
                   </label>
@@ -371,7 +371,7 @@ export function ClientInquiryModal({
               <div>
                 <label
                   htmlFor="inquiry-service"
-                  className="block text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold mb-1.5"
+                  className="block text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold mb-1.5"
                 >
                   Service Interest <span className="text-[#D4A63D]">*</span>
                 </label>
@@ -427,11 +427,11 @@ export function ClientInquiryModal({
                 <div className="flex items-center justify-between gap-2 mb-1.5">
                   <label
                     htmlFor="inquiry-message"
-                    className="block text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold"
+                    className="block text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold"
                   >
                     Message / Project Description <span className="text-[#D4A63D]">*</span>
                   </label>
-                  <span className="text-[11px] text-[#F5EBDD]/65">
+                  <span className="text-[13px] text-[#F5EBDD]/65">
                     {message.length}/{MAX_MESSAGE_LENGTH}
                   </span>
                 </div>
@@ -453,7 +453,7 @@ export function ClientInquiryModal({
                     }}
                     placeholder="Share your goals, timeline, questions, or project requirements..."
                     aria-invalid={Boolean(fieldErrors.message)}
-                    className={`w-full rounded-sm bg-[#1E050A] border pl-10 pr-3.5 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#F5EBDD]/40 focus:outline-none focus:ring-2 focus:ring-[#D4A63D]/55 transition-colors resize-y min-h-[104px] ${
+                    className={`w-full rounded-sm bg-[#1E050A] border pl-10 pr-3.5 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#F5EBDD]/40 focus:outline-none focus:ring-2 focus:ring-[#D4A63D]/55 transition-colors resize-y min-h-[84px] ${
                       fieldErrors.message
                         ? 'border-rose-400/85'
                         : 'border-[#D4A63D]/45 focus:border-[#F3CD75]'
@@ -470,13 +470,13 @@ export function ClientInquiryModal({
                 <button
                   type="button"
                   onClick={onClose}
-                    className="px-4 py-2.5 rounded-sm text-xs font-semibold uppercase tracking-[0.2em] text-[#F5EBDD]/90 border border-[#D4A63D]/55 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:text-[#F3CD75] disabled:opacity-50 transition-colors"
+                    className="px-4 py-2.5 rounded-sm text-xs font-semibold uppercase tracking-[0.06em] text-[#F5EBDD]/90 border border-[#D4A63D]/55 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:text-[#F3CD75] disabled:opacity-50 transition-colors"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm text-xs font-bold uppercase tracking-[0.22em] text-[#4A0D16] bg-gradient-to-b from-[#F3CD75] via-[#DFB048] to-[#C28D28] hover:brightness-105 hover:shadow-[0_12px_30px_rgba(212,166,61,0.44)] disabled:opacity-65 disabled:cursor-not-allowed shadow-[0_10px_24px_rgba(212,166,61,0.3)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-sm text-xs font-bold uppercase tracking-[0.06em] text-[#4A0D16] bg-gradient-to-b from-[#F3CD75] via-[#DFB048] to-[#C28D28] hover:brightness-105 hover:shadow-[0_12px_30px_rgba(212,166,61,0.44)] disabled:opacity-65 disabled:cursor-not-allowed shadow-[0_10px_24px_rgba(212,166,61,0.3)] transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
                 >
                   <Send size={14} />
                   <span>CONTINUE ON WHATSAPP</span>

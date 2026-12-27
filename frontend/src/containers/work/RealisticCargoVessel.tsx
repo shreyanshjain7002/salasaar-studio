@@ -846,7 +846,7 @@ export const RealisticCargoVessel = memo(function RealisticCargoVessel({
       ].map(({ z, rotY }, idx) => (
         <group key={`hull-brand-${idx}`} position={[3.6, -0.86, z]} rotation={[0, rotY, 0]}>
           <Text
-            font="/fonts/CormorantGaramond-Bold.ttf"
+            font="/fonts/RozhaOne-Regular.woff"
             fontSize={0.68}
             letterSpacing={0.22}
             color="#7A111D"
@@ -870,7 +870,7 @@ export const RealisticCargoVessel = memo(function RealisticCargoVessel({
 
       {/* Stern Transom Vessel Name (Visible During 360° Aft Exploration) */}
       <Text
-        font="/fonts/CormorantGaramond-Bold.ttf"
+        font="/fonts/RozhaOne-Regular.woff"
         position={[-24.9, -0.82, 0]}
         rotation={[0, -Math.PI / 2, 0]}
         fontSize={0.52}

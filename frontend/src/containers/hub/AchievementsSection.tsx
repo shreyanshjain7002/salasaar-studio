@@ -59,7 +59,7 @@ export function AchievementsSection({
       {/* Section Header */}
       <div className="border-b border-[#D4A63D]/35 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+          <div className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
             <Trophy size={14} />
             <span>03 · OUR ACHIEVEMENTS · TOP CLIENT WORK</span>
           </div>
@@ -200,7 +200,7 @@ export function AchievementsSection({
                     <div className="absolute top-3 left-3">{rankBadge}</div>
 
                     {video.platform && (
-                      <span className="absolute top-3 right-3 px-2.5 py-1 text-[11px] uppercase tracking-[0.2em] text-[#F5EBDD] bg-[#180609]/90 border border-[#D4A63D]/55 backdrop-blur-sm rounded-sm">
+                      <span className="absolute top-3 right-3 px-2.5 py-1 text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD] bg-[#180609]/90 border border-[#D4A63D]/55 backdrop-blur-sm rounded-sm">
                         {video.platform}
                       </span>
                     )}
@@ -215,10 +215,10 @@ export function AchievementsSection({
                   <div className="relative aspect-video w-full overflow-hidden bg-[#180609] border-b border-[#D4A63D]/35 flex flex-col items-center justify-center gap-2 p-6 text-center">
                     <div className="absolute top-3 left-3">{rankBadge}</div>
                     <AlertCircle size={24} className="text-[#F3CD75]/80" />
-                    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#F5EBDD]/85">
+                    <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#F5EBDD]/85">
                       Media Unavailable
                     </p>
-                    <p className="text-[11px] text-[#F5EBDD]/65 max-w-xs leading-relaxed">
+                    <p className="text-[13px] text-[#F5EBDD]/65 max-w-xs leading-relaxed">
                       {playback.reason}
                     </p>
                   </div>
@@ -240,7 +240,7 @@ export function AchievementsSection({
                           </div>
                         )}
                         {clientName && (
-                          <span className="text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold truncate">
+                          <span className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold truncate">
                             {clientName}
                           </span>
                         )}
@@ -285,7 +285,7 @@ export function AchievementsSection({
                             playbackMode: 'native_r2',
                           })
                         }
-                        className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
+                        className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
                       >
                         Theater View
                       </button>
@@ -304,7 +304,7 @@ export function AchievementsSection({
                             playbackMode: 'embed',
                           })
                         }
-                        className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
+                        className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] hover:text-white underline underline-offset-4 transition-colors"
                       >
                         Watch
                       </button>

@@ -4,7 +4,8 @@ import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import * as THREE from 'three';
 import { AdaptiveResolution, LOW_POWER_DEVICE, ShadowsOnChange } from '@/three/SceneQuality';
 import { CameraController, type CameraTarget } from '@/three/CameraController';
-import { DaytimeOceanEnvironment } from './connect/DaytimeOceanEnvironment';
+import { FarShore } from '@/three/HarbourBackdrop';
+import { DuskOceanEnvironment } from './connect/DuskOceanEnvironment';
 import { AppCubeBlock } from './connect/AppCubeBlock';
 import type { ConnectBlockConfig, ConnectBlockId } from './connect/connectConfig';
 
@@ -67,7 +68,7 @@ function ConnectSceneContent({
     if (found) onActivateRef.current(found);
   }, []);
 
-  // Original exact 5-block lineup spacing and elevation above the daytime ocean wave
+  // Original exact 5-block lineup spacing and elevation above the water
   const blockSlots = useMemo(() => {
     const spacing = isMobile ? 2.28 : 2.55;
     const half = (blocks.length - 1) / 2;
@@ -81,16 +82,16 @@ function ConnectSceneContent({
 
   return (
     <>
-      <color attach="background" args={['#A6D6F4']} />
-      <fog attach="fog" args={['#C4E5F9', 38, 108]} />
+      <color attach="background" args={['#5E141B']} />
+      <fog attach="fog" args={['#A83C22', 45, 120]} />
       <CameraController getTarget={getCameraTarget} />
 
-      {/* Balanced Natural Daylight Coastal Sky Reflection Map (Zero Sunset Hues) */}
+      {/* Dusk reflections */}
       <Environment resolution={128} frames={1}>
         <Lightformer
           form="rect"
-          intensity={1.9}
-          color="#FFFFFF"
+          intensity={2.2}
+          color="#FFE2B4"
           position={[0, 10, 6]}
           scale={[20, 6, 1]}
           rotation={[Math.PI / 3, 0, 0]}
@@ -98,14 +99,14 @@ function ConnectSceneContent({
         <Lightformer
           form="rect"
           intensity={1.3}
-          color="#D8F0FF"
+          color="#FF8A45"
           position={[0, 4, -12]}
           scale={[22, 8, 1]}
         />
         <Lightformer
           form="rect"
           intensity={1.15}
-          color="#EDF7FF"
+          color="#FFC58A"
           position={[-12, 4, 5]}
           scale={[10, 6, 1]}
           rotation={[0, Math.PI / 3, 0]}
@@ -113,7 +114,7 @@ function ConnectSceneContent({
         <Lightformer
           form="rect"
           intensity={1.15}
-          color="#E4F4FF"
+          color="#E8606A"
           position={[12, 4, 5]}
           scale={[10, 6, 1]}
           rotation={[0, -Math.PI / 3, 0]}
@@ -121,37 +122,38 @@ function ConnectSceneContent({
         <Lightformer
           form="rect"
           intensity={0.85}
-          color="#1D8BB0"
+          color="#4A0D16"
           position={[0, -5, 2]}
           scale={[22, 12, 1]}
           rotation={[-Math.PI / 2, 0, 0]}
         />
       </Environment>
 
-      {/* Natural Clear Daytime Illumination Rig (Zero Sunset / Orange Tints) */}
-      <ambientLight intensity={0.66} color="#F2F8FF" />
-      <hemisphereLight args={['#DCF2FF', '#0D4D78', 0.78]} />
+      {/* Dusk lighting */}
+      <ambientLight intensity={0.5} color="#FFE3D0" />
+      <hemisphereLight args={['#F0A080', '#2A0810', 0.7]} />
 
-      {/* Main Natural Overhead Daylight Key Light */}
+      {/* Key light */}
       <directionalLight
         position={[5.0, 10.5, 9.5]}
-        intensity={1.72}
-        color="#FFFFFF"
+        intensity={1.9}
+        color="#FFE8C8"
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
 
-      {/* Soft Cool Sky Horizon Rim Light */}
-      <directionalLight position={[-3.0, 5.2, -11]} intensity={1.0} color="#D4EEFF" />
+      {/* Sunset rim from the horizon */}
+      <directionalLight position={[-3.0, 5.2, -11]} intensity={2} color="#FF7A3C" />
 
-      {/* Balanced Soft Daylight Side Fills */}
-      <pointLight position={[-9, 4.2, 6]} intensity={0.85} distance={26} color="#EDF7FF" />
-      <pointLight position={[9, 4.2, 6]} intensity={0.85} distance={26} color="#E8F5FF" />
+      {/* Side fills */}
+      <pointLight position={[-9, 4.2, 6]} intensity={0.85} distance={26} color="#FFC58A" />
+      <pointLight position={[9, 4.2, 6]} intensity={0.85} distance={26} color="#FFB080" />
 
-      {/* Restrained Ocean Bounce Light From Below */}
-      <pointLight position={[0, -1.8, 5]} intensity={0.75} distance={18} color="#4AB5D6" />
+      {/* Bounce from the water */}
+      <pointLight position={[0, -1.8, 5]} intensity={0.75} distance={18} color="#FF8A4A" />
 
-      <DaytimeOceanEnvironment reducedMotion={reducedMotion} />
+      <DuskOceanEnvironment reducedMotion={reducedMotion} />
+      <FarShore y={-1.6} z={-80} width={150} />
 
       {/* Original Five Physical Rounded-Bevel Glossy 3D App Blocks Restored */}
       {blockSlots.map(({ block, x, z, delayMs }) => (
@@ -179,7 +181,7 @@ function ConnectSceneContent({
           far={4}
           frames={1}
           resolution={256}
-          color="#062742"
+          color="#080204"
         />
       )}
     </>
@@ -196,7 +198,7 @@ export interface ConnectSceneProps {
 }
 
 /**
- * Full-bleed 3D clear sunny-day blue ocean scene for Container 07 — CONNECT WITH US.
+ * Full-bleed dusk harbour scene for Container 07 — CONNECT WITH US.
  */
 export function ConnectScene({
   blocks,

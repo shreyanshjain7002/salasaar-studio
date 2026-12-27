@@ -16,7 +16,10 @@ import {
   type CargoVariant,
 } from '@/three/materials';
 import { Baked } from '@/three/Baked';
+import { getGlowTexture } from '@/three/glowTexture';
+import { HarbourBackdrop } from '@/three/HarbourBackdrop';
 import { PortEnvironment } from '@/three/PortEnvironment';
+import { LOW_POWER_DEVICE } from '@/three/SceneQuality';
 
 interface SlotLayout {
   id: ContainerId;
@@ -60,7 +63,14 @@ const GANTRY_HALF_SPAN = 10.55;
 /** Crane choreography speed. 1 = original (~2.7s from click to reveal). */
 const CRANE_SPEED = 1.9;
 const LIVE = { live: true };
-const DISPLAY_FONT = '/fonts/CormorantGaramond-Bold.ttf';
+/** A closed container's right door cracks open under the pointer. */
+const PEEK_ANGLE = 0.62;
+const INTRO_SECONDS = 2.6;
+const DROP_SECONDS = 0.95;
+const DROP_HEIGHT = 11;
+/** Bottom row lands first, then the top row. */
+const INTRO_ORDER: ContainerId[] = ['services', 'work', 'studio', 'workflow', 'inside', 'journey', 'connect'];
+const DISPLAY_FONT = '/fonts/RozhaOne-Regular.woff';
 
 function easeInOutQuint(t: number): number {
   const c = Math.min(Math.max(t, 0), 1);
@@ -91,6 +101,8 @@ interface DepotStageProps {
   active: ContainerId | null;
   reducedMotion: boolean;
   headingColor: string;
+  /** False when the studio has published its own backdrop photo. */
+  showHarbour: boolean;
   onRevealed: (id: ContainerId | null) => void;
   onIdle: () => void;
   onSelect: (id: ContainerId) => void;
@@ -194,14 +206,13 @@ function deriveHeadingPalette(hexColor: string) {
   // Preserve exact pixel-identical original champagne-gold palette when default is active
   if (normalized === DEFAULT_PORTFOLIO_HEADING_COLOR) {
     return {
-      front: '#F5E6C3',
-      emissive: '#D4A954',
-      emissiveIntensity: 0.18,
+      front: '#FFE2A0',
+      emissive: '#FFB347',
+      emissiveIntensity: 0.85,
       mid: '#B88E3D',
       shadow: '#5C4318',
       outline: '#422F0F',
       frontOutline: '#9C752C',
-      wing: '#E6C987',
     };
   }
 
@@ -213,7 +224,6 @@ function deriveHeadingPalette(hexColor: string) {
   const shadow = new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.05), Math.max(0.03, hsl.l * 0.36));
   const outline = new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.05), Math.max(0.02, hsl.l * 0.24));
   const frontOutline = new THREE.Color().setHSL(hsl.h, Math.min(1, hsl.s * 1.02), Math.max(0.04, hsl.l * 0.56));
-  const wing = new THREE.Color().setHSL(hsl.h, hsl.s, Math.min(0.95, Math.max(0.12, hsl.l * 0.94)));
 
   return {
     front: `#${base.getHexString()}`,
@@ -223,7 +233,6 @@ function deriveHeadingPalette(hexColor: string) {
     shadow: `#${shadow.getHexString()}`,
     outline: `#${outline.getHexString()}`,
     frontOutline: `#${frontOutline.getHexString()}`,
-    wing: `#${wing.getHexString()}`,
   };
 }
 
@@ -234,16 +243,12 @@ function deriveHeadingPalette(hexColor: string) {
 const ArchitecturalPortfolioText = memo(function ArchitecturalPortfolioText({
   fontSize,
   posY,
-  isMobile,
   headingColor,
 }: {
   fontSize: number;
   posY: number;
-  isMobile: boolean;
   headingColor: string;
 }) {
-  const wingOffset = fontSize * 4.35;
-  const wingWidth = isMobile ? 1.1 : 2.2;
   const palette = useMemo(() => deriveHeadingPalette(headingColor), [headingColor]);
 
   return (
@@ -253,7 +258,7 @@ const ArchitecturalPortfolioText = memo(function ArchitecturalPortfolioText({
         font={DISPLAY_FONT}
         position={[0.045, -0.035, -0.11]}
         fontSize={fontSize}
-        letterSpacing={0.24}
+        letterSpacing={0.1}
         anchorX="center"
         anchorY="middle"
         color={palette.shadow}
@@ -267,7 +272,7 @@ const ArchitecturalPortfolioText = memo(function ArchitecturalPortfolioText({
         font={DISPLAY_FONT}
         position={[0.022, -0.018, -0.055]}
         fontSize={fontSize}
-        letterSpacing={0.24}
+        letterSpacing={0.1}
         anchorX="center"
         anchorY="middle"
         color={palette.mid}
@@ -279,7 +284,7 @@ const ArchitecturalPortfolioText = memo(function ArchitecturalPortfolioText({
         font={DISPLAY_FONT}
         position={[0, 0, 0]}
         fontSize={fontSize}
-        letterSpacing={0.24}
+        letterSpacing={0.1}
         anchorX="center"
         anchorY="middle"
         outlineWidth={0.01}
@@ -295,13 +300,6 @@ const ArchitecturalPortfolioText = memo(function ArchitecturalPortfolioText({
         />
       </Text>
 
-      {/* Subtle flanking horizontal rule accents */}
-      {[-wingOffset, wingOffset].map((wx, idx) => (
-        <mesh key={`p-wing-${idx}`} position={[wx, 0, -0.02]}>
-          <boxGeometry args={[wingWidth, 0.028, 0.02]} />
-          <meshStandardMaterial color={palette.wing} metalness={0.65} roughness={0.3} />
-        </mesh>
-      ))}
     </group>
   );
 });
@@ -372,9 +370,8 @@ const ContainerSlot = memo(function ContainerSlot({
       />
       {hovered && !selected && (
         <Html center position={[0, 1.66, 0.4]} distanceFactor={14}>
-          <div className="pointer-events-none px-4 py-1.5 bg-[#2B070E]/95 border border-[#D4A63D] shadow-xl whitespace-nowrap text-xs uppercase tracking-[0.18em] text-[#F5EBDD] font-medium">
-            <span className="text-[#F3CD75] font-bold mr-2">{meta.index}</span>
-            {meta.label}
+          <div className="pointer-events-none whitespace-nowrap rounded-sm bg-[#F3CD75] px-3 py-1 text-sm font-semibold text-[#180609] shadow-xl">
+            Open {meta.label}
           </div>
         </Html>
       )}
@@ -386,6 +383,7 @@ function DepotStage({
   active,
   reducedMotion,
   headingColor,
+  showHarbour,
   onRevealed,
   onIdle,
   onSelect,
@@ -431,6 +429,15 @@ function DepotStage({
   }, [active, layoutScale, headingColor, invalidate]);
 
   const pointerRef = useRef({ x: 0, y: 0 });
+  const signGlowRef = useRef<THREE.MeshBasicMaterial>(null);
+  const doorLightRefs = useRef<Record<string, THREE.Mesh | null>>({});
+  const glowTexture = getGlowTexture();
+  // Once stacked, the yard keeps breathing at ~30fps, but only where the opening ran smoothly
+  const frameTimeRef = useRef(1 / 60);
+  const breathTimerRef = useRef(0);
+  const breathRef = useRef(0);
+  useEffect(() => () => window.clearTimeout(breathTimerRef.current), []);
+  const introRef = useRef(reducedMotion ? INTRO_SECONDS : 0);
   const desiredRef = useRef<ContainerId | null>(active);
   desiredRef.current = active;
 
@@ -592,6 +599,22 @@ function DepotStage({
 
     let moving = a.step !== 'idle' && a.step !== 'open';
 
+    // Opening sequence: the crane yard is stacked in front of the visitor. A click skips it.
+    if (introRef.current < INTRO_SECONDS) {
+      introRef.current = desired ? INTRO_SECONDS : introRef.current + delta;
+      frameTimeRef.current = THREE.MathUtils.lerp(frameTimeRef.current, rawDelta, 0.08);
+      moving = true;
+    }
+    const dropOffset = (id: ContainerId) => {
+      const t = (introRef.current - INTRO_ORDER.indexOf(id) * 0.2) / DROP_SECONDS;
+      if (introRef.current >= INTRO_SECONDS || t >= 1) return 0;
+      if (t <= 0) return DROP_HEIGHT;
+      // Fall, touch down, one small settle
+      return t < 0.72
+        ? DROP_HEIGHT * (1 - Math.pow(t / 0.72, 2))
+        : Math.sin(((t - 0.72) / 0.28) * Math.PI) * 0.16;
+    };
+
     if (!reducedMotion) {
       // Settle non-held containers smoothly onto the dock & maintain resting ajar door pose on Container 01
       DEPOT_LAYOUT.forEach((slot) => {
@@ -602,14 +625,18 @@ function DepotStage({
         const baseY = slot.pos[1] * layoutScale;
         const baseZ = slot.pos[2] * layoutScale;
         const canHover = a.step === 'idle' && hoveredIdRef.current === slot.id;
-        const targetY = baseY + (canHover ? 0.12 * layoutScale : 0);
+        const drop = dropOffset(slot.id);
+        const targetY = baseY + (canHover ? 0.1 * layoutScale : 0);
         const targetS = layoutScale * (canHover ? 1.025 : 1);
         if (Math.abs(grp.position.y - targetY) > 5e-4 || Math.abs(grp.scale.x - targetS) > 5e-4) {
           moving = true;
         }
 
         grp.position.x = THREE.MathUtils.lerp(grp.position.x, baseX, delta * 10);
-        grp.position.y = THREE.MathUtils.lerp(grp.position.y, targetY, delta * 10);
+        grp.position.y =
+          introRef.current < INTRO_SECONDS
+            ? baseY + drop * layoutScale
+            : THREE.MathUtils.lerp(grp.position.y, targetY, delta * 10);
         grp.position.z = THREE.MathUtils.lerp(grp.position.z, baseZ, delta * 10);
         grp.rotation.x = THREE.MathUtils.lerp(grp.rotation.x, 0, delta * 10);
         grp.rotation.z = THREE.MathUtils.lerp(grp.rotation.z, 0, delta * 10);
@@ -620,7 +647,8 @@ function DepotStage({
         const lDoor = leftDoorRefs.current[slot.id];
         const rDoor = rightDoorRefs.current[slot.id];
         const restLeftAngle = slot.ajarDoor === 'left' ? AJAR_LEFT_ANGLE : 0;
-        const restRightAngle = slot.ajarDoor === 'right' ? AJAR_RIGHT_ANGLE : 0;
+        const restRightAngle = slot.ajarDoor === 'right' ? AJAR_RIGHT_ANGLE : canHover && !slot.ajarDoor ? PEEK_ANGLE : 0;
+        if (rDoor && Math.abs(rDoor.rotation.y - restRightAngle) > 2e-3) moving = true;
         if (lDoor) lDoor.rotation.y = THREE.MathUtils.lerp(lDoor.rotation.y, restLeftAngle, delta * 7);
         if (rDoor) rDoor.rotation.y = THREE.MathUtils.lerp(rDoor.rotation.y, restRightAngle, delta * 7);
       });
@@ -745,7 +773,7 @@ function DepotStage({
             const lDoor = leftDoorRefs.current[a.heldId];
             const rDoor = rightDoorRefs.current[a.heldId];
             if (lDoor) lDoor.rotation.y = dest.ajarDoor === 'left' ? AJAR_LEFT_ANGLE * (1 - e) : 0;
-            if (rDoor) rDoor.rotation.y = dest.ajarDoor === 'right' ? AJAR_RIGHT_ANGLE * (1 - e) : 0;
+            if (rDoor) rDoor.rotation.y *= 1 - e;
           }
           if (a.t >= 1 && a.heldId) {
             const dest = getSlotWorld(a.heldId);
@@ -1013,11 +1041,28 @@ function DepotStage({
       warmupFrames.current += 1;
       moving = true;
     }
+    const breathing =
+      a.step === 'idle' && !moving && !reducedMotion && !LOW_POWER_DEVICE && frameTimeRef.current < 0.024;
+    if (breathing) {
+      breathRef.current += delta;
+      window.clearTimeout(breathTimerRef.current);
+      breathTimerRef.current = window.setTimeout(invalidate, 30);
+    }
+    const hang = Math.sin(breathRef.current * 0.9) * 0.05;
+
     // Shadows only change when something moves, not when the camera drifts.
     gl.shadowMap.autoUpdate = false;
     if (moving) {
       gl.shadowMap.needsUpdate = true;
       invalidate();
+    }
+
+    // Lamps: the sign stutters on during the opening, and a lifted container takes its light with it
+    const lit = THREE.MathUtils.clamp((introRef.current - 1.1) / 1.1, 0, 1);
+    const stutter = lit > 0 && lit < 0.7 && Math.sin(introRef.current * 46) < -0.1 ? 0.35 : 1;
+    if (signGlowRef.current) signGlowRef.current.opacity = 0.34 * lit * stutter;
+    for (const [id, pool] of Object.entries(doorLightRefs.current)) {
+      if (pool) pool.visible = a.heldId !== id && introRef.current > 1.5;
     }
 
     if (bridgeRef.current) {
@@ -1059,7 +1104,11 @@ function DepotStage({
     if (gripHeadRef.current) {
       gripHeadRef.current.position.set(a.craneX, a.gripY, a.craneZ);
       gripHeadRef.current.scale.set(a.spreaderScale, 1, a.spreaderScale);
-      gripHeadRef.current.rotation.set(a.swayX * 0.75, a.spreaderRotY, a.swayZ * 0.75);
+      gripHeadRef.current.rotation.set(
+        a.swayX * 0.75,
+        a.spreaderRotY + (a.step === 'idle' ? hang : 0),
+        a.swayZ * 0.75,
+      );
     }
 
     const armX = HALF_W + 0.02 + a.armOpen * 0.36;
@@ -1097,23 +1146,55 @@ function DepotStage({
     const z = 18.6 * Math.max(1, 1.56 / Math.max(aspect, 0.9));
     return {
       pos: [-2.65, 4.42, z] as [number, number, number],
-      look: [0.12, 2.95, 0] as [number, number, number],
+      look: [0.12, 2.7, 0] as [number, number, number],
       fov: 42,
     };
   }, [isMobile, isTablet, aspect]);
 
   const getCameraTarget = useCallback((): CameraTarget => {
-    const px = !isMobile && !reducedMotion ? pointerRef.current.x * 0.4 : 0;
-    const py = !isMobile && !reducedMotion ? pointerRef.current.y * 0.18 : 0;
+    const { step, doorOpen, craneX } = anim.current;
+    if (!reducedMotion) {
+      // Follow the lift, then fly in through the opening doors
+      if (step === 'lifting' || step === 'centering') {
+        return {
+          position: [baseTarget.pos[0] * 0.45, baseTarget.pos[1] - 0.4, baseTarget.pos[2] - 1.6],
+          lookAt: [craneX * 0.18, baseTarget.look[1] + 0.35, 0],
+          fov: baseTarget.fov,
+          speed: 2.4,
+        };
+      }
+      if (step === 'opening' || step === 'open') {
+        return {
+          position: [0, CENTER_DISPLAY_POS.y + 0.15, THREE.MathUtils.lerp(baseTarget.pos[2] - 1.6, 9.4, doorOpen)],
+          lookAt: [0, CENTER_DISPLAY_POS.y, 0],
+          fov: baseTarget.fov,
+          speed: 9,
+        };
+      }
+      const intro = Math.min(introRef.current / INTRO_SECONDS, 1);
+      if (intro < 1) {
+        const rest = 1 - easeOutCubic(intro);
+        return {
+          position: [baseTarget.pos[0] - 4.5 * rest, baseTarget.pos[1] - 2.2 * rest, baseTarget.pos[2] + 3.5 * rest],
+          lookAt: [baseTarget.look[0], baseTarget.look[1] + 0.8 * rest, baseTarget.look[2]],
+          fov: baseTarget.fov,
+          speed: 40,
+        };
+      }
+    }
+    const drift = Math.sin(breathRef.current * 0.22) * 0.45;
+    const px = !isMobile && !reducedMotion ? pointerRef.current.x * 0.75 + drift : 0;
+    const py = !isMobile && !reducedMotion ? pointerRef.current.y * 0.3 : 0;
     return {
       position: [baseTarget.pos[0] + px, baseTarget.pos[1] + py, baseTarget.pos[2]],
       lookAt: baseTarget.look,
       fov: baseTarget.fov,
+      speed: 2.6,
     };
   }, [baseTarget, isMobile, reducedMotion]);
 
-  const portfolioFontSize = isMobile ? 1.08 : isTablet ? 1.54 : 1.92;
-  const portfolioPosY = isMobile ? 4.18 : isTablet ? 5.45 : 6.45;
+  const portfolioFontSize = isMobile ? 1.35 : isTablet ? 1.9 : 2.35;
+  const portfolioPosY = isMobile ? 4.3 : isTablet ? 5.6 : 6.7;
   const gantrySpan = GANTRY_HALF_SPAN * (isMobile ? 0.58 : isTablet ? 0.82 : 1);
 
   return (
@@ -1125,7 +1206,8 @@ function DepotStage({
       }}
     >
       <CameraController getTarget={getCameraTarget} />
-      <StudioLighting intensity={1} isMobile={isMobile} />
+      <StudioLighting isMobile={isMobile} />
+      {showHarbour && <HarbourBackdrop />}
 
       {/* Foreground 3D Concrete Dock Floor, Markings, Bollards, Workers & Forklift */}
       <PortEnvironment
@@ -1134,6 +1216,7 @@ function DepotStage({
         tier2Slots={TIER_2_SLOTS}
         containerDims={CONTAINER_DIMS}
         riserHeight={RISER_H}
+        reflective={!LOW_POWER_DEVICE}
       />
 
       {/* Strong Grounded Contact Shadows Directly Beneath Every Container (baked once for 60fps) */}
@@ -1145,16 +1228,54 @@ function DepotStage({
         far={7.5}
         frames={1}
         resolution={256}
-        color="#2B2620"
+        color="#050102"
       />
 
       {/* Dimensional 3D PORTFOLIO Typography Behind Containers (Admin-Controlled Colour) */}
       <ArchitecturalPortfolioText
         fontSize={portfolioFontSize}
         posY={portfolioPosY}
-        isMobile={isMobile}
         headingColor={headingColor}
       />
+
+      <mesh position={[0, portfolioPosY, -5]}>
+        <planeGeometry args={[portfolioFontSize * 11, portfolioFontSize * 3.4]} />
+        <meshBasicMaterial
+          ref={signGlowRef}
+          map={glowTexture}
+          color="#FF8A2E"
+          transparent
+          opacity={0}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      {DEPOT_LAYOUT.filter((slot) => slot.ajarDoor && slot.pos[1] === TIER_1_Y).map((slot) => (
+        <mesh
+          key={slot.id}
+          ref={(el) => {
+            doorLightRefs.current[slot.id] = el;
+          }}
+          position={[
+            (slot.pos[0] + (slot.ajarDoor === 'left' ? -0.35 : 1.25)) * layoutScale,
+            0.02,
+            (slot.pos[2] + 3.1) * layoutScale,
+          ]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry args={[4.6 * layoutScale, 5 * layoutScale]} />
+          <meshBasicMaterial
+            map={glowTexture}
+            color="#FF9B3D"
+            transparent
+            opacity={0.5}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
 
       {/* ==================== INDUSTRIAL PORT-YELLOW GANTRY PORTAL & RUNWAYS ==================== */}
       <Baked bakeKey={gantrySpan}>
@@ -1163,7 +1284,7 @@ function DepotStage({
             {/* Longitudinal overhead runway I-beam */}
             <mesh position={[0, RAIL_Y - 0.16, 1.2]} castShadow receiveShadow>
               <boxGeometry args={[0.42, 0.36, 8.7]} />
-              <meshStandardMaterial color="#DF9B1A" metalness={0.38} roughness={0.36} />
+              <meshStandardMaterial color="#B5761A" metalness={0.38} roughness={0.36} />
             </mesh>
             {/* Dark steel rail track */}
             <mesh position={[0, RAIL_Y + 0.04, 1.2]}>
@@ -1183,12 +1304,12 @@ function DepotStage({
               <group key={`col-${cIdx}`} position={[0, 0, cz]}>
                 <mesh position={[0, (RAIL_Y - 0.3) / 2, 0]} castShadow receiveShadow>
                   <boxGeometry args={[0.38, RAIL_Y - 0.3, 0.38]} />
-                  <meshStandardMaterial color="#DF9B1A" metalness={0.36} roughness={0.38} />
+                  <meshStandardMaterial color="#B5761A" metalness={0.36} roughness={0.38} />
                 </mesh>
                 {/* Structural flange web */}
                 <mesh position={[sideIdx === 0 ? 0.195 : -0.195, (RAIL_Y - 0.3) / 2, 0]}>
                   <boxGeometry args={[0.03, RAIL_Y - 0.9, 0.12]} />
-                  <meshStandardMaterial color="#B87A0E" metalness={0.42} roughness={0.36} />
+                  <meshStandardMaterial color="#8A560C" metalness={0.42} roughness={0.36} />
                 </mesh>
                 {/* Bolted Dark Steel & Yellow Anchor Plinth */}
                 <mesh position={[0, 0.15, 0]} castShadow receiveShadow>
@@ -1197,7 +1318,7 @@ function DepotStage({
                 </mesh>
                 <mesh position={[0, 0.32, 0]}>
                   <boxGeometry args={[0.66, 0.06, 0.66]} />
-                  <meshStandardMaterial color="#E5A520" metalness={0.42} roughness={0.34} />
+                  <meshStandardMaterial color="#C2801C" metalness={0.42} roughness={0.34} />
                 </mesh>
               </group>
             ))}
@@ -1205,15 +1326,15 @@ function DepotStage({
             {/* High-level tie beam & diagonal knee braces */}
             <mesh position={[0, RAIL_Y - 1.75, 1.15]} castShadow>
               <boxGeometry args={[0.22, 0.22, 7.6]} />
-              <meshStandardMaterial color="#CC8B14" metalness={0.38} roughness={0.38} />
+              <meshStandardMaterial color="#A66A14" metalness={0.38} roughness={0.38} />
             </mesh>
             <mesh position={[0, RAIL_Y - 0.95, -1.85]} rotation={[0.72, 0, 0]}>
               <boxGeometry args={[0.16, 0.16, 2.05]} />
-              <meshStandardMaterial color="#CC8B14" metalness={0.38} roughness={0.38} />
+              <meshStandardMaterial color="#A66A14" metalness={0.38} roughness={0.38} />
             </mesh>
             <mesh position={[0, RAIL_Y - 0.95, 4.15]} rotation={[-0.72, 0, 0]}>
               <boxGeometry args={[0.16, 0.16, 2.05]} />
-              <meshStandardMaterial color="#CC8B14" metalness={0.38} roughness={0.38} />
+              <meshStandardMaterial color="#A66A14" metalness={0.38} roughness={0.38} />
             </mesh>
           </group>
         ))}
@@ -1226,11 +1347,11 @@ function DepotStage({
           <group key={`girder-${gIdx}`} position={[0, 0.26, gz]}>
             <mesh castShadow receiveShadow>
               <boxGeometry args={[gantrySpan * 2 + 0.6, 0.42, 0.28]} />
-              <meshStandardMaterial color="#E29E1C" metalness={0.38} roughness={0.35} />
+              <meshStandardMaterial color="#C2801C" metalness={0.38} roughness={0.35} />
             </mesh>
             <mesh position={[0, -0.22, 0]}>
               <boxGeometry args={[gantrySpan * 2 + 0.3, 0.055, 0.3]} />
-              <meshStandardMaterial color="#B87A0E" metalness={0.45} roughness={0.35} />
+              <meshStandardMaterial color="#8A560C" metalness={0.45} roughness={0.35} />
             </mesh>
           </group>
         ))}
@@ -1264,7 +1385,7 @@ function DepotStage({
         {[-7.6, -3.8, 0, 3.8, 7.6].map((tx, tIdx) => (
           <mesh key={`tie-${tIdx}`} position={[tx * (gantrySpan / GANTRY_HALF_SPAN), 0.44, 0]}>
             <boxGeometry args={[0.24, 0.09, 1.02]} />
-            <meshStandardMaterial color="#C88712" metalness={0.4} roughness={0.36} />
+            <meshStandardMaterial color="#A66A14" metalness={0.4} roughness={0.36} />
           </mesh>
         ))}
         {[-gantrySpan, gantrySpan].map((bx, bIdx) => (
@@ -1287,7 +1408,7 @@ function DepotStage({
         </mesh>
         <mesh position={[0, 0.44, 0]} castShadow>
           <boxGeometry args={[1.5, 0.2, 0.9]} />
-          <meshStandardMaterial color="#E29E1C" metalness={0.42} roughness={0.34} />
+          <meshStandardMaterial color="#C2801C" metalness={0.42} roughness={0.34} />
         </mesh>
         {[-0.48, 0.48].map((dz, dIdx) => (
           <mesh key={`drum-${dIdx}`} position={[0, 0.12, dz]} rotation={[0, 0, Math.PI / 2]}>
@@ -1331,7 +1452,7 @@ function DepotStage({
         <Baked>
         <mesh position={[0, 0.17, 0]} castShadow>
           <boxGeometry args={[CONTAINER_W + 0.04, 0.22, 0.62]} />
-          <meshStandardMaterial color="#E29E1C" metalness={0.4} roughness={0.34} />
+          <meshStandardMaterial color="#C2801C" metalness={0.4} roughness={0.34} />
         </mesh>
         <mesh position={[0, 0.33, 0]} castShadow>
           <cylinderGeometry args={[0.46, 0.52, 0.16, 20]} />
@@ -1340,7 +1461,7 @@ function DepotStage({
         {[-1.44, 1.44].map((sz, sIdx) => (
           <mesh key={`spreader-cross-${sIdx}`} position={[0, 0.15, sz]} castShadow>
             <boxGeometry args={[CONTAINER_W + 0.02, 0.16, 0.26]} />
-            <meshStandardMaterial color="#E29E1C" metalness={0.4} roughness={0.34} />
+            <meshStandardMaterial color="#C2801C" metalness={0.4} roughness={0.34} />
           </mesh>
         ))}
         {[-1.24, 1.24].map((sx, sIdx) => (
@@ -1356,7 +1477,7 @@ function DepotStage({
           <Baked>
           <mesh position={[0, 0.04, 0]} castShadow>
             <boxGeometry args={[0.13, 0.26, 3.2]} />
-            <meshStandardMaterial color="#E29E1C" metalness={0.42} roughness={0.34} />
+            <meshStandardMaterial color="#C2801C" metalness={0.42} roughness={0.34} />
           </mesh>
           {[-1.58, 1.58].map((cz, cIdx) => (
             <group key={`l-claw-${cIdx}`} position={[0, -0.1, cz]}>
@@ -1366,7 +1487,7 @@ function DepotStage({
               </mesh>
               <mesh position={[0.11, -0.11, 0]}>
                 <boxGeometry args={[0.23, 0.075, 0.3]} />
-                <meshStandardMaterial color="#E29E1C" metalness={0.45} roughness={0.32} />
+                <meshStandardMaterial color="#C2801C" metalness={0.45} roughness={0.32} />
               </mesh>
               <mesh position={[-0.09, 0.06, 0]} userData={LIVE}>
                 <sphereGeometry args={[0.035, 10, 10]} />
@@ -1389,7 +1510,7 @@ function DepotStage({
           <Baked>
           <mesh position={[0, 0.04, 0]} castShadow>
             <boxGeometry args={[0.13, 0.26, 3.2]} />
-            <meshStandardMaterial color="#E29E1C" metalness={0.42} roughness={0.34} />
+            <meshStandardMaterial color="#C2801C" metalness={0.42} roughness={0.34} />
           </mesh>
           {[-1.58, 1.58].map((cz, cIdx) => (
             <group key={`r-claw-${cIdx}`} position={[0, -0.1, cz]}>
@@ -1399,7 +1520,7 @@ function DepotStage({
               </mesh>
               <mesh position={[-0.11, -0.11, 0]}>
                 <boxGeometry args={[0.23, 0.075, 0.3]} />
-                <meshStandardMaterial color="#E29E1C" metalness={0.45} roughness={0.32} />
+                <meshStandardMaterial color="#C2801C" metalness={0.45} roughness={0.32} />
               </mesh>
               <mesh position={[0.09, 0.06, 0]} userData={LIVE}>
                 <sphereGeometry args={[0.035, 10, 10]} />
@@ -1469,6 +1590,7 @@ export function PortfolioDepotScene() {
           active={active}
           reducedMotion={reducedMotion}
           headingColor={appearance.portfolioHeadingColor}
+          showHarbour={!appearance.background?.url}
           onRevealed={markRevealed}
           onIdle={handleIdle}
           onSelect={handleSelect}

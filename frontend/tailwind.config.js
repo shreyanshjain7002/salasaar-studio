@@ -29,8 +29,8 @@ export default {
         deepredDarker: '#F2E7C8',
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', 'serif'],
-        body: ['"Space Grotesk Variable"', 'system-ui', 'sans-serif'],
+        display: ['"Rozha One"', 'serif'],
+        body: ['"Anek Latin Variable"', 'system-ui', 'sans-serif'],
       },
     },
   },

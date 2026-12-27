@@ -23,7 +23,7 @@ interface ServiceDetailPageProps {
  * golden floor rings subtly visible through a soft dark burgundy blur overlay):
  * - Top header: ← BACK TO EXHIBITION button (left) + gold/ivory close icon (right)
  * - Left column (~38%): vertically centred gold-bordered square service artwork
- * - Right column (~62%): UPGRADE 0X chapter label, category title, description,
+ * - Right column (~62%): service number label, category title, description,
  *   OUR SERVICES + gold horizontal divider, and scrollable horizontal service rows
  */
 export function ServiceDetailPage({
@@ -43,7 +43,7 @@ export function ServiceDetailPage({
   return (
     <motion.div
       key={`service-modal-backdrop-${category.id}`}
-      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 md:p-8 bg-[#120306]/58 backdrop-blur-[6px]"
+      className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6 md:p-8 bg-[#120306]/[0.58] backdrop-blur-[6px]"
       initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -51,7 +51,7 @@ export function ServiceDetailPage({
       onClick={onReturnToExhibition}
       role="dialog"
       aria-modal="true"
-      aria-label={`UPGRADE ${asset.displayNumber} — ${category.name}`}
+      aria-label={`Service ${Number(asset.displayNumber)} — ${category.name}`}
     >
       {/* Centred Royal Burgundy & Antique Gold Modal Shell (~70-78% desktop width, max 1150px, ~75-82vh height) */}
       <motion.div
@@ -83,7 +83,7 @@ export function ServiceDetailPage({
             ref={backBtnRef}
             type="button"
             onClick={onReturnToExhibition}
-            className="inline-flex items-center gap-2.5 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F5EBDD] border border-[#D4A63D]/85 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:text-[#F3CD75] hover:shadow-[0_0_18px_rgba(212,166,61,0.3)] transition-all duration-200 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+            className="inline-flex items-center gap-2.5 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F5EBDD] border border-[#D4A63D]/85 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:text-[#F3CD75] hover:shadow-[0_0_18px_rgba(212,166,61,0.3)] transition-all duration-200 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
           >
             <ArrowLeft size={14} className="text-[#F3CD75]" />
             <span>BACK TO EXHIBITION</span>
@@ -122,8 +122,8 @@ export function ServiceDetailPage({
           <div className="w-full lg:w-[62%] min-w-0 flex flex-col lg:min-h-0">
             {/* Category Header Block */}
             <div className="flex-shrink-0">
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.32em] text-[#F3CD75]">
-                UPGRADE {asset.displayNumber}
+              <p className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75]">
+                Service {Number(asset.displayNumber)}
               </p>
 
               <h2 className="font-display text-2xl sm:text-3xl lg:text-[2.25rem] font-semibold text-[#F5EBDD] leading-[1.12] mt-1.5">
@@ -136,7 +136,7 @@ export function ServiceDetailPage({
 
               {/* Section Heading + Thin Horizontal Antique Gold Divider */}
               <div className="flex items-center gap-3.5 mt-5 mb-3.5">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.28em] text-[#F3CD75] whitespace-nowrap">
+                <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] whitespace-nowrap">
                   OUR SERVICES
                 </span>
                 <span
@@ -164,7 +164,7 @@ export function ServiceDetailPage({
                         delay: reducedMotion ? 0 : idx * 0.04,
                         ease: [0.22, 1, 0.36, 1],
                       }}
-                      className="group rounded-md border border-[#D4A63D]/42 bg-[#4A0D16]/72 hover:bg-[#64101D]/88 hover:border-[#F3CD75]/85 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35),0_0_14px_rgba(212,166,61,0.14)] transition-all duration-200 px-4 py-3 sm:px-4.5 sm:py-3.5 flex items-center gap-3.5"
+                      className="group rounded-md border border-[#D4A63D]/[0.42] bg-[#4A0D16]/[0.72] hover:bg-[#64101D]/[0.88] hover:border-[#F3CD75]/85 hover:shadow-[0_8px_24px_rgba(0,0,0,0.35),0_0_14px_rgba(212,166,61,0.14)] transition-all duration-200 px-4 py-3 sm:px-4.5 sm:py-3.5 flex items-center gap-3.5"
                     >
                       {/* Gold Serial Number on Left */}
                       <span className="font-display text-lg sm:text-xl font-semibold text-[#F3CD75] tracking-[0.06em] w-7 text-center flex-shrink-0">
@@ -182,7 +182,7 @@ export function ServiceDetailPage({
                           {srv.name}
                         </h3>
                         {rowDescription && (
-                          <p className="text-xs text-[#F5EBDD]/72 leading-relaxed mt-0.5">
+                          <p className="text-xs text-[#F5EBDD]/[0.72] leading-relaxed mt-0.5">
                             {rowDescription}
                           </p>
                         )}

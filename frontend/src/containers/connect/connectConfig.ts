@@ -11,8 +11,8 @@ export interface ConnectBlockConfig {
 
 export const CONNECT_TYPOGRAPHY = {
   brand: 'SALASAR STUDIO',
-  heading: 'CONNECT WITH US',
-  bottomHeadline: 'GOOD IDEAS DESERVE GREAT EXECUTION.',
+  heading: 'Connect with us',
+  bottomHeadline: 'Good ideas deserve great execution.',
   bottomSubtext: "Let's turn your vision into something unforgettable.",
 } as const;
 

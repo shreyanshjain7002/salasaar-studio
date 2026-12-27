@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader } from '@react-three/fiber';
 import * as THREE from 'three';
+import { getGlowTexture } from '@/three/glowTexture';
 import { ROYAL_PALETTE } from './studioContent';
 
 
@@ -99,8 +100,9 @@ function GoldenDustParticles({
   return (
     <points ref={pointsRef} geometry={geometry}>
       <pointsMaterial
+        map={getGlowTexture()}
         color={ROYAL_PALETTE.champagneGold}
-        size={0.055}
+        size={0.11}
         transparent
         opacity={0.72}
         depthWrite={false}
@@ -393,8 +395,9 @@ export function CentralLogoStage({
 
         {/* Soft warm golden halo backlight behind the square plaque */}
         <mesh position={[0, 0, -0.18]}>
-          <planeGeometry args={[3.4, 3.4]} />
+          <planeGeometry args={[6.4, 6.4]} />
           <meshBasicMaterial
+            map={getGlowTexture()}
             color={ROYAL_PALETTE.champagneGold}
             transparent
             opacity={0.16}

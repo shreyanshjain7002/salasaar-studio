@@ -15,12 +15,7 @@ import {
 } from '@/containers/connect/connectConfig';
 import { ClientInquiryModal } from '@/containers/connect/ClientInquiryModal';
 
-/**
- * Container 07 — CONNECT WITH US
- * Fullscreen (100vw × 100dvh) Clear Daytime Blue Ocean 3D background paired with the official
- * SALASAR Studio Royal Burgundy (#4A0D16 / #710F1B / #180609) & Antique Gold (#D4A63D / #F3CD75)
- * UI theme, the restored original five 3D social app blocks, and the email-only Q&A modal.
- */
+/** Container 07, Connect With Us: dusk harbour with five links and the enquiry form. */
 export function ConnectModal() {
   const { revealed, setActive, reducedMotion } = useStudio();
   const { data: socialLinks } = useSocialLinks();
@@ -115,7 +110,7 @@ export function ConnectModal() {
     <AnimatePresence>
       {open && (
         <motion.div
-          key="container-07-daytime-ocean"
+          key="container-07-connect"
           className="fixed inset-0 z-[70] w-screen h-[100dvh] overflow-hidden bg-[#180609] text-[#F5EBDD] select-none"
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -125,7 +120,7 @@ export function ConnectModal() {
           aria-modal="true"
           aria-label="Container 07 — SALASAR STUDIO Connect With Us"
         >
-          {/* ==================== FULLSCREEN 3D CLEAR DAYTIME BLUE OCEAN CANVAS ==================== */}
+          {/* ==================== FULLSCREEN 3D DUSK HARBOUR CANVAS ==================== */}
           <div className="absolute inset-0 w-full h-full">
             {isPhone ? (
               <ConnectList blocks={blocks} onActivate={handleActivateBlock} />
@@ -140,14 +135,14 @@ export function ConnectModal() {
             )}
           </div>
 
-          {/* Subtle Neutral Atmospheric Readability Edge (Preserves Daytime Sky & Ocean Without Cyan/Navy UI Overlays) */}
+          {/* Darkened edges keep the text readable */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#180609]/26 via-[#180609]/8 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-[#180609]/[0.26] via-[#180609]/[0.08] to-transparent"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-[#180609]/48 via-[#180609]/18 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-[#180609]/[0.48] via-[#180609]/[0.18] to-transparent"
           />
 
           {/* ==================== UPPER-RIGHT CLOSE CONTROL (ROYAL BURGUNDY & ANTIQUE GOLD) ==================== */}
@@ -157,7 +152,7 @@ export function ConnectModal() {
               type="button"
               onClick={handleClose}
               aria-label="Close Connect With Us and return to container yard"
-              className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/75 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.36)] backdrop-blur-md transition-all rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+              className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/75 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.36)] backdrop-blur-md transition-all rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
             >
               <span>CLOSE</span>
               <X size={15} />
@@ -166,13 +161,9 @@ export function ConnectModal() {
 
           {/* ==================== STATIC TOP TYPOGRAPHY (ANTIQUE GOLD + ROYAL BURGUNDY) ==================== */}
           <header className="pointer-events-none absolute inset-x-0 top-20 sm:top-9 z-20 px-4 text-center">
-            <p className="text-sm sm:text-base md:text-lg font-bold uppercase tracking-[0.46em] text-[#F3CD75] drop-shadow-[0_2px_8px_rgba(24,6,9,0.78)]">
-              {CONNECT_TYPOGRAPHY.brand}
-            </p>
-            <h1 className={`font-display font-bold text-3xl sm:text-6xl md:text-[4.25rem] tracking-[0.08em] sm:tracking-[0.16em] mt-2 leading-none ${isPhone ? 'text-[#F5EBDD]' : 'text-[#4A0D16] drop-shadow-[0_2px_12px_rgba(245,235,221,0.85)]'}`}>
+            <h1 className="mt-2 font-display text-4xl leading-none text-[#FFE2A0] drop-shadow-[0_3px_18px_rgba(24,6,9,0.8)] sm:text-6xl">
               {CONNECT_TYPOGRAPHY.heading}
             </h1>
-            <div className="mx-auto mt-3 h-[2px] w-24 sm:w-32 rounded-full bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent shadow-[0_0_12px_rgba(212,166,61,0.55)]" />
           </header>
 
           {/* Optional Pending Notice Toast (Royal Burgundy & Antique Gold) */}
@@ -234,7 +225,7 @@ export function ConnectModal() {
                 <button
                   type="button"
                   onClick={() => setInquiryModalOpen(true)}
-                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F3CD75] border border-[#D4A63D] bg-[#710F1B] hover:bg-[#4A0D16] hover:border-[#F3CD75] hover:text-[#F5EBDD] hover:shadow-[0_0_18px_rgba(212,166,61,0.42)] transition-all"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-sm text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D] bg-[#710F1B] hover:bg-[#4A0D16] hover:border-[#F3CD75] hover:text-[#F5EBDD] hover:shadow-[0_0_18px_rgba(212,166,61,0.42)] transition-all"
                 >
                   <MessageSquare size={13} className="text-[#F3CD75]" />
                   <span>Start a project</span>
@@ -243,16 +234,10 @@ export function ConnectModal() {
 
               {/* Static Bottom Tagline (Antique Gold Headline + Royal Burgundy Subtitle) */}
               <div>
-                <p
-                  className="hidden sm:block font-display sm:text-3xl md:text-[2rem] tracking-[0.14em] font-bold text-transparent bg-clip-text drop-shadow-[0_2px_10px_rgba(24,6,9,0.78)]"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(180deg, #FFF3CC 0%, #F3CD75 52%, #D4A63D 100%)',
-                  }}
-                >
+                <p className="hidden font-display text-2xl text-[#FFE2A0] drop-shadow-[0_2px_10px_rgba(24,6,9,0.8)] sm:block">
                   {CONNECT_TYPOGRAPHY.bottomHeadline}
                 </p>
-                <p className="hidden sm:block text-sm text-[#4A0D16] mt-0.5 tracking-[0.03em] font-semibold drop-shadow-[0_1px_7px_rgba(245,235,221,0.92)]">
+                <p className="mt-0.5 hidden text-base text-[#F5EBDD] sm:block">
                   {CONNECT_TYPOGRAPHY.bottomSubtext}
                 </p>
               </div>

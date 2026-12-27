@@ -6,6 +6,8 @@ export interface CameraTarget {
   position: [number, number, number];
   lookAt: [number, number, number];
   fov?: number;
+  /** Higher follows the target faster. Omit for the default slow drift. */
+  speed?: number;
 }
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -52,7 +54,7 @@ export function CameraController({ getTarget }: { getTarget: () => CameraTarget 
     invalidate();
 
     const t = 1 - Math.pow(0.001, dt);
-    const eased = easeInOutCubic(Math.min(t * 1.6, 1));
+    const eased = target.speed ? 1 - Math.exp(-target.speed * dt) : easeInOutCubic(Math.min(t * 1.6, 1));
     camera.position.lerp(desiredPos.current, eased);
     currentLook.current.lerp(desiredLook.current, eased);
     camera.lookAt(currentLook.current);

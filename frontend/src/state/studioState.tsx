@@ -25,7 +25,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '01',
     label: 'The Studio',
     shortLabel: 'THE STUDIO',
-    color: '#C82222',
+    color: '#A3121D',
     accentColor: '#E5A823',
   },
   {
@@ -33,7 +33,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '02',
     label: 'Our Services',
     shortLabel: 'OUR SERVICES',
-    color: '#138647',
+    color: '#0F5F4C',
     accentColor: '#E5A823',
   },
   {
@@ -41,7 +41,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '03',
     label: 'Our Work',
     shortLabel: 'OUR WORK',
-    color: '#165EC0',
+    color: '#1D3F86',
     accentColor: '#E5A823',
   },
   {
@@ -49,7 +49,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '04',
     label: 'Our Process',
     shortLabel: 'OUR PROCESS',
-    color: '#E26418',
+    color: '#BF4A17',
     accentColor: '#E5A823',
   },
   {
@@ -57,7 +57,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '05',
     label: 'Our Clients',
     shortLabel: 'OUR CLIENTS',
-    color: '#E2A716',
+    color: '#C98714',
     accentColor: '#E5A823',
   },
   {
@@ -65,7 +65,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '06',
     label: 'Studio Hub',
     shortLabel: 'STUDIO HUB',
-    color: '#BD1D54',
+    color: '#861545',
     accentColor: '#E5A823',
   },
   {
@@ -73,7 +73,7 @@ export const CONTAINERS: ContainerMeta[] = [
     index: '07',
     label: 'Connect With Us',
     shortLabel: 'CONNECT WITH US',
-    color: '#5F29C2',
+    color: '#4A2A7A',
     accentColor: '#E5A823',
   },
 ];

@@ -39,8 +39,8 @@ test('Container 07 (AppCubeBlock) never resets animated group position on render
   assert.match(src, /document\.body\.style\.cursor = 'auto'/);
 });
 
-test('Container 07 (DaytimeOceanEnvironment, ConnectContainer & ConnectModal) uses daytime blue ocean, GPU shader waves, and email-only Q&A modal', () => {
-  const oceanSrc = readSrc('containers/connect/DaytimeOceanEnvironment.tsx');
+test('Container 07 (DuskOceanEnvironment, ConnectContainer & ConnectModal) uses the dusk harbour, GPU shader waves, and email-only Q&A modal', () => {
+  const oceanSrc = readSrc('containers/connect/DuskOceanEnvironment.tsx');
   const connectSrc = readSrc('containers/ConnectContainer.tsx');
   const connectModalSrc = readSrc('components/ConnectModal.tsx');
   const inquiryModalSrc = readSrc('containers/connect/ClientInquiryModal.tsx');
@@ -49,19 +49,12 @@ test('Container 07 (DaytimeOceanEnvironment, ConnectContainer & ConnectModal) us
   // Wave must run on GPU ShaderMaterial with zero CPU .computeVertexNormals() calls
   assert.match(oceanSrc, /new THREE\.ShaderMaterial\(/);
   assert.doesNotMatch(oceanSrc, /\.computeVertexNormals\(/);
-  assert.match(oceanSrc, /export const DaytimeOceanEnvironment = memo\(/);
+  assert.match(oceanSrc, /export const DuskOceanEnvironment = memo\(/);
 
-  // All sunset elements (sun disc, sun glow, sun path, orange/peach sunset sky) must be removed
-  assert.doesNotMatch(
-    oceanSrc,
-    /SunsetSkyDome|createSunsetCloudTexture|createSunGlowTexture|createSunPathTexture|circleGeometry|EBA484|F7BC73|FFB86C/,
-    'Container 07 must have zero sunset sky, visible sun disc, or golden sun-path remnants',
-  );
-  assert.doesNotMatch(
-    connectSrc,
-    /SunsetOceanEnvironment|EBA484|EFA984|FFCA7A|FFB86C/,
-    'ConnectContainer must use clear daytime lighting and DaytimeOceanEnvironment',
-  );
+  // The whole site shares one dusk harbour, so the old daytime sky must not come back
+  assert.doesNotMatch(oceanSrc, /#2373BC|#4496DC|#125D92/i);
+  assert.doesNotMatch(connectSrc, /#A6D6F4|#C4E5F9/i);
+  assert.match(connectSrc, /<FarShore/);
 
   // ConnectContainer ContactShadows must be baked (frames={1}) and resolution-capped, and DPR capped at 1.5
   assert.match(connectSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
@@ -259,16 +252,16 @@ test('Container 03 (Our Work) enforces two-level 10-client layout, 360-degree or
   assert.match(shipSrc, /enabled=\{!selectionLocked\}/);
 
   // Explicit camera preset buttons preserved; bottom manifest & upper-left instruction ribbon removed
-  assert.match(workSrc, /3\/4 Vessel View/);
-  assert.match(workSrc, /Deck Overview/);
-  assert.match(workSrc, /Reset Camera/);
+  assert.match(workSrc, /Side view/);
+  assert.match(workSrc, /From above/);
+  assert.match(workSrc, /Reset view/);
   assert.doesNotMatch(workSrc, /Ten primary client containers/);
   assert.doesNotMatch(workSrc, /Drag to orbit 360/);
 
-  // Approved white upper hull (#F4F1EA), Royal Crimson lower hull (#8B1220), and vibrant 10-colour containers
+  // Approved white upper hull (#F4F1EA), Royal Crimson lower hull (#8B1220), and enamel 10-colour containers
   assert.match(vesselSrc, /#F4F1EA/);
   assert.match(vesselSrc, /#8B1220/);
-  for (const hex of ['#1687C9', '#32A88A', '#D96B2B', '#16865B', '#B51E36', '#8739C9', '#D94C9B', '#E5B52F', '#28AEB2']) {
+  for (const hex of ['#1F5FA0', '#1F7A66', '#C2551F', '#12664A', '#A3121D', '#5E2F94', '#A62A62', '#D0931B', '#1C7F86']) {
     assert.match(workConfigSrc, new RegExp(hex, 'i'), `Missing vibrant container color ${hex}`);
   }
 
@@ -277,11 +270,11 @@ test('Container 03 (Our Work) enforces two-level 10-client layout, 360-degree or
   assert.match(showcaseSrc, /lg:col-span-9/);
   assert.match(showcaseSrc, /Upper Deck[\s\S]*Lower Deck/);
 
-  // Container 03 daytime blue sky/ocean environment: no sun disc, no sunset horizon cranes
+  // Container 03 shares the site's dusk sky and sea
   const envSrc = readSrc('containers/work/OceanSunsetEnvironment.tsx');
   assert.doesNotMatch(envSrc, /DistantHorizonPortMachinery/);
   assert.doesNotMatch(envSrc, /sunCore|sunHalo|horizonWarm/);
-  assert.match(envSrc, /<color attach="background" args=\{\['#7BB6EA'\]\} \/>/);
+  assert.match(envSrc, /<color attach="background" args=\{\['#3A0D14'\]\} \/>/);
 });
 
 test('Client Project form keeps Client (Neon records) and Platform (Instagram, YouTube, etc.) strictly separate with all 8 fields', () => {
@@ -319,15 +312,15 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
   assert.doesNotMatch(servicesSrc, /<group ref=\{boothRef\}[^>]*rotation=/);
   assert.match(servicesSrc, /const ExhibitionDisplayBooth = memo\(/);
 
-  // Container 02 visual upgrade: UPGRADE 01-05, full-page burgundy, pure burgundy floor, golden bg particles, fixed no-zoom camera
-  assert.match(servicesSrc, /UPGRADE \$\{asset\.displayNumber\}/);
+  // Container 02 visual upgrade: Service 1-5, full-page burgundy, pure burgundy floor, golden bg particles, fixed no-zoom camera
+  assert.match(servicesSrc, /Service \$\{Number\(asset\.displayNumber\)\}/);
   assert.doesNotMatch(servicesSrc, /DISPLAY \$\{asset\.displayNumber\}/);
   assert.doesNotMatch(servicesSrc, /FIVE-DISPLAY EXHIBITION/);
   assert.doesNotMatch(servicesSrc, /Select Any Display/);
   assert.doesNotMatch(servicesSrc, /Sparkles/);
   assert.doesNotMatch(servicesSrc, /#0E0406|#1A0508|#0D0608/);
-  assert.match(servicesSrc, /<color attach="background" args=\{\['#340810'\]\} \/>/);
-  assert.match(servicesSrc, /color="#3A0812"/);
+  assert.match(servicesSrc, /<color attach="background" args=\{\['#1C060B'\]\} \/>/);
+  assert.match(servicesSrc, /color="#3A0A13"/);
   assert.match(servicesSrc, /envMapIntensity=\{0\.14\}/);
   assert.match(servicesSrc, /<ExhibitionBackgroundParticles /);
   assert.match(servicesSrc, /addEventListener\('wheel', blockZoom/);
@@ -341,7 +334,7 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
   assert.match(serviceDetailSrc, /backdrop-blur-\[6px\]/);
   assert.doesNotMatch(serviceDetailSrc, /w-screen h-\[100dvh\]/);
   assert.match(serviceDetailSrc, /BACK TO EXHIBITION/);
-  assert.match(serviceDetailSrc, /UPGRADE \{asset\.displayNumber\}/);
+  assert.match(serviceDetailSrc, /Service \{Number\(asset\.displayNumber\)\}/);
   assert.match(serviceDetailSrc, /OUR SERVICES/);
   assert.match(serviceDetailSrc, /onClick=\{onReturnToExhibition\}/);
   assert.match(serviceDetailSrc, /e\.stopPropagation\(\)/);

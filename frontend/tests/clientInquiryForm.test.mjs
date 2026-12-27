@@ -44,7 +44,7 @@ test('ClientInquiryModal renders heading, all 5 required fields, official SALASA
     }),
   );
 
-  assert.match(html, /LET&#x27;S TALK ABOUT YOUR PROJECT/);
+  assert.match(html, /Let&#x27;s talk about your project/);
   assert.match(html, /Full Name/);
   assert.match(html, /Phone Number/);
   assert.match(html, /Email Address/);

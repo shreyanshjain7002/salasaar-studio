@@ -46,7 +46,7 @@ export function GrowthSection({
       {/* Section Header & Editorial Intro */}
       <div className="border-b border-[#D4A63D]/35 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+          <div className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
             <Clapperboard size={14} />
             <span>01 · GROWTH · BEHIND THE SCENES</span>
           </div>
@@ -136,7 +136,7 @@ export function GrowthSection({
                     fallbackIcon={<Clapperboard size={32} className="text-[#D4A63D]/75" />}
                   />
 
-                  <span className="absolute top-3 left-3 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/60 backdrop-blur-sm rounded-sm">
+                  <span className="absolute top-3 left-3 px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/60 backdrop-blur-sm rounded-sm">
                     REEL {String(idx + 1).padStart(2, '0')}
                   </span>
 
@@ -152,7 +152,7 @@ export function GrowthSection({
                 <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                   <div>
                     {reel.project_reference && (
-                      <p className="text-[11px] uppercase tracking-[0.26em] text-[#F3CD75] font-medium">
+                      <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-medium">
                         {reel.project_reference}
                       </p>
                     )}
@@ -167,7 +167,7 @@ export function GrowthSection({
                   </div>
 
                   <div className="pt-3 border-t border-[#D4A63D]/25 flex items-center justify-between">
-                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D]">
+                    <span className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D]">
                       {playable ? 'Studio Production Reel' : 'Coming soon'}
                     </span>
                     {playable && (
@@ -184,7 +184,7 @@ export function GrowthSection({
                             meta: cleanDescription,
                           })
                         }
-                        className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] hover:text-white transition-colors"
+                        className="inline-flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] hover:text-white transition-colors"
                       >
                         <Play size={11} fill="currentColor" />
                         <span>Watch Reel</span>

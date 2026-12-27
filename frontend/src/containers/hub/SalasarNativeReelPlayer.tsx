@@ -224,7 +224,7 @@ export function SalasarNativeReelPlayer({
           <button
             type="button"
             onClick={handleRetry}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#710F1B]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] rounded-sm transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#710F1B]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] rounded-sm transition-colors"
           >
             <RotateCcw size={12} />
             <span>Retry Playback</span>
@@ -316,7 +316,7 @@ export function SalasarNativeReelPlayer({
           {/* Minimal Royal Crimson & Antique Gold Control Bar */}
           <div
             onClick={(e) => e.stopPropagation()}
-            className={`absolute inset-x-0 bottom-0 z-20 px-3 pt-7 pb-2.5 bg-gradient-to-t from-[#180609]/95 via-[#180609]/72 to-transparent transition-opacity duration-200 ${
+            className={`absolute inset-x-0 bottom-0 z-20 px-3 pt-7 pb-2.5 bg-gradient-to-t from-[#180609]/95 via-[#180609]/[0.72] to-transparent transition-opacity duration-200 ${
               isPlaying
                 ? 'opacity-95 sm:opacity-0 sm:group-hover/reel:opacity-100 sm:focus-within:opacity-100'
                 : 'opacity-100'
@@ -370,7 +370,7 @@ export function SalasarNativeReelPlayer({
                   <RotateCcw size={13} />
                 </button>
 
-                <span className="ml-1 text-[11px] font-medium tabular-nums tracking-[0.06em] text-[#F5EBDD]/85">
+                <span className="ml-1 text-[13px] font-medium tabular-nums tracking-[0.06em] text-[#F5EBDD]/85">
                   {formatMediaTime(currentTime)} / {formatMediaTime(duration)}
                 </span>
               </div>

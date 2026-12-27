@@ -71,7 +71,7 @@ function createFallbackCrestTexture(client: ClientRow): THREE.CanvasTexture | nu
     ctx.lineWidth = 2;
     ctx.strokeRect(122, 192, 268, 128);
 
-    ctx.font = '700 84px "Cormorant Garamond", serif';
+    ctx.font = '700 84px "Rozha One", serif';
     ctx.fillStyle = '#F3CD75';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -90,7 +90,7 @@ function createFallbackCrestTexture(client: ClientRow): THREE.CanvasTexture | nu
     goldGrad.addColorStop(0.5, '#F3CD75');
     goldGrad.addColorStop(1, '#B88424');
     ctx.fillStyle = goldGrad;
-    ctx.font = '700 124px "Cormorant Garamond", serif';
+    ctx.font = '700 124px "Rozha One", serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(initials, 256, 262);
@@ -378,7 +378,7 @@ export function ClientWallShowcase({
             <meshStandardMaterial color="#1D0509" roughness={0.5} metalness={0.18} />
           </mesh>
           <Text
-            font="/fonts/CormorantGaramond-Bold.ttf"
+            font="/fonts/RozhaOne-Regular.woff"
             position={[0, 0.01, 0.042]}
             fontSize={0.21}
             letterSpacing={0.08}

@@ -3,11 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NOISE_LOOKUP_GLSL, getNoiseTexture } from '@/three/noiseTexture';
 
-/**
- * High-resolution procedural soft white daytime cumulus cloud texture.
- * Natural sunlit white tops with delicate cool-sky atmospheric undersides — zero sunset hues.
- */
-function createDaytimeCloudTexture(): THREE.CanvasTexture | null {
+function createCloudTexture(): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
@@ -26,9 +22,9 @@ function createDaytimeCloudTexture(): THREE.CanvasTexture | null {
   ];
   for (const p of basePuffs) {
     const grad = ctx.createRadialGradient(p.x, p.y, p.r * 0.08, p.x, p.y, p.r);
-    grad.addColorStop(0, `rgba(198, 224, 244, ${p.a})`);
-    grad.addColorStop(0.55, `rgba(218, 236, 250, ${p.a * 0.5})`);
-    grad.addColorStop(1, 'rgba(218, 236, 250, 0)');
+    grad.addColorStop(0, `rgba(60, 14, 22, ${p.a})`);
+    grad.addColorStop(0.55, `rgba(110, 30, 30, ${p.a * 0.5})`);
+    grad.addColorStop(1, 'rgba(110, 30, 30, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -45,9 +41,9 @@ function createDaytimeCloudTexture(): THREE.CanvasTexture | null {
   ];
   for (const p of whitePuffs) {
     const grad = ctx.createRadialGradient(p.x, p.y - p.r * 0.16, p.r * 0.06, p.x, p.y, p.r);
-    grad.addColorStop(0, `rgba(255, 255, 255, ${p.a})`);
-    grad.addColorStop(0.5, `rgba(248, 252, 255, ${p.a * 0.58})`);
-    grad.addColorStop(1, 'rgba(248, 252, 255, 0)');
+    grad.addColorStop(0, `rgba(170, 60, 44, ${p.a})`);
+    grad.addColorStop(0.5, `rgba(130, 36, 36, ${p.a * 0.58})`);
+    grad.addColorStop(1, 'rgba(130, 36, 36, 0)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -60,7 +56,7 @@ function createDaytimeCloudTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-const DAYTIME_CLOUDS: ReadonlyArray<{
+const CLOUDS: ReadonlyArray<{
   baseX: number;
   y: number;
   z: number;
@@ -75,16 +71,12 @@ const DAYTIME_CLOUDS: ReadonlyArray<{
   { baseX: -52, y: 8.6, z: -56, scale: [24, 8.8, 1], opacity: 0.58, speed: 0.14 },
 ];
 
-/**
- * Clear sunny-day coastal blue sky dome with softly drifting white cumulus clouds.
- * Strictly zero visible sun disc, zero god-rays, and zero sunset/orange/gold hues.
- */
-const DaytimeSkyDome = memo(function DaytimeSkyDome({
+const DuskSkyDome = memo(function DuskSkyDome({
   reducedMotion,
 }: {
   reducedMotion: boolean;
 }) {
-  const cloudTex = useMemo(() => createDaytimeCloudTexture(), []);
+  const cloudTex = useMemo(() => createCloudTexture(), []);
   const cloudRefs = useRef<Array<THREE.Mesh | null>>([]);
 
   const skyGeo = useMemo(() => {
@@ -92,12 +84,12 @@ const DaytimeSkyDome = memo(function DaytimeSkyDome({
     const pos = geo.attributes.position;
     const colors = new Float32Array(pos.count * 3);
 
-    const zenithBlue = new THREE.Color('#2373BC');
-    const upperAzure = new THREE.Color('#4496DC');
-    const midSky = new THREE.Color('#77BEF0');
-    const lowerSky = new THREE.Color('#B4DEF9');
-    const horizonMist = new THREE.Color('#DCEFFB');
-    const belowHorizon = new THREE.Color('#0E4976');
+    const zenith = new THREE.Color('#0F0408');
+    const upperSky = new THREE.Color('#1D060D');
+    const midSky = new THREE.Color('#430F18');
+    const lowerSky = new THREE.Color('#8A2420');
+    const horizonMist = new THREE.Color('#D8602E');
+    const belowHorizon = new THREE.Color('#1A070C');
     const tmp = new THREE.Color();
 
     for (let i = 0; i < pos.count; i++) {
@@ -109,9 +101,9 @@ const DaytimeSkyDome = memo(function DaytimeSkyDome({
         } else if (t < 0.38) {
           tmp.lerpColors(lowerSky, midSky, (t - 0.14) / 0.24);
         } else if (t < 0.7) {
-          tmp.lerpColors(midSky, upperAzure, (t - 0.38) / 0.32);
+          tmp.lerpColors(midSky, upperSky, (t - 0.38) / 0.32);
         } else {
-          tmp.lerpColors(upperAzure, zenithBlue, (t - 0.7) / 0.3);
+          tmp.lerpColors(upperSky, zenith, (t - 0.7) / 0.3);
         }
       } else {
         tmp.lerpColors(horizonMist, belowHorizon, Math.min(1, -y * 4.5));
@@ -134,10 +126,10 @@ const DaytimeSkyDome = memo(function DaytimeSkyDome({
   useFrame((state) => {
     if (reducedMotion) return;
     const t = state.clock.elapsedTime;
-    for (let i = 0; i < DAYTIME_CLOUDS.length; i++) {
+    for (let i = 0; i < CLOUDS.length; i++) {
       const mesh = cloudRefs.current[i];
       if (!mesh) continue;
-      const c = DAYTIME_CLOUDS[i];
+      const c = CLOUDS[i];
       const wrapped = ((c.baseX + t * c.speed + 72) % 144) - 72;
       mesh.position.x = wrapped;
     }
@@ -150,7 +142,7 @@ const DaytimeSkyDome = memo(function DaytimeSkyDome({
       </mesh>
 
       {cloudTex &&
-        DAYTIME_CLOUDS.map((c, idx) => (
+        CLOUDS.map((c, idx) => (
           <mesh
             key={`day-cloud-${idx}`}
             ref={(el) => {
@@ -173,13 +165,6 @@ const DaytimeSkyDome = memo(function DaytimeSkyDome({
   );
 });
 
-/**
- * Unified seamless GPU-shader 3D daytime ocean:
- * - Multi-directional smooth rolling swells that naturally attenuate toward the horizon
- * - Organic rotated multi-octave FBM value-noise micro-normals (zero pixelation, zero blocky tiles)
- * - Balanced coastal roughness & restrained Fresnel reflection (zero metallic/mirror glare)
- * - Subtle wispy crest sea-foam derived from continuous organic FBM (zero geometric foam blobs)
- */
 const OCEAN_VERTEX_SHADER = /* glsl */ `
   uniform float uTime;
   varying float vWaveHeight;
@@ -229,9 +214,9 @@ const OCEAN_VERTEX_SHADER = /* glsl */ `
 
 const OCEAN_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
-  uniform vec3 uDeepBlue;
-  uniform vec3 uOceanBlue;
-  uniform vec3 uTurquoiseWater;
+  uniform vec3 uDeepWater;
+  uniform vec3 uMidWater;
+  uniform vec3 uCrestWater;
   uniform vec3 uSkyReflection;
   uniform vec3 uHorizonMist;
   uniform vec3 uFoamColor;
@@ -279,24 +264,24 @@ ${NOISE_LOOKUP_GLSL}
 
     // Natural deep-blue -> coastal sapphire -> subtle turquoise wave variation
     float colorBlend = clamp(heightNorm * 0.72 + nA * 0.28, 0.0, 1.0);
-    vec3 waterCol = mix(uDeepBlue, uOceanBlue, smoothstep(0.08, 0.60, colorBlend));
-    waterCol = mix(waterCol, uTurquoiseWater, smoothstep(0.54, 0.96, colorBlend) * 0.72);
+    vec3 waterCol = mix(uDeepWater, uMidWater, smoothstep(0.08, 0.60, colorBlend));
+    waterCol = mix(waterCol, uCrestWater, smoothstep(0.54, 0.96, colorBlend) * 0.72);
 
     // Soft natural daylight shading + subtle realistic turquoise depth scatter on thin ridges
     float ndotl = clamp(dot(n, lightDir), 0.0, 1.0);
     float wrapDiff = 0.58 + ndotl * 0.42;
     float sss = pow(heightNorm, 2.4) * (1.0 - max(dot(n, viewDir), 0.0)) * 0.24 * detailFade;
-    vec3 col = waterCol * wrapDiff + vec3(0.06, 0.30, 0.38) * sss;
+    vec3 col = waterCol * wrapDiff + vec3(0.42, 0.14, 0.08) * sss;
 
     // Balanced Fresnel sky reflection (natural water roughness — never mirror-like or metallic)
     float fresnel = pow(1.0 - max(dot(n, viewDir), 0.0), 4.0);
-    col = mix(col, uSkyReflection, clamp(fresnel * 0.34, 0.0, 0.34));
+    col = mix(col, uSkyReflection, clamp(fresnel * 0.62, 0.0, 0.62));
 
     // Restrained, natural daylight specular shimmer (soft broad sheen + delicate glints)
     vec3 halfVec = normalize(lightDir + viewDir);
     float specSoft = pow(max(dot(n, halfVec), 0.0), 48.0) * 0.11;
     float specCrisp = pow(max(dot(n, halfVec), 0.0), 190.0) * 0.14 * detailFade;
-    col += vec3(0.92, 0.97, 1.0) * (specSoft + specCrisp);
+    col += vec3(1.0, 0.68, 0.38) * (specSoft + specCrisp);
 
     // Refined, organic wispy sea-foam details only along gentle foreground crests (zero geometric blobs)
     float foamNoise = waterFbm(vWorldPos.xz * 1.15 + vec2(uTime * 0.18, -uTime * 0.12));
@@ -313,11 +298,7 @@ ${NOISE_LOOKUP_GLSL}
   }
 `;
 
-/**
- * Seamless GPU-accelerated clear daytime ocean surface covering foreground waves to horizon.
- * Zero CPU vertex loops, zero computeVertexNormals(), zero pixelated tile artifacts.
- */
-const FlowingBlueOcean = memo(function FlowingBlueOcean({
+const DuskOcean = memo(function DuskOcean({
   reducedMotion,
 }: {
   reducedMotion: boolean;
@@ -334,13 +315,13 @@ const FlowingBlueOcean = memo(function FlowingBlueOcean({
         uniforms: {
           uTime: { value: 0 },
           uNoise: { value: getNoiseTexture() },
-          uDeepBlue: { value: new THREE.Color('#09365E') },
-          uOceanBlue: { value: new THREE.Color('#125D92') },
-          uTurquoiseWater: { value: new THREE.Color('#1D8EB2') },
-          uSkyReflection: { value: new THREE.Color('#9ED4F6') },
-          uHorizonMist: { value: new THREE.Color('#C4E5F9') },
-          uFoamColor: { value: new THREE.Color('#EFF8FC') },
-          uLightDir: { value: new THREE.Vector3(0.32, 0.88, 0.35) },
+          uDeepWater: { value: new THREE.Color('#0D0409') },
+          uMidWater: { value: new THREE.Color('#210813') },
+          uCrestWater: { value: new THREE.Color('#4A1220') },
+          uSkyReflection: { value: new THREE.Color('#B9482C') },
+          uHorizonMist: { value: new THREE.Color('#A23A24') },
+          uFoamColor: { value: new THREE.Color('#F2BE94') },
+          uLightDir: { value: new THREE.Vector3(0.1, 0.55, -0.6) },
         },
         vertexShader: OCEAN_VERTEX_SHADER,
         fragmentShader: OCEAN_FRAGMENT_SHADER,
@@ -363,20 +344,17 @@ const FlowingBlueOcean = memo(function FlowingBlueOcean({
   return <mesh geometry={waveGeo} material={waveMat} position={[0, -1.36, -34]} />;
 });
 
-interface DaytimeOceanEnvironmentProps {
+interface DuskOceanEnvironmentProps {
   reducedMotion: boolean;
 }
 
-/**
- * Complete realistic clear sunny-day blue ocean 3D environment for Container 07 — CONNECT WITH US.
- */
-export const DaytimeOceanEnvironment = memo(function DaytimeOceanEnvironment({
+export const DuskOceanEnvironment = memo(function DuskOceanEnvironment({
   reducedMotion,
-}: DaytimeOceanEnvironmentProps) {
+}: DuskOceanEnvironmentProps) {
   return (
     <group>
-      <DaytimeSkyDome reducedMotion={reducedMotion} />
-      <FlowingBlueOcean reducedMotion={reducedMotion} />
+      <DuskSkyDome reducedMotion={reducedMotion} />
+      <DuskOcean reducedMotion={reducedMotion} />
     </group>
   );
 });

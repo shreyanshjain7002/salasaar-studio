@@ -14,8 +14,8 @@
     "test:stability": "node --test tests/stabilityAndPerf.test.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/space-grotesk": "^6.0.1",
-    "@fontsource/cormorant-garamond": "^6.0.1",
+    "@fontsource-variable/anek-latin": "^6.0.1",
+    "@fontsource/rozha-one": "^6.0.0",
     "@react-three/drei": "^9.114.3",
     "@react-three/fiber": "^8.17.10",
     "framer-motion": "^15.0.2",

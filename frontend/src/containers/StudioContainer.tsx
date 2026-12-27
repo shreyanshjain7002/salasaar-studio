@@ -154,7 +154,7 @@ export function StudioContainer() {
           {/* Subtle Bottom Vignette Gradient so Foreground Typography Reads Effortlessly */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-[56%] bg-gradient-to-t from-[#180609]/95 via-[#180609]/70 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-[52%] sm:h-[62%] bg-gradient-to-t from-[#180609] via-[#180609]/90 to-transparent"
           />
           <div
             aria-hidden="true"
@@ -168,7 +168,7 @@ export function StudioContainer() {
               type="button"
               onClick={handleClose}
               aria-label="Close The Studio and return to container yard"
-              className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/65 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.38)] backdrop-blur-md transition-all duration-200 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+              className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/65 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.38)] backdrop-blur-md transition-all duration-200 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
             >
               <span>CLOSE</span>
               <X size={15} />
@@ -178,7 +178,7 @@ export function StudioContainer() {
           {/* Subtle Top-Left Section Marker */}
           <div className="pointer-events-none absolute top-5 left-5 sm:top-7 sm:left-7 z-20 hidden sm:flex items-center gap-2.5">
             <span className="h-px w-6 bg-[#D4A63D]" />
-            <span className="text-[11px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
+            <span className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]/85">
               01 / THE STUDIO
             </span>
           </div>
@@ -189,7 +189,7 @@ export function StudioContainer() {
               {/* Small Identity Label */}
               <motion.p
                 {...fadeUp(0.12)}
-                className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.42em] text-[#F3CD75]"
+                className="text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75]"
               >
                 {STUDIO_MAIN_CONTENT.identityLabel}
               </motion.p>
@@ -209,7 +209,7 @@ export function StudioContainer() {
               {/* Supporting Description */}
               <motion.p
                 {...fadeUp(0.28)}
-                className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm md:text-[15px] text-[#F5EBDD]/92 leading-relaxed"
+                className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm md:text-[15px] text-[#F5EBDD]/[0.92] leading-relaxed"
               >
                 {STUDIO_MAIN_CONTENT.description}
               </motion.p>
@@ -217,7 +217,7 @@ export function StudioContainer() {
               {/* Additional Statement */}
               <motion.p
                 {...fadeUp(0.34)}
-                className="mt-1 sm:mt-1.5 max-w-xl text-[11px] sm:text-xs md:text-sm text-[#F3CD75]/88 leading-relaxed"
+                className="mt-1 hidden max-w-xl sm:mt-1.5 sm:block text-[13px] md:text-sm text-[#F3CD75]/[0.88] leading-relaxed"
               >
                 {STUDIO_MAIN_CONTENT.statement}
               </motion.p>
@@ -225,15 +225,15 @@ export function StudioContainer() {
               {/* Three Gold-Outlined Feature Labels */}
               <motion.div
                 {...fadeUp(0.4)}
-                className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3.5"
+                className="mt-4 hidden flex-wrap sm:flex items-center justify-center gap-2 sm:gap-3.5"
               >
                 {FEATURE_ITEMS.map(({ label, icon: Icon }) => (
                   <div
                     key={label}
-                    className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 border border-[#D4A63D]/65 bg-[#4A0D16]/72 backdrop-blur-sm rounded-sm shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
+                    className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 border border-[#D4A63D]/65 bg-[#4A0D16]/[0.72] backdrop-blur-sm rounded-sm shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
                   >
                     <Icon size={13} className="text-[#F3CD75] flex-shrink-0" />
-                    <span className="text-[11px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[#F5EBDD]">
+                    <span className="text-[13px] font-medium uppercase tracking-[0.06em] text-[#F5EBDD]">
                       {label}
                     </span>
                   </div>
@@ -245,7 +245,7 @@ export function StudioContainer() {
                 <button
                   type="button"
                   onClick={() => setStoryOpen(true)}
-                  className="group inline-flex items-center gap-3 px-7 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75] border border-[#F3CD75]/85 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] hover:from-[#8A1424] hover:to-[#5B0F1A] shadow-[0_0_26px_rgba(212,166,61,0.34),inset_0_1px_0_rgba(243,205,117,0.35)] hover:shadow-[0_0_38px_rgba(243,205,117,0.58),inset_0_1px_0_rgba(255,245,214,0.5)] active:scale-[0.98] transition-all duration-300 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                  className="group inline-flex items-center gap-3 px-7 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#F3CD75]/85 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] hover:from-[#8A1424] hover:to-[#5B0F1A] shadow-[0_0_26px_rgba(212,166,61,0.34),inset_0_1px_0_rgba(243,205,117,0.35)] hover:shadow-[0_0_38px_rgba(243,205,117,0.58),inset_0_1px_0_rgba(255,245,214,0.5)] active:scale-[0.98] transition-all duration-300 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
                 >
                   <span>{STUDIO_MAIN_CONTENT.ctaLabel}</span>
                   <ArrowRight
@@ -253,7 +253,7 @@ export function StudioContainer() {
                     className="transition-transform duration-300 group-hover:translate-x-1"
                   />
                 </button>
-                <p className="mt-2 text-[11px] sm:text-xs text-[#F5EBDD]/78 tracking-[0.04em]">
+                <p className="mt-2 hidden text-[13px] sm:block text-[#F5EBDD]/[0.78] tracking-[0.04em]">
                   {STUDIO_MAIN_CONTENT.ctaSubtext}
                 </p>
               </motion.div>
@@ -279,7 +279,7 @@ export function StudioContainer() {
                     />
                   </div>
                 </div>
-                <p className="mt-5 text-[11px] uppercase tracking-[0.38em] text-[#F3CD75]">
+                <p className="mt-5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]">
                   Entering SALASAR Studio
                 </p>
                 <div className="mt-3 w-40 h-[2px] bg-[#D4A63D]/25 overflow-hidden">

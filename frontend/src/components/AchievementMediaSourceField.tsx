@@ -347,10 +347,10 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
       {/* Mode Header & Source Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="block text-[10px] uppercase tracking-[0.25em] text-gold/90 font-semibold">
+          <span className="block text-[10px] uppercase tracking-[0.06em] text-gold/90 font-semibold">
             Achievement Video Source
           </span>
-          <p className="text-[11px] text-[#F5EBDD]/65 mt-0.5">
+          <p className="text-[13px] text-[#F5EBDD]/65 mt-0.5">
             {mode === 'r2_native'
               ? 'Plays directly in the custom SALASAR Studio 9:16 Native Reel Player (no Instagram UI).'
               : 'Plays using the official Instagram Reel embed fallback.'}
@@ -361,7 +361,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
           <button
             type="button"
             onClick={() => onModeChange('r2_native')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] rounded-sm transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded-sm transition-colors ${
               mode === 'r2_native'
                 ? 'bg-[#710F1B] text-[#F3CD75] border border-[#D4A63D]/70'
                 : 'text-[#F5EBDD]/70 hover:text-[#F5EBDD]'
@@ -373,7 +373,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
           <button
             type="button"
             onClick={() => onModeChange('instagram_embed')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] rounded-sm transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded-sm transition-colors ${
               mode === 'instagram_embed'
                 ? 'bg-[#710F1B] text-[#F3CD75] border border-[#D4A63D]/70'
                 : 'text-[#F5EBDD]/70 hover:text-[#F5EBDD]'
@@ -389,7 +389,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
         <div className="space-y-3">
           {/* Active Source Badge + Upload Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#F3CD75] bg-[#4A0D16] border border-[#D4A63D]/55 rounded-sm">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.06em] text-[#F3CD75] bg-[#4A0D16] border border-[#D4A63D]/55 rounded-sm">
               <Film size={11} />
               <span>Native R2 MP4 · salasar-studio-assets</span>
             </span>
@@ -458,7 +458,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
                   style={{ width: `${Math.max(4, r2Progress)}%` }}
                 />
               </div>
-              <p className="text-[11px] text-[#F3CD75] inline-flex items-center gap-1.5">
+              <p className="text-[13px] text-[#F3CD75] inline-flex items-center gap-1.5">
                 <Loader2 size={11} className="animate-spin" />
                 <span>Uploading verified MP4 directly to Cloudflare R2 ({r2Progress}%)…</span>
               </p>
@@ -467,7 +467,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
 
           {/* Linked R2 Metadata Summary */}
           {activeR2Asset && (
-            <div className="px-3 py-2 bg-black/50 border border-[#D4A63D]/35 rounded-sm text-[11px] text-[#F5EBDD]/85 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 py-2 bg-black/50 border border-[#D4A63D]/35 rounded-sm text-[13px] text-[#F5EBDD]/85 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-emerald-300">
                 <CheckCircle2 size={13} />
                 <span className="font-medium text-[#F5EBDD]">
@@ -499,7 +499,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
 
           {/* Optional Original Instagram Source URL Metadata (Preserved without Downloading/Scraping) */}
           <label className="block">
-            <span className="block text-[10px] uppercase tracking-[0.22em] text-gold/75 mb-1">
+            <span className="block text-[10px] uppercase tracking-[0.06em] text-gold/75 mb-1">
               Original Instagram / Source URL (Optional Metadata — Never Played Instead of R2)
             </span>
             <input
@@ -514,7 +514,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
           {/* Pre-Publish Native Reel Player Preview */}
           {showNativePreview && nativePreviewSrc && (
             <div className="pt-2 border-t border-gold/20">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#F3CD75] mb-2">
+              <p className="text-[10px] uppercase tracking-[0.06em] text-[#F3CD75] mb-2">
                 Pre-Publish Preview · SALASAR Native Reel Player (9:16)
               </p>
               <SalasarNativeReelPlayer
@@ -529,7 +529,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
       ) : (
         <div className="space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.2em] text-[#F3CD75] bg-[#4A0D16] border border-[#D4A63D]/55 rounded-sm">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.06em] text-[#F3CD75] bg-[#4A0D16] border border-[#D4A63D]/55 rounded-sm">
               <Instagram size={11} />
               <span>Official Instagram Embed</span>
             </span>
@@ -564,7 +564,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
               <button
                 type="button"
                 onClick={() => setShowEmbedPreview((p) => !p)}
-                className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.2em] text-[#F3CD75] hover:text-white"
+                className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.06em] text-[#F3CD75] hover:text-white"
               >
                 <RefreshCw size={11} />
                 <span>{showEmbedPreview ? 'Hide Embed Preview' : 'Preview Embed'}</span>

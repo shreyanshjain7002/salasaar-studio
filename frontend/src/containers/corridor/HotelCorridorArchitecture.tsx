@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
+import { getGlowTexture } from '@/three/glowTexture';
 import { Baked } from '@/three/Baked';
 import { STUDIO_LOGO_PATH } from '@/components/BrandLogo';
 import { ROYAL_PALETTE } from '@/containers/studio/studioContent';
@@ -375,7 +376,7 @@ function FarEndSanctuaryWall({
 
       {/* Subtle Architectural Engraving Below Logo — Centered Cleanly Between Side Curtains */}
       <Text
-       font="/fonts/CormorantGaramond-Bold.ttf"
+       font="/fonts/RozhaOne-Regular.woff"
         position={[0, 1.44, 0.24]}
         fontSize={0.27}
         letterSpacing={0.16}
@@ -386,7 +387,7 @@ function FarEndSanctuaryWall({
         THE CLIENT CORRIDOR
       </Text>
       <Text
-        font="/fonts/CormorantGaramond-Bold.ttf"
+        font="/fonts/RozhaOne-Regular.woff"
         position={[0, 1.06, 0.24]}
         fontSize={0.11}
         letterSpacing={0.22}
@@ -450,8 +451,9 @@ function CorridorGoldenMotes({
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
       <pointsMaterial
+        map={getGlowTexture()}
         color={ROYAL_PALETTE.champagneGold}
-        size={0.045}
+        size={0.09}
         transparent
         opacity={0.42}
         sizeAttenuation

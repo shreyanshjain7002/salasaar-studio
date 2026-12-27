@@ -85,7 +85,7 @@ export function ProcessHarbourContainer() {
               <BrandLogo logoUrl={STUDIO_LOGO_PATH} variant="hero" className="!w-full !h-full" />
             </div>
             <div>
-              <p className="text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+              <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                 04 / OUR PROCESS
               </p>
               <h1 className="font-display text-xl sm:text-2xl text-[#F5EBDD] leading-tight">
@@ -100,7 +100,7 @@ export function ProcessHarbourContainer() {
               type="button"
               onClick={handleCloseContainer}
               aria-label="Close Our Process and return to container yard"
-              className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.36)] backdrop-blur-md transition-all duration-200 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+              className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.36)] backdrop-blur-md transition-all duration-200 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
             >
               <span>CLOSE</span>
               <X size={15} />

@@ -7,16 +7,16 @@ export function HomeHero() {
 
   return (
     <div
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#180609] via-[#180609]/85 to-transparent pb-5 pt-24 transition-opacity duration-300 sm:pb-8 ${
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 bg-gradient-to-t from-[#180609] via-[#180609]/80 to-transparent pb-5 pt-14 transition-opacity duration-300 sm:pb-8 ${
         hidden ? 'invisible opacity-0' : 'opacity-100'
       }`}
     >
-      <div className="flex flex-col gap-5 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
+      <div className="flex flex-col gap-4 px-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
-          <h1 className="font-display text-3xl font-semibold leading-tight text-[#F5EBDD] sm:text-4xl lg:text-5xl">
+          <h1 className="font-display text-3xl leading-tight text-[#F5EBDD] sm:text-4xl">
             Creative &amp; digital growth studio
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-[#F5EBDD]/85 sm:text-base">
+          <p className="mt-1.5 text-base leading-relaxed text-[#F5EBDD]/85 sm:text-base">
             Film, design, websites and automation for growing brands. Open a container to look inside.
           </p>
         </div>

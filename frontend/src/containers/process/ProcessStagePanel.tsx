@@ -38,10 +38,10 @@ function StageVisualFrame({
       className="relative border border-[#D4A63D]/65 rounded-sm p-3.5 sm:p-4 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.6),0_0_24px_rgba(212,166,61,0.14)] flex flex-col gap-3"
     >
       <div className="flex items-center justify-between gap-2 px-0.5">
-        <span className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/55 rounded-sm">
+        <span className="px-2.5 py-1 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] bg-[#180609]/90 border border-[#D4A63D]/55 rounded-sm">
           ZONE {stage.numberLabel}
         </span>
-        <span className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D] truncate">
+        <span className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] truncate">
           {stage.shapeLabel}
         </span>
       </div>
@@ -59,7 +59,7 @@ function StageVisualFrame({
                 transition={{ duration: 0.2 }}
                 className="flex flex-col items-center justify-center text-center px-6 py-8 text-[#F5EBDD]/80"
               >
-                <span className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <span className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                   ZONE {stage.numberLabel}
                 </span>
                 <span className="font-display text-xl text-[#F5EBDD] mt-1">{stage.title}</span>
@@ -135,7 +135,7 @@ export function ProcessStagePanel({
       {/* Sticky Top Panel Bar */}
       <header className="relative z-20 w-full flex items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 py-4 border-b border-[#D4A63D]/35 bg-[#180609]/95 backdrop-blur-md flex-shrink-0">
         <div className="min-w-0">
-          <p className="text-[11px] sm:text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+          <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
             04 / OUR PROCESS · ZONE {stage.numberLabel} OF 0{total}
           </p>
           <h2 className="font-display text-2xl sm:text-3xl text-[#F5EBDD] leading-tight truncate mt-0.5">
@@ -148,7 +148,7 @@ export function ProcessStagePanel({
           type="button"
           onClick={onClose}
           aria-label="Close zone panel and return to floating workflow zones"
-          className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_18px_rgba(212,166,61,0.35)] transition-all rounded-sm flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+          className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/70 bg-[#4A0D16]/90 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_18px_rgba(212,166,61,0.35)] transition-all rounded-sm flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
         >
           <span>CLOSE</span>
           <X size={15} />
@@ -174,7 +174,7 @@ export function ProcessStagePanel({
               className="lg:col-span-7 space-y-6"
             >
               <div>
-                <div className="inline-flex items-center gap-2.5 text-[11px] uppercase tracking-[0.36em] text-[#D4A63D] font-semibold">
+                <div className="inline-flex items-center gap-2.5 text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] font-semibold">
                   <span>ZONE {stage.numberLabel}</span>
                   <span className="w-6 h-px bg-[#D4A63D]/70" />
                   <span>{stage.title}</span>
@@ -196,7 +196,7 @@ export function ProcessStagePanel({
 
               {/* Activities Performed */}
               <div className="pt-2">
-                <p className="text-[11px] uppercase tracking-[0.32em] text-[#F3CD75] font-semibold mb-3.5">
+                <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold mb-3.5">
                   Activities Performed
                 </p>
                 <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -213,7 +213,7 @@ export function ProcessStagePanel({
                         <CheckCircle2 size={15} />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <span className="block text-[11px] uppercase tracking-[0.22em] text-[#D4A63D]">
+                        <span className="block text-[13px] uppercase tracking-[0.06em] text-[#D4A63D]">
                           Step 0{idx + 1}
                         </span>
                         <span className="block text-sm font-medium text-[#F5EBDD]">
@@ -234,7 +234,7 @@ export function ProcessStagePanel({
         <button
           type="button"
           onClick={() => onChangeStage(prevIdx)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm"
         >
           <ArrowLeft size={14} />
           <span className="hidden sm:inline">
@@ -246,7 +246,7 @@ export function ProcessStagePanel({
         <button
           type="button"
           onClick={onClose}
-          className="text-[11px] uppercase tracking-[0.28em] text-[#F5EBDD]/75 hover:text-[#F3CD75] transition-colors"
+          className="text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD]/75 hover:text-[#F3CD75] transition-colors"
         >
           Return to 3D Zones
         </button>
@@ -254,7 +254,7 @@ export function ProcessStagePanel({
         <button
           type="button"
           onClick={() => onChangeStage(nextIdx)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/60 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm"
         >
           <span className="hidden sm:inline">
             Next: {PROCESS_ISLANDS[nextIdx].numberLabel} {PROCESS_ISLANDS[nextIdx].title}

@@ -33,7 +33,7 @@ body,
 }
 
 body {
-  font-family: 'Space Grotesk Variable', system-ui, sans-serif;
+  font-family: 'Anek Latin Variable', system-ui, sans-serif;
   color: var(--charcoal);
   background-color: var(--ivory);
   background-image:
@@ -43,12 +43,13 @@ body {
 }
 
 .font-display {
-  font-family: 'Cormorant Garamond', serif;
-  letter-spacing: 0.02em;
+  font-family: 'Rozha One', serif;
+  font-weight: 400 !important;
+  letter-spacing: 0;
 }
 
 .font-serif-accent {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Rozha One', serif;
   font-style: italic;
 }
 
@@ -166,7 +167,8 @@ body {
 
 /* ---------- Public site: crimson & gold ---------- */
 .yard-sky {
-  background: linear-gradient(180deg, #180609 0%, #4a0d16 24%, #8b1d22 44%, #d9763a 60%, #f3cd75 70%, #e9d3b4 74%);
+  background: radial-gradient(ellipse 60% 26% at 50% 47%, #f08a3c 0%, #c23f24 38%, transparent 100%),
+    linear-gradient(180deg, #0c0206 0%, #22060d 16%, #550f18 33%, #8a1f1e 47%, #180609 60%);
 }
 
 .btn-brand,

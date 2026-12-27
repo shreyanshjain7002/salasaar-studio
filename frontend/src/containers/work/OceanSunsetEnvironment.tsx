@@ -48,17 +48,17 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
     float h = clamp(dir.y, -0.15, 1.0);
     float up = clamp(dir.y, 0.0, 1.0);
 
-    // Clean, natural bright daytime blue sky gradient (no sunset, no visible sun disc)
-    vec3 horizonBlue = vec3(0.76, 0.90, 0.99);
-    vec3 lowerSky = vec3(0.50, 0.77, 0.96);
-    vec3 midSky = vec3(0.26, 0.59, 0.91);
-    vec3 zenith = vec3(0.14, 0.44, 0.83);
+    // Dusk: amber horizon into deep wine
+    vec3 horizonGlow = vec3(0.96, 0.52, 0.25);
+    vec3 lowerSky = vec3(0.72, 0.22, 0.15);
+    vec3 midSky = vec3(0.32, 0.07, 0.11);
+    vec3 zenith = vec3(0.07, 0.02, 0.05);
 
-    vec3 col = mix(horizonBlue, lowerSky, smoothstep(0.0, 0.14, up));
+    vec3 col = mix(horizonGlow, lowerSky, smoothstep(0.0, 0.14, up));
     col = mix(col, midSky, smoothstep(0.10, 0.42, up));
     col = mix(col, zenith, smoothstep(0.36, 0.90, up));
 
-    // Soft natural daytime white cumulus clouds drifting gently overhead
+    // Lit clouds drifting overhead
     if (dir.y > 0.02) {
       vec2 cloudUV = dir.xz / (dir.y + 0.20) * 0.50 + vec2(uTime * 0.0038, uTime * 0.0014);
       float n1 = fbm(cloudUV * 1.35);
@@ -67,15 +67,15 @@ const SKY_FRAGMENT_SHADER = /* glsl */ `
       float horizonFade = smoothstep(0.02, 0.12, dir.y) * (1.0 - smoothstep(0.52, 0.88, dir.y));
       float mask = cloudDensity * horizonFade * 0.66;
 
-      vec3 cloudShadow = vec3(0.83, 0.90, 0.97);
-      vec3 cloudLit = vec3(0.99, 0.995, 1.0);
+      vec3 cloudShadow = vec3(0.30, 0.07, 0.11);
+      vec3 cloudLit = vec3(0.95, 0.46, 0.28);
       vec3 cloudCol = mix(cloudShadow, cloudLit, clamp(0.42 + 0.58 * n2, 0.0, 1.0));
       col = mix(col, cloudCol, mask);
     }
 
-    // Smooth daytime horizon-to-ocean blend below the horizon line
+    // Blend into the sea below the horizon
     if (h < 0.0) {
-      col = mix(horizonBlue, vec3(0.06, 0.34, 0.60), smoothstep(0.0, -0.14, h));
+      col = mix(horizonGlow, vec3(0.12, 0.03, 0.05), smoothstep(0.0, -0.14, h));
     }
 
     gl_FragColor = vec4(col, 1.0);
@@ -180,15 +180,15 @@ ${NOISE_LOOKUP_GLSL}
     vec3 V = normalize(cameraPosition - vWorldPos);
     vec3 L = normalize(uLightDir);
 
-    // Natural daylight directional slope shading (brighter sunlit slopes, deeper blue troughs)
+    // Slope shading
     float ndotl = max(dot(N, L), 0.0);
     float ndotv = max(dot(N, V), 0.0);
     float fresnel = pow(1.0 - ndotv, 4.2);
 
-    // Clear, natural sapphire-to-cerulean daytime ocean water (no sunset tint, no neon)
-    vec3 deepTrough = vec3(0.025, 0.20, 0.42);
-    vec3 midOcean = vec3(0.055, 0.35, 0.61);
-    vec3 crestAqua = vec3(0.13, 0.51, 0.74);
+    // Wine-dark water at dusk
+    vec3 deepTrough = vec3(0.040, 0.014, 0.040);
+    vec3 midOcean = vec3(0.085, 0.028, 0.066);
+    vec3 crestAqua = vec3(0.20, 0.062, 0.098);
 
     float sunSlope = smoothstep(0.25, 0.88, ndotl);
     vec3 waterCol = mix(deepTrough, midOcean, clamp(0.32 + sunSlope * 0.55 + vWaveCrest * 0.25, 0.0, 1.0));
@@ -196,19 +196,19 @@ ${NOISE_LOOKUP_GLSL}
     float sss = pow(clamp(vWaveCrest * 0.72 + (c1 - 0.3) * 0.45, 0.0, 1.0), 2.0) * (0.45 + 0.55 * sunSlope);
     waterCol = mix(waterCol, crestAqua, sss * 0.52);
 
-    // Crisp daytime blue sky reflection across grazing angles
+    // Sunset reflected at grazing angles
     vec3 reflDir = reflect(-V, N);
     vec3 skyReflect = mix(
-      vec3(0.32, 0.63, 0.91),
-      vec3(0.76, 0.90, 0.99),
+      vec3(0.17, 0.045, 0.095),
+      vec3(0.80, 0.33, 0.20),
       clamp(1.0 - max(reflDir.y, 0.0), 0.0, 1.0)
     );
-    waterCol = mix(waterCol, skyReflect, clamp(fresnel * 0.66 + 0.07, 0.0, 0.76));
+    waterCol = mix(waterCol, skyReflect, clamp(fresnel * 0.62 + 0.05, 0.0, 0.7));
 
-    // Subtle crisp neutral-white daylight ripple glints (no orange glow, no visible sun path)
+    // Low-sun glints
     vec3 H = normalize(L + V);
-    float glint = pow(max(dot(N, H), 0.0), 140.0) * 0.28 * detailFade;
-    waterCol += vec3(0.94, 0.98, 1.0) * glint;
+    float glint = pow(max(dot(N, H), 0.0), 140.0) * 0.75 * detailFade;
+    waterCol += vec3(1.0, 0.66, 0.36) * glint;
 
     // ==================== PHYSICALLY CONNECTED SHIP WAKE, BOW WAVE & FOAM ====================
     // Vessel spans approx X in [-24.5, +24.8], Z in [-5.8, +5.8]
@@ -250,7 +250,7 @@ ${NOISE_LOOKUP_GLSL}
     float vArmBand = 1.0 - smoothstep(0.2, 2.1 + bowAft * 0.032, vArmDist);
     float vWake = step(hullPos.x, 23.6) * vArmBand * exp(-bowAft * 0.017) * smoothstep(0.36, 0.76, foamWarp * 0.55 + fineLace * 0.55) * 0.74;
 
-    // Aerated turquoise-blue disturbed water halo transitioning between foam and calm ocean
+    // Aerated water halo transitioning between foam and calm ocean
     float disturbedZone = clamp(
       inHullX * smoothstep(-0.2, 0.3, signedOut) * (1.0 - smoothstep(0.5, 4.2, signedOut)) * 0.55 +
       isAft * smoothstep(washHalfW * 1.35, 0.0, abs(hullPos.y)) * exp(-aftDist * 0.015) * 0.7 +
@@ -258,29 +258,26 @@ ${NOISE_LOOKUP_GLSL}
       0.0,
       1.0
     );
-    vec3 aeratedWater = vec3(0.18, 0.58, 0.78);
+    vec3 aeratedWater = vec3(0.24, 0.09, 0.12);
     waterCol = mix(waterCol, aeratedWater, disturbedZone * 0.42);
 
     // 5. Subtle organic wind-driven whitecaps on the steepest open-ocean crests
     float crestWhitecap = smoothstep(0.76, 0.94, vWaveCrest * 0.68 + c2 * 0.36) * smoothstep(0.52, 0.78, c3) * 0.26 * detailFade;
 
     float totalFoam = clamp(hullFoam * 0.92 + bowSpray * 0.98 + sternWash * 0.88 + vWake + crestWhitecap, 0.0, 0.96);
-    vec3 foamColor = mix(vec3(0.86, 0.94, 0.99), vec3(0.98, 0.995, 1.0), smoothstep(0.25, 0.85, totalFoam));
+    vec3 foamColor = mix(vec3(0.62, 0.36, 0.31), vec3(0.98, 0.80, 0.66), smoothstep(0.25, 0.85, totalFoam));
     waterCol = mix(waterCol, foamColor, totalFoam);
 
-    // Clean daytime blue horizon mist blending smoothly into the sky
+    // Horizon haze
     float fogFactor = smoothstep(85.0, 220.0, camDist);
-    vec3 horizonFog = vec3(0.73, 0.88, 0.98);
+    vec3 horizonFog = vec3(0.80, 0.34, 0.20);
     waterCol = mix(waterCol, horizonFog, fogFactor);
 
     gl_FragColor = vec4(waterCol, 1.0);
   }
 `;
 
-/**
- * Clear Sunny Daytime Blue Sky Dome, Natural Multi-Scale Blue Ocean Shader with
- * Physically Connected Bow Wave & Ship Wake, and Balanced Neutral Daylight Rig.
- */
+/** Dusk sky dome, animated sea with the ship's wake, and warm low-sun lighting. */
 export const OceanSunsetEnvironment = memo(function OceanSunsetEnvironment({
   reducedMotion,
 }: {
@@ -337,23 +334,23 @@ export const OceanSunsetEnvironment = memo(function OceanSunsetEnvironment({
 
   return (
     <>
-      <color attach="background" args={['#7BB6EA']} />
-      <fog attach="fog" args={['#B7DCF6', 88, 235]} />
+      <color attach="background" args={['#3A0D14']} />
+      <fog attach="fog" args={['#8A2E20', 110, 260]} />
 
-      {/* Clear Sunny Daytime Blue Sky Dome (no visible sun disc, no sunset) */}
+      {/* Dusk sky dome */}
       <mesh material={skyMaterial} scale={[260, 260, 260]}>
         <sphereGeometry args={[1, 32, 24]} />
       </mesh>
 
-      {/* Natural Bright Daytime Atmospheric Lighting Rig */}
-      <ambientLight intensity={0.68} color="#F5FAFF" />
-      <hemisphereLight intensity={0.88} color="#D2EBFF" groundColor="#1B5682" />
+      {/* Dusk lighting */}
+      <ambientLight intensity={0.42} color="#FFD9C4" />
+      <hemisphereLight intensity={0.7} color="#E98A6E" groundColor="#2A0B12" />
 
-      {/* Primary Neutral-White Overhead/Angled Daytime Sunlight (crisp ship & container shadows) */}
+      {/* Low sun behind the ship */}
       <directionalLight
-        position={[-26, 38, -22]}
-        intensity={1.9}
-        color="#FFFFFF"
+        position={[-26, 24, -22]}
+        intensity={2.6}
+        color="#FF9E5C"
         castShadow
         shadow-mapSize={[1536, 1536]}
         shadow-bias={-0.0004}
@@ -365,16 +362,16 @@ export const OceanSunsetEnvironment = memo(function OceanSunsetEnvironment({
         shadow-camera-far={120}
       />
 
-      {/* Starboard/Front Clean Daytime Fill illuminating white hull & vibrant containers */}
-      <directionalLight position={[26, 28, 30]} intensity={1.15} color="#F7FBFF" />
+      {/* Warm fill so the hull and client names stay readable */}
+      <directionalLight position={[26, 28, 30]} intensity={1.35} color="#FFE0B8" />
 
-      {/* Port/Stern Soft Sky Bounce Fill for balanced 360-degree viewing */}
-      <directionalLight position={[-24, 18, 24]} intensity={0.68} color="#E9F4FF" />
+      {/* Soft port-side fill */}
+      <directionalLight position={[-24, 18, 24]} intensity={0.4} color="#F0909A" />
 
-      {/* Cool Maritime Sky Rim Light for crisp steel edge definition */}
-      <directionalLight position={[18, 16, -26]} intensity={0.58} color="#CBE5FF" />
+      {/* Sunset rim */}
+      <directionalLight position={[18, 16, -26]} intensity={0.9} color="#FF7A4A" />
 
-      {/* High-Detail Animated Multi-Wave Clear Blue Ocean with Physically Connected Wake & Bow Foam */}
+      {/* Sea with wake and bow foam */}
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, -2.05, 0]}

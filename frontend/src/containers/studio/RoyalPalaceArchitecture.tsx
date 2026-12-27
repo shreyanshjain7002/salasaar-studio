@@ -254,7 +254,7 @@ function createBannerTexture(kind: BannerIconKind): THREE.CanvasTexture | null {
     code: 'DIGITAL',
     growth: 'GROWTH',
   };
-  ctx.font = '600 22px "Space Grotesk", sans-serif';
+  ctx.font = '600 22px "Anek Latin Variable", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#F3CD75';
   ctx.fillText(labels[kind], 128, 344);

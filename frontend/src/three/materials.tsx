@@ -67,65 +67,47 @@ const InstancedRibs = memo(function InstancedRibs({
   );
 });
 
-/**
- * Natural golden-daylight international cargo port lighting + procedural sky/ocean reflection environment.
- */
-export const StudioLighting = memo(function StudioLighting({
-  intensity = 1,
-  isMobile = false,
-}: {
-  intensity?: number;
-  isMobile?: boolean;
-}) {
+/** Night dock: warm floodlights from the crane, a cool rim from the harbour behind. */
+export const StudioLighting = memo(function StudioLighting({ isMobile = false }: { isMobile?: boolean }) {
   return (
     <>
       <Environment resolution={128} frames={1}>
-        {/* Clean neutral studio overhead bounce (no blue tint) */}
+        {/* Rows of overhead floodlights give the paint and steel long warm highlights */}
+        {[-12, -4, 4, 12].map((x) => (
+          <Lightformer
+            key={x}
+            form="rect"
+            intensity={3.2}
+            color="#FFD9A0"
+            scale={[1.6, 16, 1]}
+            position={[x, 13, 4]}
+            rotation={[Math.PI / 2, 0, 0]}
+          />
+        ))}
         <Lightformer
           form="rect"
-          intensity={2.0}
-          color="#FFFFFF"
-          scale={[38, 20, 1]}
-          position={[0, 17, 2]}
-          rotation={[Math.PI / 2, 0, 0]}
-        />
-        {/* Warm natural key light reflection */}
-        <Lightformer
-          form="rect"
-          intensity={2.5}
-          color="#FFF7E6"
-          scale={[14, 13, 1]}
-          position={[18, 12, 9]}
-          rotation={[0, -Math.PI / 2.5, 0]}
-        />
-        {/* Neutral clean left fill bounce */}
-        <Lightformer
-          form="rect"
-          intensity={1.45}
-          color="#F5F5F5"
-          scale={[16, 10, 1]}
-          position={[-17, 7, -4]}
-          rotation={[0, Math.PI / 2.3, 0]}
-        />
-        {/* Concrete dock apron bounce */}
-        <Lightformer
-          form="rect"
-          intensity={1.05}
-          color="#F2ECE2"
-          scale={[26, 6, 1]}
-          position={[0, 2, 18]}
+          intensity={0.9}
+          color="#FFB765"
+          scale={[30, 5, 1]}
+          position={[0, 4, 18]}
           rotation={[0, Math.PI, 0]}
+        />
+        <Lightformer
+          form="rect"
+          intensity={1.1}
+          color="#C2334A"
+          scale={[40, 6, 1]}
+          position={[0, 3, -18]}
         />
       </Environment>
 
-      <ambientLight intensity={0.6 * intensity} color="#FFFFFF" />
-      <hemisphereLight intensity={0.82 * intensity} color="#FFFFFF" groundColor="#C6BCB0" />
+      <ambientLight intensity={0.22} color="#FFDCC2" />
+      <hemisphereLight intensity={0.5} color="#C9828A" groundColor="#2A0C10" />
 
-      {/* Warm natural sunlight casting crisp angled shadows across corrugated ribs and concrete dock */}
       <directionalLight
-        position={[14, 18, 13]}
-        intensity={2.25 * intensity}
-        color="#FFF6E8"
+        position={[7, 17, 13]}
+        intensity={2.5}
+        color="#FFD8A3"
         castShadow
         shadow-mapSize={isMobile ? [1024, 1024] : [2048, 2048]}
         shadow-camera-left={-17}
@@ -137,12 +119,8 @@ export const StudioLighting = memo(function StudioLighting({
         shadow-bias={-0.00025}
         shadow-normalBias={0.022}
       />
-
-      {/* Clean neutral left-front fill so 3/4 side corrugations show crisp highlight-to-shadow relief */}
-      <directionalLight position={[-13, 11, 9]} intensity={0.82 * intensity} color="#F7F7F7" />
-
-      {/* Soft warm rim light from behind */}
-      <directionalLight position={[-6, 7, -14]} intensity={0.62 * intensity} color="#FFF0D6" />
+      <directionalLight position={[-14, 9, 6]} intensity={0.35} color="#E8707A" />
+      <directionalLight position={[-6, 9, -14]} intensity={1.5} color="#FF9A6B" />
     </>
   );
 });
@@ -186,7 +164,7 @@ function drawCrispStencilText(
   text: string,
   x: number,
   y: number,
-  fill = '#FFFFFF',
+  fill = '#F8E7C4',
   condensedScaleX = 1,
 ) {
   ctx.save();
@@ -194,15 +172,7 @@ function drawCrispStencilText(
   if (condensedScaleX !== 1) {
     ctx.scale(condensedScaleX, 1);
   }
-  ctx.shadowColor = 'rgba(8, 13, 24, 0.72)';
-  ctx.shadowBlur = 10;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 4;
-  ctx.strokeStyle = 'rgba(8, 13, 24, 0.42)';
-  ctx.lineWidth = 4;
-  ctx.lineJoin = 'round';
-  ctx.strokeText(text, 0, 0);
-  ctx.fillStyle = fill;
+    ctx.fillStyle = fill;
   ctx.fillText(text, 0, 0);
   ctx.restore();
 }
@@ -245,7 +215,7 @@ function resolveTwoLineDoorTitle(
 
   let fontSize = preferredFontSize;
   while (fontSize > minFontSize) {
-    ctx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${fontSize}px "Anek Latin Variable", sans-serif`;
     const widest = Math.max(...lines.map((l) => ctx.measureText(l).width * condensedScaleX));
     if (widest <= maxSafeWidth) break;
     fontSize -= 3;
@@ -298,17 +268,17 @@ function createLeftDoorStencilTexture(
 
   if (ajarDoor === 'left') {
     // Exterior technical stencil on Container 01's open left door
-    ctx.font = '700 44px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 244, 'rgba(255,255,255,0.94)', 0.92);
-    ctx.font = '600 32px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, '22G1 · SALASAR', bayCenterX, 304, 'rgba(255,255,255,0.86)', 0.92);
+    ctx.font = '700 44px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 244, 'rgba(248,231,196,0.84)', 0.92);
+    ctx.font = '600 32px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, '22G1 · SALASAR', bayCenterX, 304, 'rgba(248,231,196,0.6)', 0.92);
   } else if (ajarDoor === 'right') {
     // Full `03/07` + `SLSU` + 2-line title on the closed left door when right door is open
-    ctx.font = '700 228px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, indexLabel, bayCenterX, 298, '#FFFFFF', 0.92);
+    ctx.font = '700 228px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, indexLabel, bayCenterX, 298, '#F8E7C4', 0.92);
 
-    ctx.font = '700 40px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 452, 'rgba(255,255,255,0.95)', 0.94);
+    ctx.font = '700 40px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 452, 'rgba(248,231,196,0.85)', 0.94);
 
     const { fontSize, lines, condensedScaleX } = resolveTwoLineDoorTitle(
       ctx,
@@ -318,19 +288,19 @@ function createLeftDoorStencilTexture(
       72,
       0.88,
     );
-    ctx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${fontSize}px "Anek Latin Variable", sans-serif`;
     const lh = Math.round(fontSize * 1.14);
     const startY = 612 - ((lines.length - 1) * lh) / 2;
     lines.forEach((l, i) =>
-      drawCrispStencilText(ctx, l, bayCenterX, startY + i * lh, '#FFFFFF', condensedScaleX),
+      drawCrispStencilText(ctx, l, bayCenterX, startY + i * lh, '#F8E7C4', condensedScaleX),
     );
   } else {
     // Standard closed containers (02, 04, 05, 06): bold numeral + ISO code in the rod-free bay
-    ctx.font = '700 256px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, indexLabel, bayCenterX, 368, '#FFFFFF', 0.92);
+    ctx.font = '700 256px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, indexLabel, bayCenterX, 368, '#F8E7C4', 0.92);
 
-    ctx.font = '700 44px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 546, 'rgba(255,255,255,0.95)', 0.94);
+    ctx.font = '700 44px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 546, 'rgba(248,231,196,0.85)', 0.94);
   }
 
   // Bottom safety bar inside rod-free bay
@@ -372,8 +342,8 @@ function createRightDoorStencilTexture(
   // Top ISO code & yellow hazard chevrons positioned cleanly inside the rod-free upper bay (148px..522px)
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 32px "Space Grotesk", sans-serif';
-  drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, 152, 86, 'rgba(255,255,255,0.92)', 0.92);
+  ctx.font = '700 32px "Anek Latin Variable", sans-serif';
+  drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, 152, 86, 'rgba(248,231,196,0.82)', 0.92);
 
   ctx.fillStyle = '#F5B82E';
   for (let i = 0; i < 3; i++) {
@@ -390,17 +360,17 @@ function createRightDoorStencilTexture(
 
   if (ajarDoor === 'right') {
     // Exterior technical stencil on Containers 03 & 07 open right door
-    ctx.font = '700 44px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 244, 'rgba(255,255,255,0.94)', 0.92);
-    ctx.font = '600 32px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, '22G1 · SALASAR', bayCenterX, 304, 'rgba(255,255,255,0.86)', 0.92);
+    ctx.font = '700 44px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 244, 'rgba(248,231,196,0.84)', 0.92);
+    ctx.font = '600 32px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, '22G1 · SALASAR', bayCenterX, 304, 'rgba(248,231,196,0.6)', 0.92);
   } else if (ajarDoor === 'left') {
     // Full `01` + `SLSU 0001` + `THE / STUDIO` stack on closed right door of Container 01
-    ctx.font = '700 228px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, indexLabel, bayCenterX, 298, '#FFFFFF', 0.92);
+    ctx.font = '700 228px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, indexLabel, bayCenterX, 298, '#F8E7C4', 0.92);
 
-    ctx.font = '700 40px "Space Grotesk", sans-serif';
-    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 452, 'rgba(255,255,255,0.95)', 0.94);
+    ctx.font = '700 40px "Anek Latin Variable", sans-serif';
+    drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, bayCenterX, 452, 'rgba(248,231,196,0.85)', 0.94);
 
     const { fontSize, lines, condensedScaleX } = resolveTwoLineDoorTitle(
       ctx,
@@ -410,11 +380,11 @@ function createRightDoorStencilTexture(
       74,
       0.88,
     );
-    ctx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${fontSize}px "Anek Latin Variable", sans-serif`;
     const lh = Math.round(fontSize * 1.14);
     const startY = 612 - ((lines.length - 1) * lh) / 2;
     lines.forEach((l, i) =>
-      drawCrispStencilText(ctx, l, bayCenterX, startY + i * lh, '#FFFFFF', condensedScaleX),
+      drawCrispStencilText(ctx, l, bayCenterX, startY + i * lh, '#F8E7C4', condensedScaleX),
     );
   } else {
     // Larger two-line balanced industrial stencil title on right door (Containers 02, 04, 05, 06)
@@ -426,11 +396,11 @@ function createRightDoorStencilTexture(
       82,
       0.88,
     );
-    ctx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
+    ctx.font = `700 ${fontSize}px "Anek Latin Variable", sans-serif`;
     const lh = Math.round(fontSize * 1.18);
     const startY = 486 - ((lines.length - 1) * lh) / 2;
     lines.forEach((l, i) =>
-      drawCrispStencilText(ctx, l, bayCenterX, startY + i * lh, '#FFFFFF', condensedScaleX),
+      drawCrispStencilText(ctx, l, bayCenterX, startY + i * lh, '#F8E7C4', condensedScaleX),
     );
   }
 
@@ -460,10 +430,10 @@ function createSideStencilTexture(indexLabel: string): THREE.CanvasTexture | nul
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
 
-  ctx.font = '700 46px "Space Grotesk", sans-serif';
-  drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, 28, 78, 'rgba(255,255,255,0.92)');
+  ctx.font = '700 46px "Anek Latin Variable", sans-serif';
+  drawCrispStencilText(ctx, `SLSU 00${indexLabel}`, 28, 78, 'rgba(248,231,196,0.82)');
 
-  ctx.font = '600 32px "Space Grotesk", sans-serif';
+  ctx.font = '600 32px "Anek Latin Variable", sans-serif';
   drawCrispStencilText(ctx, '22G1  ·  SALASAR', 28, 136, 'rgba(255,255,255,0.82)');
 
   ctx.fillStyle = '#F5B82E';
@@ -487,13 +457,11 @@ const ContainerCargoInterior = memo(function ContainerCargoInterior({
   w,
   h,
   d,
-  lit,
 }: {
   variant: CargoVariant;
   w: number;
   h: number;
   d: number;
-  lit: boolean;
 }) {
   const floorY = -h / 2 + 0.16;
 
@@ -522,7 +490,7 @@ const ContainerCargoInterior = memo(function ContainerCargoInterior({
       {/* Light industrial grey-white corrugated interior liner (matches Reference Image 1!) */}
       <mesh position={[0, 0, -d / 2 + 0.15]} receiveShadow>
         <planeGeometry args={[w - 0.24, h - 0.24]} />
-        <meshStandardMaterial color="#CFD6E0" roughness={0.56} metalness={0.15} />
+        <meshStandardMaterial color="#D9B98A" emissive="#FF9A36" emissiveIntensity={0.42} roughness={0.7} />
       </mesh>
       {[-1, 1].map((dir) => (
         <mesh
@@ -532,21 +500,23 @@ const ContainerCargoInterior = memo(function ContainerCargoInterior({
           receiveShadow
         >
           <planeGeometry args={[d - 0.28, h - 0.24]} />
-          <meshStandardMaterial color="#CFD6E0" roughness={0.56} metalness={0.15} />
+          <meshStandardMaterial color="#D9B98A" emissive="#FF9A36" emissiveIntensity={0.42} roughness={0.7} />
         </mesh>
       ))}
       <InstancedRibs
         instances={innerRibInstances}
-        color="#E3E8EF"
-        roughness={0.49}
-        metalness={0.18}
+        color="#E8C896"
+        emissive="#FFA646"
+        emissiveIntensity={0.5}
+        roughness={0.62}
+        metalness={0}
         receiveShadow
       />
 
       {/* Interior ceiling panel + glowing warm LED workshop strip light */}
       <mesh position={[0, h / 2 - 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <planeGeometry args={[w - 0.24, d - 0.28]} />
-        <meshStandardMaterial color="#D8DFE8" roughness={0.6} metalness={0.15} />
+        <meshStandardMaterial color="#D9B98A" emissive="#FFB45A" emissiveIntensity={0.5} roughness={0.7} />
       </mesh>
       <group position={[-0.22, h / 2 - 0.16, 0.35]}>
         <mesh>
@@ -558,7 +528,7 @@ const ContainerCargoInterior = memo(function ContainerCargoInterior({
           <meshStandardMaterial
             color="#FFF4D2"
             emissive="#FFCA64"
-            emissiveIntensity={lit ? 2.4 : 0.6}
+            emissiveIntensity={3}
           />
         </mesh>
       </group>
@@ -786,7 +756,6 @@ export const ShippingContainerMesh = memo(function ShippingContainerMesh({
         w={w}
         h={h}
         d={d}
-        lit={Boolean(ajarDoor)}
       />
 
       {/* Recessed Exterior Steel Shell Panels */}

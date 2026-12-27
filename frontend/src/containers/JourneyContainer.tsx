@@ -224,7 +224,7 @@ export function ClientsCorridorContainer() {
           {/* Subtle Top-Left Section Marker (Matches Container 01 Chrome) */}
           <div className="pointer-events-none absolute top-5 left-5 sm:top-7 sm:left-7 z-20 flex items-center gap-2.5">
             <span className="h-px w-6 bg-[#D4A63D]" />
-            <span className="text-[11px] uppercase tracking-[0.2em] text-[#F3CD75]/85">
+            <span className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]/85">
               05 / OUR CLIENTS
             </span>
           </div>
@@ -236,7 +236,7 @@ export function ClientsCorridorContainer() {
               type="button"
               onClick={handleClose}
               aria-label="Close The Client Corridor and return to container yard"
-              className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.24em] text-[#F3CD75] border border-[#D4A63D]/65 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.38)] backdrop-blur-md transition-all duration-200 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+              className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/65 bg-[#4A0D16]/80 hover:bg-[#710F1B] hover:border-[#F3CD75] hover:shadow-[0_0_20px_rgba(212,166,61,0.38)] backdrop-blur-md transition-all duration-200 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
             >
               <span>CLOSE</span>
               <X size={15} />
@@ -292,7 +292,7 @@ export function ClientsCorridorContainer() {
                 className="pointer-events-none absolute inset-0 z-40 flex flex-col items-center justify-center bg-[#180609]"
               >
                 <span className="h-px w-12 bg-[#D4A63D]/70 mb-3" />
-                <p className="font-display text-xl sm:text-2xl tracking-[0.22em] text-[#F3CD75]">
+                <p className="font-display text-xl sm:text-2xl tracking-[0.06em] text-[#F3CD75]">
                   THE CLIENT CORRIDOR
                 </p>
               </motion.div>

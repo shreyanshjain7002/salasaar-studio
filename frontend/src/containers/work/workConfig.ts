@@ -19,17 +19,17 @@ export const WORK_ROYAL_THEME = {
  */
 export const MARITIME_CLIENT_PALETTE: readonly string[] = [
   // Upper Level (Clients 01–05)
-  '#1687C9', // 01 — Kalyan Medicare · Ocean Blue
-  '#32A88A', // 02 — Gupta Industries · Sea Green
-  '#D96B2B', // 03 — Diya Enterprises · Burnt Orange
-  '#16865B', // 04 — Argha Designers · Emerald Green
-  '#B51E36', // 05 — Shree Duggar · Royal Crimson
+  '#1F5FA0', // 01 — Kalyan Medicare · Ocean Blue
+  '#1F7A66', // 02 — Gupta Industries · Sea Green
+  '#C2551F', // 03 — Diya Enterprises · Burnt Orange
+  '#12664A', // 04 — Argha Designers · Emerald Green
+  '#A3121D', // 05 — Shree Duggar · Royal Crimson
   // Lower Level (Clients 06–10)
-  '#8739C9', // 06 — Osiya by Bafna's · Bright Purple
-  '#D94C9B', // 07 — Rajgharana · Purple-Pink
-  '#E5B52F', // 08 — Salasar Wedding Decor · Golden Yellow
-  '#28AEB2', // 09 — Nakhrali Restaurant · Turquoise
-  '#1C5E9C', // 10 — 15 AD · Deep Maritime Cobalt (signature gold-boxed stencil)
+  '#5E2F94', // 06 — Osiya by Bafna's · Bright Purple
+  '#A62A62', // 07 — Rajgharana · Purple-Pink
+  '#D0931B', // 08 — Salasar Wedding Decor · Golden Yellow
+  '#1C7F86', // 09 — Nakhrali Restaurant · Turquoise
+  '#1D3F86', // 10 — 15 AD · Deep Maritime Cobalt (signature gold-boxed stencil)
 ];
 
 /**

@@ -149,12 +149,12 @@ function createClientStencilTexture(
 
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  ctx.font = '700 40px "Space Grotesk", sans-serif';
+  ctx.font = '700 40px "Anek Latin Variable", sans-serif';
   ctx.fillStyle = '#F5D576';
   ctx.fillText(String(indexNum).padStart(2, '0'), 54, 72);
 
   ctx.textAlign = 'right';
-  ctx.font = '600 24px "Space Grotesk", sans-serif';
+  ctx.font = '600 24px "Anek Latin Variable", sans-serif';
   ctx.fillStyle = 'rgba(255, 248, 235, 0.92)';
   ctx.fillText(`SLSU 03${String(indexNum).padStart(2, '0')}`, 714, 72);
 
@@ -171,7 +171,7 @@ function createClientStencilTexture(
     ctx.lineWidth = 3;
     ctx.strokeRect(220, 128, 328, 132);
 
-    ctx.font = '700 88px "Space Grotesk", sans-serif';
+    ctx.font = '700 88px "Anek Latin Variable", sans-serif';
     ctx.fillStyle = '#FFF8EB';
     ctx.fillText('15 AD', 384, 198);
   } else {
@@ -179,7 +179,7 @@ function createClientStencilTexture(
     let fontSize = 58;
     let lines: string[] = [];
     while (fontSize >= 38) {
-      ctx.font = `700 ${fontSize}px "Space Grotesk", sans-serif`;
+      ctx.font = `700 ${fontSize}px "Anek Latin Variable", sans-serif`;
       lines = [];
       let cur = '';
       for (const w of words) {
@@ -660,12 +660,12 @@ export const ClientDeckContainer = memo(function ClientDeckContainer({
       {/* Subtle Royal Crimson & Antique Gold Hover Badge */}
       {hovered && canHover && (
         <Html center position={[0, H / 2 + 0.85, 0]} distanceFactor={18} style={{ pointerEvents: 'none' }}>
-          <div className="pointer-events-none px-3.5 py-1.5 bg-[#180609]/95 border border-[#D4A63D] shadow-[0_10px_30px_rgba(0,0,0,0.65)] whitespace-nowrap text-[11px] uppercase tracking-[0.2em] text-[#F5EBDD] font-semibold flex items-center gap-2 rounded-sm">
+          <div className="pointer-events-none px-3.5 py-1.5 bg-[#180609]/95 border border-[#D4A63D] shadow-[0_10px_30px_rgba(0,0,0,0.65)] whitespace-nowrap text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD] font-semibold flex items-center gap-2 rounded-sm">
             <span className="text-[#F3CD75]">{String(index + 1).padStart(2, '0')}</span>
             <span className={boxed ? 'px-1.5 py-0.5 border border-[#F3CD75]' : ''}>
               {displayName}
             </span>
-            <span className="text-[11px] text-[#D4A63D]/90">
+            <span className="text-[13px] text-[#D4A63D]/90">
               · {deckLevel === 'upper' ? 'Upper' : 'Lower'}
             </span>
           </div>

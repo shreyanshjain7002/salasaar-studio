@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { ContactShadows, Environment, Float, Lightformer, Text } from '@react-three/drei';
+import { ContactShadows, Environment, Float, Lightformer, MeshReflectorMaterial, Text } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 import * as THREE from 'three';
 import { X } from 'lucide-react';
@@ -309,16 +309,16 @@ const ExhibitionDisplayBooth = memo(function ExhibitionDisplayBooth({
 
         {/* Upgrade Numeral Crest at Top of Display */}
         <Text
-          font="/fonts/CormorantGaramond-Bold.ttf"
+          font="/fonts/RozhaOne-Regular.woff"
           position={[0, 1.28, 0.74]}
-          fontSize={0.21}
-          letterSpacing={0.2}
+          fontSize={0.26}
+          letterSpacing={0.03}
           color="#F3CD75"
           anchorX="center"
           anchorY="middle"
           fontWeight={700}
         >
-          {`UPGRADE ${asset.displayNumber}`}
+          {`Service ${Number(asset.displayNumber)}`}
         </Text>
 
         {/* Mapped Local Service Visual Lightbox */}
@@ -354,18 +354,18 @@ const ExhibitionDisplayBooth = memo(function ExhibitionDisplayBooth({
 
         {/* Small Crimson & Gold Service Nameplate Below the Image */}
         <mesh position={[0, -1.02, 0.735]} castShadow>
-          <boxGeometry args={[2.02, 0.34, 0.045]} />
+          <boxGeometry args={[2.06, 0.46, 0.045]} />
           <meshStandardMaterial color="#D4A63D" metalness={0.86} roughness={0.22} />
         </mesh>
         <mesh position={[0, -1.02, 0.765]}>
-          <boxGeometry args={[1.98, 0.30, 0.018]} />
+          <boxGeometry args={[2.02, 0.42, 0.018]} />
           <meshStandardMaterial color={accent.plinth} metalness={0.26} roughness={0.44} />
         </mesh>
         <Text
-          font="/fonts/CormorantGaramond-Bold.ttf"
+          font="/fonts/RozhaOne-Regular.woff"
           position={[0, -1.02, 0.78]}
-          fontSize={0.115}
-          letterSpacing={0.025}
+          fontSize={0.165}
+          letterSpacing={0}
           color="#F3CD75"
           anchorX="center"
           anchorY="middle"
@@ -373,7 +373,7 @@ const ExhibitionDisplayBooth = memo(function ExhibitionDisplayBooth({
           textAlign="center"
           fontWeight={700}
         >
-          {asset.shortTitle.toUpperCase()}
+          {asset.shortTitle}
         </Text>
 
         {/* Floating Sculptural 3D Gold Crown Emblem */}
@@ -592,8 +592,8 @@ function ExhibitionGalleryStage({
   return (
     <>
       {/* Continuous Edge-to-Edge Rich Royal Burgundy Exhibition Atmosphere */}
-      <color attach="background" args={['#340810']} />
-      <fog attach="fog" args={['#340810', 22, 54]} />
+      <color attach="background" args={['#1C060B']} />
+      <fog attach="fog" args={['#1C060B', 22, 54]} />
       <CameraController getTarget={getCameraTarget} />
 
       {/* Offline Royal Burgundy & Antique Gold Studio Reflections for Metallic Frames & Crowns */}
@@ -633,7 +633,7 @@ function ExhibitionGalleryStage({
       </Environment>
 
       {/* Warm Royal Burgundy & Antique Gold Exhibition Hall Lighting (Zero Yellow-Brown Floor Cast) */}
-      <ambientLight intensity={0.62} color="#FFF0F2" />
+      <ambientLight intensity={0.4} color="#FFE3D6" />
       <hemisphereLight args={['#8C1B2B', '#28050C', 0.55]} />
       <directionalLight
         position={[7, 13, 9]}
@@ -642,7 +642,7 @@ function ExhibitionGalleryStage({
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
-      <pointLight position={[0, 6, -5]} intensity={1.85} color="#710F1B" distance={36} />
+      <pointLight position={[0, 5, -9]} intensity={60} color="#D23A2A" distance={36} />
       <pointLight position={[-11, 5, 6]} intensity={0.82} color="#F3CD75" distance={24} />
       <pointLight position={[11, 5, 6]} intensity={0.82} color="#F3CD75" distance={24} />
 
@@ -651,15 +651,15 @@ function ExhibitionGalleryStage({
 
       {/* Floating Exhibition Title (No Dark Backdrop Plane — Continuous Royal Burgundy Edge-to-Edge) */}
       <Text
-       font="/fonts/CormorantGaramond-Bold.ttf"
+       font="/fonts/RozhaOne-Regular.woff"
         position={[0, 8.1, -6.2]}
-        fontSize={isMobile ? 0.76 : 1.12}
-        letterSpacing={0.28}
+        fontSize={isMobile ? 1 : 1.7}
+        letterSpacing={0.02}
         color="#F6D58A"
         anchorX="center"
         anchorY="middle"
       >
-        SALASAR SERVICE EXHIBITION
+        What we do
         <meshStandardMaterial
           color="#F6D58A"
           emissive="#D4A63D"
@@ -670,15 +670,24 @@ function ExhibitionGalleryStage({
         />
       </Text>
 
-      {/* Pure Rich Royal Burgundy Gallery Floor (Low Metalness / EnvMap Intensity Prevents Brown Cast) + Preserved Gold Rings */}
+      {/* Polished hall floor. Weaker devices skip the mirror pass. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -2.08, 0]} receiveShadow>
         <planeGeometry args={[64, 38]} />
-        <meshStandardMaterial
-          color="#3A0812"
-          metalness={0.04}
-          roughness={0.78}
-          envMapIntensity={0.14}
-        />
+        {LOW_POWER_DEVICE ? (
+          <meshStandardMaterial color="#24060C" metalness={0.1} roughness={0.6} envMapIntensity={0.14} />
+        ) : (
+          <MeshReflectorMaterial
+            resolution={512}
+            blur={[200, 60]}
+            mixBlur={0.8}
+            mixStrength={6}
+            mirror={0.75}
+            color="#3A0A13"
+            roughness={0.7}
+            metalness={0.3}
+            envMapIntensity={0.1}
+          />
+        )}
       </mesh>
       <group position={[0, -2.065, -6.5]} rotation={[-Math.PI / 2, 0, 0]}>
         <mesh>
@@ -762,7 +771,7 @@ export function ServicesExhibitionScene({
   }, []);
 
   return (
-    <div ref={stageRef} className="absolute inset-0 w-full h-full touch-none select-none bg-[#340810]">
+    <div ref={stageRef} className="absolute inset-0 w-full h-full touch-none select-none bg-[#1C060B]">
       <Canvas
         camera={{ position: [0, 2.0, 21.5], fov: 42 }}
         dpr={[1, 1.5]}
@@ -793,7 +802,7 @@ export function ServicesExhibitionScene({
  * Container 02 — OUR SERVICES (Full-Screen 3D Exhibition + Dedicated Service Pages)
  * Uses the same full-screen portal architecture as Container 01:
  * - 100vw × 100dvh continuous rich Royal Burgundy & Antique Gold exhibition
- * - Five clickable 3D displays (UPGRADE 01–05) mapped via `getServiceDisplayAsset()`
+ * - Five clickable 3D displays (Service 1–5) mapped via `getServiceDisplayAsset()`
  * - Fixed camera experience with wheel/pinch zoom disabled
  * - Clicking any display opens its dedicated full-screen burgundy-and-gold service page
  */
@@ -864,7 +873,7 @@ export function ServicesContainer() {
       {open && (
         <motion.div
           key="container-02-services-exhibition"
-          className="fixed inset-0 z-[70] w-screen h-[100dvh] overflow-hidden bg-[#340810] text-[#FAF3E6] flex flex-col"
+          className="fixed inset-0 z-[70] w-screen h-[100dvh] overflow-hidden bg-[#1C060B] text-[#FAF3E6] flex flex-col"
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -874,17 +883,17 @@ export function ServicesContainer() {
           aria-label="Container 02 — Our Services Exhibition"
         >
           {/* Top Royal Exhibition Bar */}
-          <header className="relative z-20 flex items-center justify-between gap-4 px-4 sm:px-7 py-3.5 border-b border-[#D4A63D]/35 bg-[#2B070E]/92 backdrop-blur-md">
+          <header className="relative z-20 flex items-center justify-between gap-4 px-4 sm:px-7 py-3.5 border-b border-[#D4A63D]/35 bg-[#2B070E]/[0.92] backdrop-blur-md">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-10 h-10 sm:w-11 sm:h-11 p-0.5 bg-gradient-to-b from-[#F3CD75] to-[#8C621E] flex-shrink-0">
                 <BrandLogo logoUrl={logoUrl} variant="hero" className="!w-full !h-full" />
               </div>
               <div className="min-w-0">
-                <p className="text-[11px] uppercase tracking-[0.3em] text-[#F3CD75] truncate">
-                  02 / OUR SERVICES
+                <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] truncate">
+                  02 / Exhibition hall
                 </p>
                 <h1 className="font-display text-xl sm:text-2xl text-[#FAF3E6] leading-tight">
-                  SALASAR Service Exhibition
+                  Our services
                 </h1>
               </div>
             </div>
@@ -895,7 +904,7 @@ export function ServicesContainer() {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close Our Services and return to container yard"
-                className="inline-flex items-center gap-2 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/65 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                className="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/65 bg-[#4A0D16]/85 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
               >
                 <span>CLOSE</span>
                 <X size={15} />
@@ -904,7 +913,7 @@ export function ServicesContainer() {
           </header>
 
           {/* Full-Screen 3D Exhibition Stage */}
-          <div className="relative flex-1 w-full overflow-hidden bg-[#340810]">
+          <div className="relative flex-1 w-full overflow-hidden bg-[#1C060B]">
             {isPhone ? (
               <ServicesList categories={categories} onSelect={setSelectedCategoryId} />
             ) : (

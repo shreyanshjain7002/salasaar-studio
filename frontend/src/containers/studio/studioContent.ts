@@ -11,13 +11,13 @@ export const FOUNDER_PORTRAIT_PATH = '/assets/founder-hardik-sharda.webp';
 
 export const STUDIO_MAIN_CONTENT = {
   identityLabel: 'SALASAR STUDIO',
-  headline: 'WE ARE YOUR CREATIVE & DIGITAL GROWTH PARTNER.',
+  headline: 'Your creative & digital growth partner',
   description:
     'We help businesses build a strong digital presence, connect with their target audience, and grow through creative marketing, technology, and strategic business solutions.',
   statement:
     'Our goal is to combine creativity, innovation, and business intelligence to deliver solutions that create real value.',
   features: ['Creativity', 'Innovation', 'Business Intelligence'] as const,
-  ctaLabel: 'EXPLORE OUR STORY',
+  ctaLabel: 'Explore our story',
   ctaSubtext: 'Discover the people, purpose, and vision behind SALASAR Studio.',
 } as const;
 

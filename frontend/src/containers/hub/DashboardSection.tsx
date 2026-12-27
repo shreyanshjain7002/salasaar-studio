@@ -167,7 +167,7 @@ function RoyalDualSeriesChart({ slots }: { slots: MonthlyChartSlot[] }) {
 
   return (
     <div className="w-full space-y-3">
-      <div className="flex flex-wrap items-center gap-4 text-[11px] uppercase tracking-[0.2em]">
+      <div className="flex flex-wrap items-center gap-4 text-[13px] uppercase tracking-[0.06em]">
         {reachCoords.length > 0 && (
           <span className="inline-flex items-center gap-2 text-[#F3CD75]">
             <span className="w-3 h-0.5 bg-[#F3CD75] inline-block" />
@@ -244,7 +244,7 @@ function RoyalDualSeriesChart({ slots }: { slots: MonthlyChartSlot[] }) {
                 textAnchor="middle"
                 fill="#F3CD75"
                 fontSize="10.5"
-                fontFamily="Space Grotesk, sans-serif"
+                fontFamily="Anek Latin Variable, sans-serif"
               >
                 {formatCompactCount(c.val)}
               </text>
@@ -268,7 +268,7 @@ function RoyalDualSeriesChart({ slots }: { slots: MonthlyChartSlot[] }) {
                 textAnchor="middle"
                 fill="#F5EBDD"
                 fontSize="10"
-                fontFamily="Space Grotesk, sans-serif"
+                fontFamily="Anek Latin Variable, sans-serif"
               >
                 {formatCompactCount(c.val)}
               </text>
@@ -284,7 +284,7 @@ function RoyalDualSeriesChart({ slots }: { slots: MonthlyChartSlot[] }) {
               fill="#F5EBDD"
               fillOpacity="0.8"
               fontSize="10"
-              fontFamily="Space Grotesk, sans-serif"
+              fontFamily="Anek Latin Variable, sans-serif"
             >
               {s.label}
             </text>
@@ -474,7 +474,7 @@ export function DashboardSection({
       {/* Section Header & Live Sync Controls */}
       <div className="border-b border-[#D4A63D]/35 pb-6 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+          <div className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
             <BarChart3 size={14} />
             <span>02 · DASHBOARD · STUDIO PERFORMANCE</span>
           </div>
@@ -493,9 +493,9 @@ export function DashboardSection({
 
         {effectiveUpdatedAt && (
         <div className="flex flex-wrap items-center gap-3 self-start lg:self-end">
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#D4A63D]/45 bg-[#180609]/90 rounded-sm text-[11px] text-[#F5EBDD]/85">
+          <div className="inline-flex items-center gap-2 px-3.5 py-2 border border-[#D4A63D]/45 bg-[#180609]/90 rounded-sm text-[13px] text-[#F5EBDD]/85">
             <Clock size={13} className="text-[#F3CD75]" />
-            <span className="uppercase tracking-[0.18em] text-[#D4A63D] text-[11px]">
+            <span className="uppercase tracking-[0.06em] text-[#D4A63D] text-[13px]">
               Last Updated:
             </span>
             <span>{formatLastUpdated(effectiveUpdatedAt)}</span>
@@ -507,7 +507,7 @@ export function DashboardSection({
       {/* ==================== A. PERFORMANCE OVERVIEW (SIX HEADLINE KPI CARDS) ==================== */}
       <section aria-label="Performance Overview">
         <div className="flex items-center justify-between gap-4 mb-4">
-          <h3 className="text-xs uppercase tracking-[0.3em] text-[#F3CD75] font-semibold flex items-center gap-2">
+          <h3 className="text-xs uppercase tracking-[0.06em] text-[#F3CD75] font-semibold flex items-center gap-2">
             <Activity size={14} /> Performance Overview
           </h3>
         </div>
@@ -530,7 +530,7 @@ export function DashboardSection({
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
-                    <p className="text-[11px] sm:text-[11px] uppercase tracking-[0.24em] text-[#F3CD75] font-semibold leading-snug">
+                    <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold leading-snug">
                       {card.displayLabel}
                     </p>
                   </div>
@@ -562,7 +562,7 @@ export function DashboardSection({
                     {card.description}
                   </p>
                   {card.period && (
-                    <p className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D] mt-1.5">
+                    <p className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] mt-1.5">
                       Period: {card.period}
                     </p>
                   )}
@@ -583,7 +583,7 @@ export function DashboardSection({
         >
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#D4A63D]/25">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold flex items-center gap-2">
+              <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold flex items-center gap-2">
                 <TrendingUp size={13} /> Performance Trend
               </p>
               <h3 className="font-display text-2xl text-[#F5EBDD] mt-0.5">
@@ -605,7 +605,7 @@ export function DashboardSection({
           className="lg:col-span-5 border border-[#D4A63D]/45 p-5 sm:p-6 rounded-sm flex flex-col justify-between shadow-[0_16px_38px_rgba(0,0,0,0.5)]"
         >
           <div className="pb-4 border-b border-[#D4A63D]/25">
-            <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold flex items-center gap-2">
+            <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold flex items-center gap-2">
               <Globe2 size={13} /> Platform Overview
             </p>
             <h3 className="font-display text-2xl text-[#F5EBDD] mt-0.5">
@@ -626,10 +626,10 @@ export function DashboardSection({
                     <li key={item.id} className="space-y-1.5">
                       <div className="flex items-baseline justify-between gap-2 text-xs">
                         <div>
-                          <span className="font-medium uppercase tracking-[0.18em] text-[#F5EBDD]">
+                          <span className="font-medium uppercase tracking-[0.06em] text-[#F5EBDD]">
                             {item.platform}
                           </span>
-                          <span className="ml-2 text-[11px] uppercase tracking-[0.16em] text-[#D4A63D]">
+                          <span className="ml-2 text-[13px] uppercase tracking-[0.06em] text-[#D4A63D]">
                             {item.metric_type}
                           </span>
                         </div>
@@ -645,7 +645,7 @@ export function DashboardSection({
                         />
                       </div>
                       {(periodLabel || item.source) && (
-                        <p className="text-[11px] text-[#F5EBDD]/60">
+                        <p className="text-[13px] text-[#F5EBDD]/60">
                           {[periodLabel, item.source].filter(Boolean).join(' · ')}
                         </p>
                       )}

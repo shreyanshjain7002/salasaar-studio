@@ -1,4 +1,5 @@
 import { memo, useEffect, useMemo } from 'react';
+import { MeshReflectorMaterial } from '@react-three/drei';
 import * as THREE from 'three';
 import { Baked } from '@/three/Baked';
 
@@ -25,7 +26,7 @@ function createConcreteDockTextures(): {
   if (!dCtx || !rCtx) return { map: null, roughnessMap: null };
 
   // Base sun-warmed industrial concrete
-  dCtx.fillStyle = '#C5BFB4';
+  dCtx.fillStyle = '#4A3D3C';
   dCtx.fillRect(0, 0, 512, 512);
 
   // Base concrete roughness (mid-high, with smoother damp-sheen pockets)
@@ -43,7 +44,7 @@ function createConcreteDockTextures(): {
     const y = rand() * 512;
     const r = 4 + rand() * 26;
     const dark = rand() > 0.48;
-    dCtx.fillStyle = dark ? 'rgba(138, 132, 122, 0.08)' : 'rgba(222, 216, 206, 0.08)';
+    dCtx.fillStyle = dark ? 'rgba(20, 10, 12, 0.12)' : 'rgba(150, 120, 110, 0.07)';
     dCtx.beginPath();
     dCtx.arc(x, y, r, 0, Math.PI * 2);
     dCtx.fill();
@@ -71,7 +72,7 @@ function createConcreteDockTextures(): {
     const y = rand() * 512;
     const x1 = rand() * 320;
     const w = 80 + rand() * 160;
-    dCtx.strokeStyle = 'rgba(92, 86, 78, 0.06)';
+    dCtx.strokeStyle = 'rgba(10, 4, 6, 0.12)';
     dCtx.lineWidth = 3 + rand() * 5;
     dCtx.beginPath();
     dCtx.moveTo(x1, y);
@@ -80,7 +81,7 @@ function createConcreteDockTextures(): {
   }
 
   // Concrete slab expansion joints (4x4 slabs per tile)
-  dCtx.strokeStyle = 'rgba(110, 104, 95, 0.52)';
+  dCtx.strokeStyle = 'rgba(14, 6, 8, 0.6)';
   dCtx.lineWidth = 2;
   for (let g = 0; g <= 512; g += 128) {
     dCtx.beginPath();
@@ -121,7 +122,7 @@ function createDockBayStencilTexture(): THREE.CanvasTexture | null {
   ctx.clearRect(0, 0, 512, 192);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = '700 104px "Space Grotesk", sans-serif';
+  ctx.font = '700 104px "Anek Latin Variable", sans-serif';
   ctx.fillStyle = 'rgba(228, 168, 34, 0.72)';
   ctx.fillText('A - 01', 256, 102);
 
@@ -330,22 +331,17 @@ export interface PortEnvironmentProps {
   tier2Slots: { id: string; pos: [number, number, number]; rotY: number }[];
   containerDims: [number, number, number];
   riserHeight: number;
+  reflective: boolean;
 }
 
-/**
- * Foreground 3D Concrete Dock Apron & Operational Details:
- * Preserves the weathered concrete floor, yellow safety markings, `A - 01` bay stencil,
- * bollards, drainage grates, Tier-2 twist-lock bolsters, scale dock workers, and forklift.
- * All distant blue port scenery (sky dome, clouds, ocean, cargo ship, distant cranes/buildings)
- * has been removed so the background region renders clean plain white (#FFFFFF) or an
- * admin-published high-resolution backdrop image.
- */
+/** Dock floor, safety markings, quay edge, stacking bolsters, workers and forklift. */
 export const PortEnvironment = memo(function PortEnvironment({
   layoutScale,
   isMobile,
   tier2Slots,
   containerDims,
   riserHeight,
+  reflective,
 }: PortEnvironmentProps) {
   const [cW, cH, cD] = containerDims;
   const halfW = cW / 2;
@@ -362,27 +358,43 @@ export const PortEnvironment = memo(function PortEnvironment({
   }, [dockMap, dockRoughMap, bayStencilTex]);
 
   return (
-    <Baked bakeKey={`${layoutScale}-${isMobile}`}>
-      {/* ==================== CONCRETE SHIPPING DOCK FLOOR (z = -6.2 to +24, y = 0) ==================== */}
+    <>
+      {/* Wet dock floor. The mirror pass redraws the yard, so weaker devices get plain dark paving. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.004, 8.9]} receiveShadow>
         <planeGeometry args={[110, 30.2]} />
-        <meshStandardMaterial
-          color="#CCC6BB"
-          map={dockMap ?? undefined}
-          roughnessMap={dockRoughMap ?? undefined}
-          roughness={0.72}
-          metalness={0.08}
-        />
+        {reflective ? (
+          <MeshReflectorMaterial
+            resolution={768}
+            blur={[180, 60]}
+            mixBlur={0.9}
+            mixStrength={9}
+            mixContrast={1}
+            mirror={0.8}
+            color="#6A5653"
+            map={dockMap ?? undefined}
+            roughnessMap={dockRoughMap ?? undefined}
+            roughness={0.85}
+            metalness={0.35}
+          />
+        ) : (
+          <meshStandardMaterial
+            color="#7A6664"
+            map={dockMap ?? undefined}
+            roughnessMap={dockRoughMap ?? undefined}
+            roughness={0.6}
+            metalness={0.3}
+          />
+        )}
       </mesh>
-
+    <Baked bakeKey={`${layoutScale}-${isMobile}`}>
       {/* Concrete Quay Edge Apron & Heavy Bullrail Curb at z = -6.05 */}
       <mesh position={[0, -0.45, -6.2]} receiveShadow>
         <boxGeometry args={[110, 0.9, 0.44]} />
-        <meshStandardMaterial color="#8E887E" roughness={0.86} />
+        <meshStandardMaterial color="#33282A" roughness={0.86} />
       </mesh>
       <mesh position={[0, 0.12, -6.05]} castShadow receiveShadow>
         <boxGeometry args={[76, 0.24, 0.42]} />
-        <meshStandardMaterial color="#BEB7AB" roughness={0.74} />
+        <meshStandardMaterial color="#4A3C3C" roughness={0.74} />
       </mesh>
       {/* Yellow safety edge line atop quay bullrail */}
       <mesh position={[0, 0.245, -6.05]}>
@@ -511,27 +523,9 @@ export const PortEnvironment = memo(function PortEnvironment({
           />
           <DockForkliftAndCrates position={[10.35 * layoutScale, 0, -1.65]} />
 
-          {/* Foreground slatted wooden shipping crates framing dock corners */}
-          <mesh
-            position={[-11.8 * layoutScale, 0.46, 5.4]}
-            rotation={[0, 0.28, 0]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[1.15, 0.92, 1.05]} />
-            <meshStandardMaterial color="#BA8D55" roughness={0.8} />
-          </mesh>
-          <mesh
-            position={[11.6 * layoutScale, 0.42, 5.2]}
-            rotation={[0, -0.34, 0]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[1.1, 0.84, 1.0]} />
-            <meshStandardMaterial color="#C2965E" roughness={0.8} />
-          </mesh>
         </group>
       )}
     </Baked>
+    </>
   );
 });

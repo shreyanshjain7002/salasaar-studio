@@ -67,7 +67,7 @@ export function ClientOverlay() {
             </div>
             {startDate && (
             <div className="border border-[#D4A63D]/45 bg-[#710F1B] px-4 py-3 flex-shrink-0">
-              <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.22em] text-[#F3CD75]">
+              <p className="flex items-center gap-1.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]">
                 <CalendarClock size={12} /> Joined / Started
               </p>
               <p className="text-sm font-medium text-[#F5EBDD] mt-1">{formatDate(startDate)}</p>
@@ -91,7 +91,7 @@ export function ClientOverlay() {
             <div className="space-y-6">
               {timeline.length > 0 && (
               <div>
-                <h4 className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] mb-3">
+                <h4 className="flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] mb-3">
                   <Route size={13} /> Project Timeline
                 </h4>
                   <ol className="relative border-l border-[#D4A63D]/55 space-y-5 pl-5">
@@ -110,20 +110,20 @@ export function ClientOverlay() {
               {socialEntries.length > 0 && (
               <div>
                 <div className="flex items-center justify-between gap-2 mb-3">
-                  <h4 className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75]">
+                  <h4 className="flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]">
                     <BarChart3 size={13} /> Social Media Dashboard
                   </h4>
                 </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                     {socialEntries.map(([k, v]) => (
                       <div key={k} className="border border-[#D4A63D]/35 bg-[#710F1B]/65 px-4 py-3">
-                        <p className="text-[11px] uppercase tracking-[0.18em] text-[#F5EBDD]/65">{k}</p>
+                        <p className="text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD]/65">{k}</p>
                         <p className="text-lg text-[#F5EBDD] font-semibold mt-0.5">{String(v)}</p>
                       </div>
                     ))}
                   </div>
                 {profile?.social_stats_updated_at && (
-                  <p className="text-[11px] text-[#F5EBDD]/65 mt-2">
+                  <p className="text-[13px] text-[#F5EBDD]/65 mt-2">
                     Last updated {formatDate(profile.social_stats_updated_at)}
                   </p>
                 )}
@@ -135,7 +135,7 @@ export function ClientOverlay() {
             <div className="space-y-5">
               {hasVideo && (
               <div>
-                <h4 className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] mb-3">
+                <h4 className="flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] mb-3">
                   <Film size={13} /> First Published Project Video
                 </h4>
                 <div className="relative bg-[#180609] border border-[#D4A63D]/45 overflow-hidden p-2 sm:p-3">
@@ -162,7 +162,7 @@ export function ClientOverlay() {
 
               {projects.length > 0 && (
                 <div>
-                  <h4 className="flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] mb-3">
+                  <h4 className="flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] mb-3">
                     <Briefcase size={13} /> Portfolio Work ({projects.length})
                   </h4>
                   <div className="space-y-2.5">
@@ -171,7 +171,7 @@ export function ClientOverlay() {
                         <div className="flex items-center justify-between gap-2">
                           <p className="font-medium text-[#F5EBDD] text-sm">{proj.project_name}</p>
                           {proj.platform && (
-                            <span className="text-[11px] uppercase tracking-widest text-[#F3CD75]">
+                            <span className="text-[13px] uppercase tracking-widest text-[#F3CD75]">
                               {proj.platform}
                             </span>
                           )}

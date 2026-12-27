@@ -141,11 +141,11 @@ export function ExploreOurStory({
       />
 
       {/* ==================== STICKY ROYAL NAVIGATION HEADER ==================== */}
-      <header className="relative z-20 flex items-center justify-between gap-3 px-4 sm:px-8 py-3.5 border-b border-[#D4A63D]/30 bg-[#180609]/88 backdrop-blur-md">
+      <header className="relative z-20 flex items-center justify-between gap-3 px-4 sm:px-8 py-3.5 border-b border-[#D4A63D]/30 bg-[#180609]/[0.88] backdrop-blur-md">
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-2 px-3.5 py-2 text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] border border-[#D4A63D]/55 bg-[#4A0D16]/75 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-all rounded-sm"
+          className="inline-flex items-center gap-2 px-3.5 py-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] border border-[#D4A63D]/55 bg-[#4A0D16]/75 hover:bg-[#710F1B] hover:border-[#F3CD75] transition-all rounded-sm"
         >
           <ArrowLeft size={14} />
           <span>Back to The Studio</span>
@@ -160,7 +160,7 @@ export function ExploreOurStory({
                 key={ch.id}
                 type="button"
                 onClick={() => scrollToChapter(idx)}
-                className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] transition-all rounded-sm border ${
+                className={`px-3 py-1.5 text-[13px] uppercase tracking-[0.06em] transition-all rounded-sm border ${
                   isActive
                     ? 'border-[#F3CD75] bg-[#710F1B]/85 text-[#F3CD75] shadow-[0_0_18px_rgba(212,166,61,0.28)]'
                     : 'border-transparent text-[#F5EBDD]/65 hover:text-[#F3CD75] hover:border-[#D4A63D]/35'
@@ -174,14 +174,14 @@ export function ExploreOurStory({
         </nav>
 
         <div className="flex items-center gap-2">
-          <span className="hidden sm:inline-block lg:hidden text-[11px] uppercase tracking-[0.25em] text-[#F3CD75]/80">
+          <span className="hidden sm:inline-block lg:hidden text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]/80">
             {CHAPTERS[activeIndex]?.num} / 05 · {CHAPTERS[activeIndex]?.label}
           </span>
           <button
             type="button"
             onClick={onCloseAll}
             aria-label="Close Container 01 and return to portfolio yard"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-[11px] uppercase tracking-[0.22em] text-[#F5EBDD]/85 hover:text-[#F3CD75] border border-[#D4A63D]/40 hover:border-[#F3CD75] bg-[#2A080E]/80 transition-colors rounded-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD]/85 hover:text-[#F3CD75] border border-[#D4A63D]/40 hover:border-[#F3CD75] bg-[#2A080E]/80 transition-colors rounded-sm"
           >
             <span className="hidden sm:inline">Close</span>
             <X size={14} />
@@ -198,7 +198,7 @@ export function ExploreOurStory({
               key={ch.id}
               type="button"
               onClick={() => scrollToChapter(idx)}
-              className={`flex-shrink-0 px-2.5 py-1 text-[11px] uppercase tracking-[0.18em] rounded-sm border transition-colors ${
+              className={`flex-shrink-0 px-2.5 py-1 text-[13px] uppercase tracking-[0.06em] rounded-sm border transition-colors ${
                 isActive
                   ? 'border-[#F3CD75] bg-[#710F1B]/90 text-[#F3CD75]'
                   : 'border-[#D4A63D]/25 text-[#F5EBDD]/70'
@@ -281,7 +281,7 @@ export function ExploreOurStory({
                       <p className="font-display text-3xl text-[#F3CD75]">
                         {OUR_STORY_CONTENT.founder.name}
                       </p>
-                      <p className="text-[11px] uppercase tracking-[0.26em] text-[#F5EBDD]/75 mt-2">
+                      <p className="text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD]/75 mt-2">
                         {OUR_STORY_CONTENT.founder.designation}
                       </p>
                     </div>
@@ -296,17 +296,17 @@ export function ExploreOurStory({
 
             {/* Founder Identity & Story Copy */}
             <motion.div {...reveal(0.14)} className="text-center lg:text-left">
-              <p className="text-[11px] uppercase tracking-[0.36em] text-[#F3CD75] font-semibold">
+              <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                 01 · {OUR_STORY_CONTENT.founder.eyebrow}
               </p>
               <h2 className="font-display text-4xl sm:text-6xl text-[#F5EBDD] mt-3 leading-[1.06]">
                 {OUR_STORY_CONTENT.founder.name}
               </h2>
-              <p className="mt-3 inline-block px-4 py-1.5 border border-[#D4A63D]/55 bg-[#4A0D16]/75 text-xs sm:text-sm uppercase tracking-[0.22em] text-[#F3CD75]">
+              <p className="mt-3 inline-block px-4 py-1.5 border border-[#D4A63D]/55 bg-[#4A0D16]/75 text-xs sm:text-sm uppercase tracking-[0.06em] text-[#F3CD75]">
                 {OUR_STORY_CONTENT.founder.designation}
               </p>
 
-              <div className="mt-7 space-y-5 text-base sm:text-lg text-[#F5EBDD]/88 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              <div className="mt-7 space-y-5 text-base sm:text-lg text-[#F5EBDD]/[0.88] leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 {OUR_STORY_CONTENT.founder.paragraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
@@ -316,7 +316,7 @@ export function ExploreOurStory({
                 <button
                   type="button"
                   onClick={() => scrollToChapter(1)}
-                  className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] hover:text-white transition-colors"
+                  className="inline-flex items-center gap-2 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] hover:text-white transition-colors"
                 >
                   <span>Continue to About Us</span>
                   <ChevronDown size={15} />
@@ -336,7 +336,7 @@ export function ExploreOurStory({
         >
           <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-10 lg:gap-14 items-center">
             <motion.div {...reveal(0.06)} className="text-center lg:text-left">
-              <p className="text-[11px] uppercase tracking-[0.36em] text-[#F3CD75] font-semibold">
+              <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                 02 · {OUR_STORY_CONTENT.aboutUs.eyebrow}
               </p>
               <h2 className="font-display text-4xl sm:text-6xl text-[#F3CD75] mt-3 leading-[1.08]">
@@ -345,7 +345,7 @@ export function ExploreOurStory({
               <p className="font-display text-2xl sm:text-3xl text-[#F5EBDD] mt-5 leading-snug">
                 {OUR_STORY_CONTENT.aboutUs.lead}
               </p>
-              <div className="mt-6 space-y-5 text-base sm:text-lg text-[#F5EBDD]/86 leading-relaxed max-w-2xl mx-auto lg:mx-0">
+              <div className="mt-6 space-y-5 text-base sm:text-lg text-[#F5EBDD]/[0.86] leading-relaxed max-w-2xl mx-auto lg:mx-0">
                 {OUR_STORY_CONTENT.aboutUs.paragraphs.map((para, idx) => (
                   <p key={idx}>{para}</p>
                 ))}
@@ -364,7 +364,7 @@ export function ExploreOurStory({
                 </div>
               </div>
               <div className="mt-4 h-px w-32 bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent" />
-              <p className="mt-2.5 text-[11px] uppercase tracking-[0.34em] text-[#F3CD75]/85">
+              <p className="mt-2.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]/85">
                 SALASAR STUDIO
               </p>
             </motion.div>
@@ -389,7 +389,7 @@ export function ExploreOurStory({
           <div className="relative z-10 w-full max-w-4xl text-center">
             <motion.p
               {...reveal(0.04)}
-              className="text-[11px] uppercase tracking-[0.36em] text-[#F3CD75] font-semibold"
+              className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold"
             >
               03 · {OUR_STORY_CONTENT.beginning.eyebrow}
             </motion.p>
@@ -403,7 +403,7 @@ export function ExploreOurStory({
             {/* Illuminated Golden Establishment Date Plaque */}
             <motion.div
               {...reveal(0.18)}
-              className="mt-8 inline-block relative px-8 sm:px-14 py-7 sm:py-9 border border-[#F3CD75]/75 bg-gradient-to-b from-[#710F1B]/85 via-[#4A0D16]/92 to-[#24060A]/95 shadow-[0_0_55px_rgba(212,166,61,0.3)] rounded-sm"
+              className="mt-8 inline-block relative px-8 sm:px-14 py-7 sm:py-9 border border-[#F3CD75]/75 bg-gradient-to-b from-[#710F1B]/85 via-[#4A0D16]/[0.92] to-[#24060A]/95 shadow-[0_0_55px_rgba(212,166,61,0.3)] rounded-sm"
             >
               <span
                 aria-hidden="true"
@@ -418,7 +418,7 @@ export function ExploreOurStory({
               >
                 {OUR_STORY_CONTENT.beginning.date}
               </p>
-              <p className="mt-3 text-xs sm:text-sm uppercase tracking-[0.28em] text-[#F5EBDD]/90">
+              <p className="mt-3 text-xs sm:text-sm uppercase tracking-[0.06em] text-[#F5EBDD]/90">
                 {OUR_STORY_CONTENT.beginning.dateSubtitle}
               </p>
             </motion.div>
@@ -435,7 +435,7 @@ export function ExploreOurStory({
 
             <motion.p
               {...reveal(0.28)}
-              className="mt-7 max-w-2xl mx-auto text-base sm:text-lg text-[#F5EBDD]/88 leading-relaxed"
+              className="mt-7 max-w-2xl mx-auto text-base sm:text-lg text-[#F5EBDD]/[0.88] leading-relaxed"
             >
               {OUR_STORY_CONTENT.beginning.statement}
             </motion.p>
@@ -452,7 +452,7 @@ export function ExploreOurStory({
         >
           <div className="w-full max-w-5xl">
             <motion.div {...reveal(0.05)} className="text-center max-w-3xl mx-auto">
-              <p className="text-[11px] uppercase tracking-[0.36em] text-[#F3CD75] font-semibold">
+              <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                 04 · {OUR_STORY_CONTENT.purpose.eyebrow}
               </p>
               <h2 className="font-display text-3xl sm:text-5xl text-[#F3CD75] mt-3 leading-tight">
@@ -482,13 +482,13 @@ export function ExploreOurStory({
                 <motion.article
                   key={item.title}
                   {...reveal(0.1 + idx * 0.1)}
-                  className="relative p-6 sm:p-7 border border-[#D4A63D]/45 bg-gradient-to-b from-[#4A0D16]/75 via-[#2C070E]/88 to-[#180609]/95 shadow-[0_16px_42px_rgba(0,0,0,0.48)] rounded-sm flex flex-col"
+                  className="relative p-6 sm:p-7 border border-[#D4A63D]/45 bg-gradient-to-b from-[#4A0D16]/75 via-[#2C070E]/[0.88] to-[#180609]/95 shadow-[0_16px_42px_rgba(0,0,0,0.48)] rounded-sm flex flex-col"
                 >
                   <div className="w-11 h-11 rounded-sm border border-[#F3CD75]/60 bg-[#710F1B]/80 flex items-center justify-center text-[#F3CD75] shadow-[0_0_20px_rgba(212,166,61,0.22)] mb-5">
                     <item.icon size={20} />
                   </div>
                   <h3 className="font-display text-2xl text-[#F3CD75] mb-3">{item.title}</h3>
-                  <p className="text-sm sm:text-base text-[#F5EBDD]/86 leading-relaxed">
+                  <p className="text-sm sm:text-base text-[#F5EBDD]/[0.86] leading-relaxed">
                     {item.body}
                   </p>
                 </motion.article>
@@ -522,13 +522,13 @@ export function ExploreOurStory({
           <div className="relative z-10 w-full max-w-4xl text-center">
             <motion.p
               {...reveal(0.05)}
-              className="text-[11px] uppercase tracking-[0.38em] text-[#F3CD75] font-semibold"
+              className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold"
             >
               05 · {OUR_STORY_CONTENT.vision.eyebrow}
             </motion.p>
             <motion.p
               {...reveal(0.1)}
-              className="mt-2 text-xs uppercase tracking-[0.32em] text-[#F5EBDD]/70"
+              className="mt-2 text-xs uppercase tracking-[0.06em] text-[#F5EBDD]/70"
             >
               {OUR_STORY_CONTENT.vision.heading}
             </motion.p>
@@ -564,7 +564,7 @@ export function ExploreOurStory({
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 text-xs uppercase tracking-[0.26em] font-semibold text-[#F3CD75] border border-[#F3CD75]/80 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] hover:from-[#8A1423] hover:to-[#5C101C] shadow-[0_0_28px_rgba(212,166,61,0.32)] transition-all rounded-sm"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 text-xs uppercase tracking-[0.06em] font-semibold text-[#F3CD75] border border-[#F3CD75]/80 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] hover:from-[#8A1423] hover:to-[#5C101C] shadow-[0_0_28px_rgba(212,166,61,0.32)] transition-all rounded-sm"
               >
                 <ArrowLeft size={15} />
                 <span>Return to The Studio</span>

@@ -256,7 +256,7 @@ export function ClientShowcaseModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-[80] flex flex-col p-3 sm:p-5 lg:p-7 backdrop-blur-md bg-[#120407]/74"
+      className="fixed inset-0 z-[80] flex flex-col p-3 sm:p-5 lg:p-7 backdrop-blur-md bg-[#120407]/[0.74]"
     >
       <motion.div
         initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.97, y: 16 }}
@@ -275,13 +275,13 @@ export function ClientShowcaseModal({
             ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-2 px-4 py-2 text-[11px] uppercase tracking-[0.22em] font-semibold bg-gradient-to-b from-[#F3CD75] to-[#D4A63D] text-[#180609] hover:brightness-110 transition-all rounded-sm shadow-[0_4px_16px_rgba(212,166,61,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+            className="inline-flex items-center gap-2 px-4 py-2 text-[13px] uppercase tracking-[0.06em] font-semibold bg-gradient-to-b from-[#F3CD75] to-[#D4A63D] text-[#180609] hover:brightness-110 transition-all rounded-sm shadow-[0_4px_16px_rgba(212,166,61,0.3)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
           >
             <ArrowLeft size={14} />
             <span>Back to Cargo Ship</span>
           </button>
 
-          <div className="hidden md:flex items-center gap-2.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75]">
+          <div className="hidden md:flex items-center gap-2.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]">
             <span>03 / OUR WORK</span>
             <span className="text-[#D4A63D]/50">·</span>
             <span>
@@ -296,7 +296,7 @@ export function ClientShowcaseModal({
             type="button"
             onClick={onClose}
             aria-label="Close client showcase and return to cargo ship"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4A63D]/55 bg-[#4A0D16]/85 text-[#F3CD75] hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm text-[11px] uppercase tracking-[0.2em]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4A63D]/55 bg-[#4A0D16]/85 text-[#F3CD75] hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm text-[13px] uppercase tracking-[0.06em]"
           >
             <span className="hidden sm:inline">Close</span>
             <X size={15} />
@@ -312,12 +312,12 @@ export function ClientShowcaseModal({
             className="lg:col-span-3 lg:h-full lg:overflow-y-auto no-scrollbar p-5 sm:p-6 bg-[#180609]/65 space-y-5"
           >
             <div className="pb-3 border-b border-[#D4A63D]/30">
-              <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+              <p className="flex items-center gap-1.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                 <ImageIcon size={13} />
                 <span>Visual Gallery</span>
               </p>
               <h3 className="font-display text-2xl text-[#F5EBDD] mt-0.5">Client Media</h3>
-              <p className="text-[11px] text-[#F5EBDD]/65 mt-1">
+              <p className="text-[13px] text-[#F5EBDD]/65 mt-1">
                 {visualMediaItems.length > 0
                   ? `${visualMediaItems.length} recorded visual ${visualMediaItems.length === 1 ? 'asset' : 'assets'}`
                   : 'Loading…'}
@@ -369,7 +369,7 @@ export function ClientShowcaseModal({
                       <div className="p-3">
                         <p className="text-xs font-medium text-[#F5EBDD] line-clamp-2">{item.title}</p>
                         {item.subtitle && (
-                          <p className="text-[11px] uppercase tracking-[0.2em] text-[#D4A63D] mt-1">
+                          <p className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] mt-1">
                             {item.subtitle}
                           </p>
                         )}
@@ -401,19 +401,19 @@ export function ClientShowcaseModal({
                     <span className="font-display text-2xl sm:text-3xl font-bold text-[#F3CD75] leading-none">
                       {boxed ? '15' : monogram}
                     </span>
-                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#D4A63D] mt-1">
+                    <span className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] mt-1">
                       {boxed ? 'AD' : `#${String(clientIndex + 1).padStart(2, '0')}`}
                     </span>
                   </div>
                 )}
 
                 <div className="min-w-0">
-                  <p className="text-[11px] uppercase tracking-[0.3em] text-[#F3CD75] font-semibold">
+                  <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                     SALASAR STUDIO · Client Case Study #{String(clientIndex + 1).padStart(2, '0')}
                   </p>
                   {boxed ? (
                     <div className="mt-2 inline-block px-4 py-1.5 border-2 border-[#F3CD75] bg-[#180609] shadow-[inset_0_0_0_2px_rgba(245,235,221,0.22)]">
-                      <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[0.14em] text-[#F5EBDD] leading-none">
+                      <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-[0.06em] text-[#F5EBDD] leading-none">
                         15 AD
                       </h2>
                     </div>
@@ -478,7 +478,7 @@ export function ClientShowcaseModal({
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
               {projects.length > 0 && (
               <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3">
-                <h3 className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <h3 className="flex items-center gap-1.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                   <CheckCircle2 size={13} />
                   <span>Recorded Projects &amp; Work Completed</span>
                 </h3>
@@ -491,7 +491,7 @@ export function ClientShowcaseModal({
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <p className="text-sm font-medium text-[#F5EBDD]">{proj.project_name}</p>
                           {proj.published_at && (
-                            <span className="text-[11px] uppercase tracking-[0.18em] text-[#D4A63D]">
+                            <span className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D]">
                               {formatDisplayDate(proj.published_at)}
                             </span>
                           )}
@@ -509,7 +509,7 @@ export function ClientShowcaseModal({
 
               {(timeline.length > 0 || socialStatsEntries.length > 0) && (
               <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3">
-                <h3 className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                <h3 className="flex items-center gap-1.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                   <Route size={13} />
                   <span>Partnership Timeline</span>
                 </h3>
@@ -520,7 +520,7 @@ export function ClientShowcaseModal({
                         <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#D4A63D] border border-[#180609]" />
                         <p className="text-sm font-medium text-[#F5EBDD]">{step.title}</p>
                         {step.milestone_date && (
-                          <p className="text-[11px] uppercase tracking-[0.2em] text-[#F3CD75] mt-0.5">
+                          <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] mt-0.5">
                             {formatDisplayDate(step.milestone_date)}
                           </p>
                         )}
@@ -534,7 +534,7 @@ export function ClientShowcaseModal({
 
                 {socialStatsEntries.length > 0 && (
                   <div className="pt-3 border-t border-[#D4A63D]/25 space-y-2">
-                    <p className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.24em] text-[#F3CD75]">
+                    <p className="flex items-center gap-1.5 text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]">
                       <BarChart3 size={12} /> Recorded Social Metrics
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -543,7 +543,7 @@ export function ClientShowcaseModal({
                           key={k}
                           className="border border-[#D4A63D]/30 bg-[#4A0D16]/50 px-3 py-2 rounded-sm"
                         >
-                          <p className="text-[11px] uppercase tracking-[0.16em] text-[#D4A63D] truncate">
+                          <p className="text-[13px] uppercase tracking-[0.06em] text-[#D4A63D] truncate">
                             {k}
                           </p>
                           <p className="font-display text-xl text-[#F5EBDD]">{String(v)}</p>
@@ -562,7 +562,7 @@ export function ClientShowcaseModal({
             <section className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#D4A63D]/35">
                 <div>
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
+                  <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold">
                     Video Deliverables
                   </p>
                   <h3 className="font-display text-2xl sm:text-3xl text-[#F5EBDD]">
@@ -583,7 +583,7 @@ export function ClientShowcaseModal({
                       key={tab.id}
                       type="button"
                       onClick={() => setVideoFilter(tab.id)}
-                      className={`px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] border transition-colors rounded-sm ${
+                      className={`px-3 py-1.5 text-[13px] uppercase tracking-[0.06em] border transition-colors rounded-sm ${
                         videoFilter === tab.id
                           ? 'bg-[#D4A63D] text-[#180609] border-[#F3CD75] font-semibold'
                           : 'bg-[#180609]/85 text-[#F5EBDD]/80 border-[#D4A63D]/40 hover:border-[#F3CD75] hover:text-[#F5EBDD]'
@@ -599,7 +599,7 @@ export function ClientShowcaseModal({
               {activeVideo && (
                 <div className="border border-[#F3CD75] bg-[#0C0305] p-3 space-y-2.5 rounded-sm shadow-2xl">
                   <div className="flex items-center justify-between gap-3 px-1">
-                    <span className="text-[11px] uppercase tracking-[0.22em] text-[#F3CD75] font-semibold truncate">
+                    <span className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75] font-semibold truncate">
                       Now Playing · {activeVideo.title}
                     </span>
                     <button
@@ -607,7 +607,7 @@ export function ClientShowcaseModal({
                       onClick={() => {
                         setActiveVideo(null);
                       }}
-                      className="text-[11px] uppercase tracking-[0.2em] text-[#F5EBDD]/80 hover:text-white border border-[#D4A63D]/45 px-2.5 py-1 rounded-sm"
+                      className="text-[13px] uppercase tracking-[0.06em] text-[#F5EBDD]/80 hover:text-white border border-[#D4A63D]/45 px-2.5 py-1 rounded-sm"
                     >
                       Close Player ×
                     </button>
@@ -660,7 +660,7 @@ export function ClientShowcaseModal({
 
                         <div className="p-4 flex-1 flex flex-col justify-between gap-2">
                           <div>
-                            <p className="text-[11px] uppercase tracking-[0.22em] text-[#F3CD75]">
+                            <p className="text-[13px] uppercase tracking-[0.06em] text-[#F3CD75]">
                               {vid.categoryLabel}
                               {vid.platform ? ` · ${vid.platform}` : ''}
                             </p>
@@ -694,7 +694,7 @@ export function ClientShowcaseModal({
           className="fixed inset-0 z-[90] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-6"
         >
           <div className="max-w-4xl w-full space-y-3" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between text-xs uppercase tracking-[0.22em] text-[#F3CD75]">
+            <div className="flex items-center justify-between text-xs uppercase tracking-[0.06em] text-[#F3CD75]">
               <span>{lightboxImage.title}</span>
               <button
                 type="button"

@@ -78,7 +78,7 @@ export function OverlayShell({
 
   const backdropClass =
     variant === 'crimson'
-      ? 'backdrop-blur-md bg-[#180609]/82'
+      ? 'backdrop-blur-md bg-[#180609]/[0.82]'
       : variant === 'maritime'
         ? 'backdrop-blur-md bg-[#07111E]/80'
         : 'overlay-blur';
@@ -138,7 +138,7 @@ export function OverlayShell({
             >
               <div>
                 {eyebrow && (
-                  <p className={`text-[11px] sm:text-[11px] uppercase tracking-[0.3em] mb-1 ${eyebrowClass}`}>
+                  <p className={`text-[13px] uppercase tracking-[0.06em] mb-1 ${eyebrowClass}`}>
                     {eyebrow}
                   </p>
                 )}
@@ -148,7 +148,7 @@ export function OverlayShell({
                 ref={closeRef}
                 onClick={() => onCloseRef.current()}
                 aria-label="Close and return container to depot"
-                className={`inline-flex items-center gap-1.5 px-3 py-2 text-[11px] uppercase tracking-[0.2em] border transition-colors ${closeBtnClass}`}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 text-[13px] uppercase tracking-[0.06em] border transition-colors ${closeBtnClass}`}
               >
                 <X size={15} />
                 <span className="hidden sm:inline">Close</span>

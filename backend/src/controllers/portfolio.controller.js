@@ -340,6 +340,27 @@ export function createPortfolioController({
     return res.status(200).json({ success: true, data: saved });
   });
 
+  const saveClientCorridorShowcase = asyncHandler(async (req, res) => {
+    const clientId = assertUuid(req.params.clientId, 'clientId');
+    const b = req.body ?? {};
+    const featuredProjectId = assertOptionalUuid(b.featuredProjectId, 'featuredProjectId');
+    const publishSocialStats = optionalBool(b.publishSocialStats);
+    let publicSocialStats;
+    if (b.publicSocialStats !== undefined) {
+      if (b.publicSocialStats === null || typeof b.publicSocialStats !== 'object' || Array.isArray(b.publicSocialStats)) {
+        throw new ApiError(400, 'publicSocialStats must be a key-value object.', 'VALIDATION_ERROR');
+      }
+      publicSocialStats = b.publicSocialStats;
+    }
+
+    const saved = await portfolioModel.saveClientCorridorShowcase(
+      clientId,
+      { featuredProjectId, publicSocialStats, publishSocialStats },
+      req.admin?.id ?? null,
+    );
+    return res.status(200).json({ success: true, data: saved });
+  });
+
   // ---- CLIENT PROJECTS ----
 
   const createClientProject = asyncHandler(async (req, res) => {
@@ -777,6 +798,7 @@ export function createPortfolioController({
     deleteClient: wrapWrite(deleteClient),
     getClientPrivateData,
     saveClientPrivateData: wrapWrite(saveClientPrivateData),
+    saveClientCorridorShowcase: wrapWrite(saveClientCorridorShowcase),
     createClientProject: wrapWrite(createClientProject),
     updateClientProject: wrapWrite(updateClientProject),
     deleteClientProject: wrapWrite(deleteClientProject),

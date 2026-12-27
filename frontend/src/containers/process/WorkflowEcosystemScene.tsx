@@ -6,6 +6,7 @@ import { PROCESS_ISLANDS, type ProcessIslandSpec } from './processContent';
 import { EarthSpaceBackdrop, StaticDeepSpaceStarfield } from './EarthSpaceBackdrop';
 import { StationaryCentralMoon } from './CentralMoon3D';
 import { FloatingWorkflowIsland } from './WorkflowIslands3D';
+import { useIsMobileViewport } from '@/utils/mobilePerf';
 
 export interface EcosystemInteractionRefs {
   targetRotY: number;
@@ -55,7 +56,7 @@ function WorkflowEcosystemRig({
   // central hub, golden bridges, and large Earth globe dominate the viewport without clipping.
   // Responsive aspect compensation ensures narrow 4:3 tablets and portrait mobiles stay unclipped.
   const aspectCompensation =
-    aspect < 1.52 ? Math.min(1.88, 1.52 / Math.max(aspect, 0.45)) : 1;
+    aspect < 1.52 ? Math.min(2.75, 1.52 / Math.max(aspect, 0.4)) : 1;
   const fixedCamY = 10.6 * (1 + (aspectCompensation - 1) * 0.72);
   const fixedCamZ = 21.6 * aspectCompensation;
 
@@ -129,7 +130,7 @@ function WorkflowEcosystemRig({
   return (
     <>
       {/* Offline Royal Crimson & Antique Gold Studio Reflections for Metallic Gold & Crimson Surfaces */}
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={isMobile ? 64 : 128} frames={1}>
         <Lightformer
           form="ring"
           intensity={2.6}
@@ -171,7 +172,7 @@ function WorkflowEcosystemRig({
         position={[11, 22, 16]}
         intensity={1.82}
         color="#FFF2D6"
-        castShadow
+        castShadow={!isMobile}
         shadow-mapSize={[1024, 1024]}
       />
       <pointLight position={[-14, 10, -12]} intensity={1.35} distance={45} color="#9E1622" />
@@ -229,6 +230,7 @@ export function WorkflowEcosystemScene({
   onSelectIsland,
 }: WorkflowEcosystemSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const isMobileViewport = useIsMobileViewport(768);
   const interactionRef = useRef<EcosystemInteractionRefs>({
     targetRotY: -0.24,
     targetPitchOffset: 0,
@@ -365,13 +367,14 @@ export function WorkflowEcosystemScene({
       <EarthSpaceBackdrop />
 
       <Canvas
-        shadows
-        dpr={[1, 1.5]}
+        shadows={!isMobileViewport}
+        frameloop={paused ? 'demand' : 'always'}
+        dpr={isMobileViewport ? 1 : [1, 1.5]}
         camera={{ position: [0, 8.9, 18.1], fov: 42, near: 0.25, far: 320 }}
         gl={{
           alpha: true,
-          antialias: true,
-          powerPreference: 'high-performance',
+          antialias: !isMobileViewport,
+          powerPreference: isMobileViewport ? 'default' : 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.08,
         }}

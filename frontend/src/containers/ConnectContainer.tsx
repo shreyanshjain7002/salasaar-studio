@@ -6,6 +6,7 @@ import { CameraController, type CameraTarget } from '@/three/CameraController';
 import { DaytimeOceanEnvironment } from './connect/DaytimeOceanEnvironment';
 import { AppCubeBlock } from './connect/AppCubeBlock';
 import type { ConnectBlockConfig, ConnectBlockId } from './connect/connectConfig';
+import { useIsMobileViewport } from '@/utils/mobilePerf';
 
 interface ConnectSceneContentProps {
   blocks: ConnectBlockConfig[];
@@ -22,6 +23,7 @@ function ConnectSceneContent({
 }: ConnectSceneContentProps) {
   const { size } = useThree();
   const width = size.width;
+  const aspect = width / Math.max(size.height, 1);
   const isMobile = width < 640;
   const isTablet = width >= 640 && width < 1024;
 
@@ -45,13 +47,17 @@ function ConnectSceneContent({
   // Responsive camera framing so all 5 large 3D app blocks fit cleanly without horizontal clipping
   const cameraTarget: CameraTarget = useMemo(() => {
     if (isMobile) {
-      return { position: [0, 2.25, 20.6], lookAt: [0, 0.35, 0], fov: 44 };
+      const safeAspect = Math.max(aspect, 0.4);
+      const mobileFov = 46;
+      const halfTanV = Math.tan(THREE.MathUtils.degToRad(mobileFov / 2));
+      const z = Math.max(19.5, 5.2 / (halfTanV * safeAspect));
+      return { position: [0, 2.1, z], lookAt: [0, 0.3, 0], fov: mobileFov };
     }
     if (isTablet) {
       return { position: [0, 2.2, 15.2], lookAt: [0, 0.42, 0], fov: 42 };
     }
     return { position: [0, 2.15, 12.1], lookAt: [0, 0.48, 0], fov: 40 };
-  }, [isMobile, isTablet]);
+  }, [isMobile, isTablet, aspect]);
 
   const getCameraTarget = useCallback(() => cameraTarget, [cameraTarget]);
 
@@ -68,7 +74,7 @@ function ConnectSceneContent({
 
   // Original exact 5-block lineup spacing and elevation above the daytime ocean wave
   const blockSlots = useMemo(() => {
-    const spacing = isMobile ? 2.28 : 2.55;
+    const spacing = isMobile ? 1.92 : 2.55;
     const half = (blocks.length - 1) / 2;
     return blocks.map((block, index) => {
       const offset = index - half;
@@ -85,7 +91,7 @@ function ConnectSceneContent({
       <CameraController getTarget={getCameraTarget} />
 
       {/* Balanced Natural Daylight Coastal Sky Reflection Map (Zero Sunset Hues) */}
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={isMobile ? 64 : 128} frames={1}>
         <Lightformer
           form="rect"
           intensity={1.9}
@@ -136,7 +142,7 @@ function ConnectSceneContent({
         position={[5.0, 10.5, 9.5]}
         intensity={1.72}
         color="#FFFFFF"
-        castShadow
+        castShadow={!isMobile}
         shadow-mapSize={[1024, 1024]}
       />
 
@@ -168,8 +174,8 @@ function ConnectSceneContent({
         />
       ))}
 
-      {/* Single-frame baked ContactShadows once the 5 blocks have landed (0 per-frame GPU cost) */}
-      {shadowsBakedReady && (
+      {/* Single-frame baked ContactShadows on desktop/tablet once the 5 blocks have landed */}
+      {!isMobile && shadowsBakedReady && (
         <ContactShadows
           position={[0, -1.24, 0]}
           opacity={0.35}
@@ -188,6 +194,7 @@ function ConnectSceneContent({
 export interface ConnectSceneProps {
   blocks: ConnectBlockConfig[];
   dropped: boolean;
+  paused?: boolean;
   reducedMotion: boolean;
   onActivateBlock: (block: ConnectBlockConfig) => void;
 }
@@ -198,17 +205,21 @@ export interface ConnectSceneProps {
 export function ConnectScene({
   blocks,
   dropped,
+  paused = false,
   reducedMotion,
   onActivateBlock,
 }: ConnectSceneProps) {
+  const isMobileViewport = useIsMobileViewport(768);
+
   return (
     <Canvas
-      shadows
-      dpr={[1, 1.5]}
+      shadows={!isMobileViewport}
+      frameloop={paused ? 'demand' : 'always'}
+      dpr={isMobileViewport ? 1 : [1, 1.5]}
       camera={{ position: [0, 2.15, 12.1], fov: 40, near: 0.2, far: 165 }}
       gl={{
-        antialias: true,
-        powerPreference: 'high-performance',
+        antialias: !isMobileViewport,
+        powerPreference: isMobileViewport ? 'default' : 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.02,
       }}

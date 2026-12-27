@@ -145,6 +145,7 @@ export function StudioContainer() {
               pointerRef={pointerRef}
               isCompact={isCompact}
               isLowPerf={isLowPerf}
+              paused={storyOpen}
               reducedMotion={reducedMotion}
               onReady={handleSceneReady}
             />
@@ -183,12 +184,12 @@ export function StudioContainer() {
           </div>
 
           {/* ==================== MAIN SCREEN CONTENT BELOW CENTRAL LOGO STAGE ==================== */}
-          <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-end items-center px-4 sm:px-8 pb-5 sm:pb-7 md:pb-8">
+          <div className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-end items-center px-3.5 sm:px-8 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-7 md:pb-8">
             <div className="pointer-events-auto w-full max-w-4xl text-center flex flex-col items-center">
               {/* Small Identity Label */}
               <motion.p
                 {...fadeUp(0.12)}
-                className="text-[10px] sm:text-xs font-semibold uppercase tracking-[0.42em] text-[#F3CD75]"
+                className="text-[9px] sm:text-xs font-semibold uppercase tracking-[0.34em] sm:tracking-[0.42em] text-[#F3CD75]"
               >
                 {STUDIO_MAIN_CONTENT.identityLabel}
               </motion.p>
@@ -196,7 +197,7 @@ export function StudioContainer() {
               {/* Main Gold Headline */}
               <motion.h1
                 {...fadeUp(0.2)}
-                className="font-display font-semibold mt-1.5 sm:mt-2 text-2xl sm:text-4xl md:text-[2.65rem] leading-[1.08] tracking-[0.04em] text-transparent bg-clip-text drop-shadow-[0_4px_18px_rgba(24,6,9,0.9)]"
+                className="font-display font-semibold mt-1 sm:mt-2 text-[1.45rem] sm:text-4xl md:text-[2.65rem] leading-[1.08] tracking-[0.03em] sm:tracking-[0.04em] text-transparent bg-clip-text drop-shadow-[0_4px_18px_rgba(24,6,9,0.9)]"
                 style={{
                   backgroundImage:
                     'linear-gradient(180deg, #FFF5D6 0%, #F3CD75 45%, #D4A63D 88%)',
@@ -208,7 +209,7 @@ export function StudioContainer() {
               {/* Supporting Description */}
               <motion.p
                 {...fadeUp(0.28)}
-                className="mt-2 sm:mt-2.5 max-w-2xl text-xs sm:text-sm md:text-[15px] text-[#F5EBDD]/92 leading-relaxed"
+                className="mt-1.5 sm:mt-2.5 max-w-2xl text-[11px] sm:text-sm md:text-[15px] text-[#F5EBDD]/92 leading-relaxed"
               >
                 {STUDIO_MAIN_CONTENT.description}
               </motion.p>
@@ -216,7 +217,7 @@ export function StudioContainer() {
               {/* Additional Statement */}
               <motion.p
                 {...fadeUp(0.34)}
-                className="mt-1 sm:mt-1.5 max-w-xl text-[11px] sm:text-xs md:text-sm text-[#F3CD75]/88 leading-relaxed"
+                className="mt-1 sm:mt-1.5 max-w-xl text-[10px] sm:text-xs md:text-sm text-[#F3CD75]/88 leading-relaxed"
               >
                 {STUDIO_MAIN_CONTENT.statement}
               </motion.p>
@@ -224,15 +225,15 @@ export function StudioContainer() {
               {/* Three Gold-Outlined Feature Labels */}
               <motion.div
                 {...fadeUp(0.4)}
-                className="mt-3 sm:mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3.5"
+                className="mt-2.5 sm:mt-4 flex flex-wrap items-center justify-center gap-1.5 sm:gap-3.5"
               >
                 {FEATURE_ITEMS.map(({ label, icon: Icon }) => (
                   <div
                     key={label}
-                    className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 border border-[#D4A63D]/65 bg-[#4A0D16]/72 backdrop-blur-sm rounded-sm shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
+                    className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 border border-[#D4A63D]/65 bg-[#4A0D16]/72 backdrop-blur-sm rounded-sm shadow-[0_6px_18px_rgba(0,0,0,0.4)]"
                   >
-                    <Icon size={13} className="text-[#F3CD75] flex-shrink-0" />
-                    <span className="text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] text-[#F5EBDD]">
+                    <Icon size={12} className="text-[#F3CD75] flex-shrink-0" />
+                    <span className="text-[9px] sm:text-[11px] font-medium uppercase tracking-[0.16em] sm:tracking-[0.22em] text-[#F5EBDD]">
                       {label}
                     </span>
                   </div>
@@ -240,19 +241,19 @@ export function StudioContainer() {
               </motion.div>
 
               {/* Main CTA Button: EXPLORE OUR STORY -> */}
-              <motion.div {...fadeUp(0.46)} className="mt-4 sm:mt-5 flex flex-col items-center">
+              <motion.div {...fadeUp(0.46)} className="mt-3 sm:mt-5 flex flex-col items-center">
                 <button
                   type="button"
                   onClick={() => setStoryOpen(true)}
-                  className="group inline-flex items-center gap-3 px-7 sm:px-9 py-3 sm:py-3.5 text-xs sm:text-[13px] font-semibold uppercase tracking-[0.26em] text-[#F3CD75] border border-[#F3CD75]/85 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] hover:from-[#8A1424] hover:to-[#5B0F1A] shadow-[0_0_26px_rgba(212,166,61,0.34),inset_0_1px_0_rgba(243,205,117,0.35)] hover:shadow-[0_0_38px_rgba(243,205,117,0.58),inset_0_1px_0_rgba(255,245,214,0.5)] active:scale-[0.98] transition-all duration-300 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                  className="group inline-flex items-center gap-2.5 sm:gap-3 px-5 sm:px-9 py-2.5 sm:py-3.5 text-[11px] sm:text-[13px] font-semibold uppercase tracking-[0.22em] sm:tracking-[0.26em] text-[#F3CD75] border border-[#F3CD75]/85 bg-gradient-to-b from-[#710F1B] to-[#4A0D16] hover:from-[#8A1424] hover:to-[#5B0F1A] shadow-[0_0_26px_rgba(212,166,61,0.34),inset_0_1px_0_rgba(243,205,117,0.35)] hover:shadow-[0_0_38px_rgba(243,205,117,0.58),inset_0_1px_0_rgba(255,245,214,0.5)] active:scale-[0.98] transition-all duration-300 rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
                 >
                   <span>{STUDIO_MAIN_CONTENT.ctaLabel}</span>
                   <ArrowRight
-                    size={16}
+                    size={15}
                     className="transition-transform duration-300 group-hover:translate-x-1"
                   />
                 </button>
-                <p className="mt-2 text-[11px] sm:text-xs text-[#F5EBDD]/78 tracking-[0.04em]">
+                <p className="mt-1.5 sm:mt-2 text-[10px] sm:text-xs text-[#F5EBDD]/78 tracking-[0.04em]">
                   {STUDIO_MAIN_CONTENT.ctaSubtext}
                 </p>
               </motion.div>

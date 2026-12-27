@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
-  BarChart3,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -12,8 +11,6 @@ import {
   Layers,
   Maximize2,
   Play,
-  Route,
-  Sparkles,
   Video,
   X,
 } from 'lucide-react';
@@ -31,12 +28,12 @@ import {
   resolveVerifiedClientLogo,
 } from './workConfig';
 
-type VideoCategoryFilter = 'all' | 'reels' | 'promos' | 'shoots';
+type VideoDeliverableCategory = 'reels' | 'shoots';
 
 interface VideoGalleryItem {
   id: string;
   title: string;
-  category: 'reels' | 'promos' | 'shoots' | 'other';
+  category: VideoDeliverableCategory;
   categoryLabel: string;
   videoUrl: string | null;
   thumbnailUrl: string | null;
@@ -53,21 +50,27 @@ interface VisualGalleryItem {
   videoUrl: string | null;
 }
 
+/**
+ * Classifies each published client project video into one of the two approved
+ * Container 03 Video Deliverable categories:
+ * - `'reels'`  -> Client Reels (short-form vertical reels & social media edits)
+ * - `'shoots'` -> Video Shoots (on-location cinematography & production shoots)
+ */
 function classifyProjectVideo(proj: ClientProject): {
-  category: 'reels' | 'promos' | 'shoots' | 'other';
+  category: VideoDeliverableCategory;
   label: string;
 } {
   const hay = `${proj.project_name} ${proj.platform ?? ''} ${proj.project_description ?? ''}`.toLowerCase();
-  if (hay.includes('reel') || hay.includes('short') || hay.includes('instagram')) {
+  if (
+    hay.includes('reel') ||
+    hay.includes('short') ||
+    hay.includes('instagram') ||
+    hay.includes('vertical') ||
+    hay.includes('social edit')
+  ) {
     return { category: 'reels', label: 'Client Reel' };
   }
-  if (hay.includes('promo') || hay.includes('campaign') || hay.includes('ad')) {
-    return { category: 'promos', label: 'Promotional Video' };
-  }
-  if (hay.includes('shoot') || hay.includes('film') || hay.includes('cinema')) {
-    return { category: 'shoots', label: 'Video Shoot' };
-  }
-  return { category: 'other', label: 'Brand Video' };
+  return { category: 'shoots', label: 'Video Shoot' };
 }
 
 function formatDisplayDate(raw: string | null | undefined): string | null {
@@ -89,12 +92,11 @@ interface ClientShowcaseModalProps {
 }
 
 /**
- * Full-Screen 25/75 SALASAR STUDIO Client Showcase Presentation
- * - Blurred & darkened cargo-ship environment remains visible behind the showcase.
- * - Left 25% (lg:col-span-3): Real client visual media gallery (thumbnails, project visuals, lightbox).
- * - Right 75% (lg:col-span-9): Client identity, verified logo, description, project info, work completed,
- *   timeline milestones, services/platforms, and full video deliverables gallery with inline playback.
- * - 100% Royal Crimson, Antique Gold, Champagne Gold & Warm Ivory brand palette.
+ * Full-Screen 25/75 SALASAR STUDIO Client Case Study Presentation (Container 03)
+ * - Left 25% (lg:col-span-3): Client Media / Visual Gallery with lightbox & video playback.
+ * - Right 75% (lg:col-span-9): Client identity, Brand Overview, Platforms & Services,
+ *   Recorded Projects & Work Completed, and the two large Video Deliverables cards
+ *   (Client Reels & Video Shoots) opening their respective published video galleries.
  */
 export function ClientShowcaseModal({
   client,
@@ -102,12 +104,19 @@ export function ClientShowcaseModal({
   reducedMotion,
   onClose,
 }: ClientShowcaseModalProps) {
-  const { profile, projects, timeline, loading } = useClientProfile(client.id);
-  const [videoFilter, setVideoFilter] = useState<VideoCategoryFilter>('all');
-  const [activeVideo, setActiveVideo] = useState<{ url: string; title: string; poster: string | null } | null>(null);
+  const { projects, loading } = useClientProfile(client.id);
+  const [selectedDeliverable, setSelectedDeliverable] = useState<VideoDeliverableCategory | null>(
+    null,
+  );
+  const [activeVideo, setActiveVideo] = useState<{
+    url: string;
+    title: string;
+    poster: string | null;
+  } | null>(null);
   const [lightboxImage, setLightboxImage] = useState<{ url: string; title: string } | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   const boxed = isBoxedBrand(client.name, client.slug);
   const displayName = getClientDisplayName(client);
@@ -119,7 +128,7 @@ export function ClientShowcaseModal({
     setLogoFailed(false);
     setActiveVideo(null);
     setLightboxImage(null);
-    setVideoFilter('all');
+    setSelectedDeliverable(null);
   }, [client.id]);
 
   // Escape hierarchy: close active video / lightbox first, then return to cargo ship
@@ -141,22 +150,9 @@ export function ClientShowcaseModal({
     return () => window.removeEventListener('keydown', handleKey, true);
   }, [onClose, activeVideo, lightboxImage]);
 
-  // Build real video deliverables strictly from local database / IndexedDB-resolved records
+  // Build published video deliverables strictly from existing Neon / fallback client_projects records
   const videoItems: VideoGalleryItem[] = useMemo(() => {
     const items: VideoGalleryItem[] = [];
-    if (profile?.first_project_video_url || profile?.video_thumbnail_url) {
-      items.push({
-        id: 'primary-profile-video',
-        title: `${displayName} — Featured Launch Film`,
-        category: 'shoots',
-        categoryLabel: 'Video Shoot',
-        videoUrl: profile.first_project_video_url,
-        thumbnailUrl: profile.video_thumbnail_url,
-        platform: null,
-        description: null,
-        publishedAt: profile.onboarding_date,
-      });
-    }
     projects.forEach((p) => {
       if (p.first_video_url || p.thumbnail_url) {
         const cls = classifyProjectVideo(p);
@@ -174,23 +170,21 @@ export function ClientShowcaseModal({
       }
     });
     return items;
-  }, [profile, projects, displayName]);
+  }, [projects]);
 
-  // Build Left-25% Visual Media Gallery strictly from real available media (zero fabricated photos)
+  const reelVideos = useMemo(
+    () => videoItems.filter((v) => v.category === 'reels'),
+    [videoItems],
+  );
+  const shootVideos = useMemo(
+    () => videoItems.filter((v) => v.category === 'shoots'),
+    [videoItems],
+  );
+
+  // Build Left-25% Visual Media Gallery strictly from real available media
   const visualMediaItems: VisualGalleryItem[] = useMemo(() => {
     const media: VisualGalleryItem[] = [];
     const seen = new Set<string>();
-
-    if (profile?.video_thumbnail_url) {
-      seen.add(profile.video_thumbnail_url);
-      media.push({
-        id: 'profile-thumb',
-        title: `${displayName} — Featured Visual`,
-        subtitle: 'Primary Campaign Preview',
-        imageUrl: profile.video_thumbnail_url,
-        videoUrl: profile.first_project_video_url,
-      });
-    }
 
     projects.forEach((p) => {
       if (p.thumbnail_url && !seen.has(p.thumbnail_url)) {
@@ -206,7 +200,7 @@ export function ClientShowcaseModal({
         media.push({
           id: `media-vid-${p.id}`,
           title: p.project_name,
-          subtitle: p.platform || 'Video Frame Preview',
+          subtitle: p.platform || 'Video Preview',
           imageUrl: null,
           videoUrl: p.first_video_url,
         });
@@ -214,12 +208,13 @@ export function ClientShowcaseModal({
     });
 
     return media;
-  }, [profile, projects, displayName]);
+  }, [projects]);
 
-  const filteredVideos = useMemo(() => {
-    if (videoFilter === 'all') return videoItems;
-    return videoItems.filter((v) => v.category === videoFilter);
-  }, [videoItems, videoFilter]);
+  const activeCategoryVideos = useMemo(() => {
+    if (selectedDeliverable === 'reels') return reelVideos;
+    if (selectedDeliverable === 'shoots') return shootVideos;
+    return [];
+  }, [selectedDeliverable, reelVideos, shootVideos]);
 
   const platformTags = useMemo(() => {
     const tags = new Set<string>();
@@ -229,19 +224,32 @@ export function ClientShowcaseModal({
     return Array.from(tags);
   }, [projects]);
 
-  const socialStatsEntries = useMemo(
-    () => (profile?.social_stats ? Object.entries(profile.social_stats) : []),
-    [profile],
-  );
+  const partnershipDate = formatDisplayDate(client.start_date);
 
-  const partnershipDate = formatDisplayDate(client.start_date || profile?.onboarding_date);
-
-  const videoSlotGuides = [
-    { key: 'reels', icon: Clapperboard, title: 'Client Reels', note: 'Short-form vertical reels & social edits' },
-    { key: 'promos', icon: Sparkles, title: 'Promotional Videos', note: 'Brand campaigns & commercial promos' },
-    { key: 'shoots', icon: Video, title: 'Video Shoots', note: 'On-location cinematography & production shoots' },
-    { key: 'other', icon: Film, title: 'Brand Video Content', note: 'Additional published video deliverables' },
+  const deliverableCards = [
+    {
+      key: 'reels' as const,
+      icon: Clapperboard,
+      title: 'Client Reels',
+      subtitle: 'Short-form vertical reels and social media edits.',
+      count: reelVideos.length,
+    },
+    {
+      key: 'shoots' as const,
+      icon: Video,
+      title: 'Video Shoots',
+      subtitle: 'On-location cinematography and production shoots.',
+      count: shootVideos.length,
+    },
   ];
+
+  const handleOpenDeliverable = (key: VideoDeliverableCategory) => {
+    setActiveVideo(null);
+    setSelectedDeliverable((prev) => (prev === key ? null : key));
+    window.requestAnimationFrame(() => {
+      galleryRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'nearest' });
+    });
+  };
 
   const showLogoImage = Boolean(verifiedLogoUrl) && !logoFailed;
 
@@ -306,7 +314,7 @@ export function ClientShowcaseModal({
 
         {/* ==================== 25% LEFT / 75% RIGHT SHOWCASE BODY ==================== */}
         <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#D4A63D]/30">
-          {/* ==================== LEFT 25% (3/12) — CLIENT VISUAL MEDIA GALLERY ==================== */}
+          {/* ==================== LEFT 25% (3/12) — CLIENT MEDIA / VISUAL GALLERY ==================== */}
           <aside
             aria-label="Client Visual Media Gallery"
             className="lg:col-span-3 lg:h-full lg:overflow-y-auto no-scrollbar p-5 sm:p-6 bg-[#180609]/65 space-y-5"
@@ -319,8 +327,8 @@ export function ClientShowcaseModal({
               <h3 className="font-display text-2xl text-[#F5EBDD] mt-0.5">Client Media</h3>
               <p className="text-[11px] text-[#F5EBDD]/65 mt-1">
                 {visualMediaItems.length > 0
-                  ? `${visualMediaItems.length} recorded visual ${visualMediaItems.length === 1 ? 'asset' : 'assets'}`
-                  : 'Curated media archive'}
+                  ? `${visualMediaItems.length} published visual ${visualMediaItems.length === 1 ? 'asset' : 'assets'}`
+                  : 'Curated visual archive'}
               </p>
             </div>
 
@@ -379,23 +387,22 @@ export function ClientShowcaseModal({
                 ))}
               </div>
             ) : (
-              <div className="border border-dashed border-[#D4A63D]/40 bg-[#4A0D16]/35 p-5 rounded-sm text-center space-y-3">
+              <div className="border border-dashed border-[#D4A63D]/35 bg-[#4A0D16]/30 p-5 rounded-sm text-center space-y-3">
                 <div className="w-12 h-12 mx-auto rounded-full border border-[#D4A63D]/55 bg-[#180609]/85 flex items-center justify-center text-[#F3CD75]">
                   <ImageIcon size={20} />
                 </div>
                 <div>
-                  <p className="font-display text-xl text-[#F5EBDD]">Visual Gallery Ready</p>
+                  <p className="font-display text-xl text-[#F5EBDD]">Visual Showcase</p>
                   <p className="text-xs text-[#F5EBDD]/70 mt-1.5 leading-relaxed">
-                    No project images or video thumbnails are currently uploaded for{' '}
-                    <span className="text-[#F3CD75]">{displayName}</span>. Add project visuals or
-                    video thumbnails via Studio Admin to populate this gallery.
+                    Published project visuals for{' '}
+                    <span className="text-[#F3CD75]">{displayName}</span> will appear here.
                   </p>
                 </div>
               </div>
             )}
           </aside>
 
-          {/* ==================== RIGHT 75% (9/12) — CLIENT DETAILS, PROJECTS & VIDEOS ==================== */}
+          {/* ==================== RIGHT 75% (9/12) — CASE STUDY SECTIONS ==================== */}
           <div className="lg:col-span-9 lg:h-full lg:overflow-y-auto no-scrollbar p-5 sm:p-7 lg:p-8 space-y-7">
             {/* 1. Client Identity Hero Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5 pb-6 border-b border-[#D4A63D]/35">
@@ -443,7 +450,7 @@ export function ClientShowcaseModal({
                 </div>
               </div>
 
-              {/* Recorded Metadata Badges (Industry & Partnership Date) */}
+              {/* Recorded Metadata Badges */}
               <div className="flex flex-wrap sm:flex-col items-start sm:items-end gap-2 flex-shrink-0">
                 {client.industry?.trim() && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[#D4A63D]/50 bg-[#4A0D16]/85 text-xs text-[#F5EBDD] rounded-sm">
@@ -460,7 +467,7 @@ export function ClientShowcaseModal({
               </div>
             </div>
 
-            {/* 2. Client Overview & Recorded Services/Platforms */}
+            {/* 2. Brand Overview & 3. Platforms & Services */}
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
               <section className="xl:col-span-2 border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-2">
                 <h3 className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
@@ -470,8 +477,7 @@ export function ClientShowcaseModal({
                   <p className="text-sm text-[#F5EBDD]/90 leading-relaxed">{client.description}</p>
                 ) : (
                   <p className="text-xs sm:text-sm text-[#F5EBDD]/65 italic leading-relaxed">
-                    Brand overview for {displayName} has not been added yet. Update client details in
-                    Studio Admin to display the official partner description here.
+                    Official brand introduction for {displayName} coming soon.
                   </p>
                 )}
               </section>
@@ -494,107 +500,65 @@ export function ClientShowcaseModal({
                   </div>
                 ) : (
                   <p className="text-xs text-[#F5EBDD]/65 leading-relaxed">
-                    Recorded project platforms and deliverables will appear here once linked in
-                    Studio Admin.
+                    Active campaign platforms and creative services for {displayName}.
                   </p>
                 )}
               </section>
             </div>
 
-            {/* 3. Work Completed, Project Records & Timeline */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-              <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3">
+            {/* 4. Recorded Projects & Work Completed */}
+            <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                   <CheckCircle2 size={13} />
                   <span>Recorded Projects &amp; Work Completed</span>
                 </h3>
-                {loading ? (
-                  <p className="text-xs text-[#F5EBDD]/65">Loading local client records…</p>
-                ) : projects.length > 0 ? (
-                  <ul className="space-y-2.5">
-                    {projects.map((proj) => (
-                      <li
-                        key={proj.id}
-                        className="border border-[#D4A63D]/25 bg-[#4A0D16]/45 p-3.5 rounded-sm"
-                      >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
-                          <p className="text-sm font-medium text-[#F5EBDD]">{proj.project_name}</p>
-                          {proj.published_at && (
-                            <span className="text-[10px] uppercase tracking-[0.18em] text-[#D4A63D]">
-                              {formatDisplayDate(proj.published_at)}
-                            </span>
-                          )}
-                        </div>
-                        {proj.project_description && (
-                          <p className="text-xs text-[#F5EBDD]/75 mt-1 leading-relaxed">
-                            {proj.project_description}
-                          </p>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="border border-dashed border-[#D4A63D]/35 bg-[#4A0D16]/25 p-4 rounded-sm text-xs text-[#F5EBDD]/70 leading-relaxed">
-                    No client projects have been recorded for {displayName} yet. Add projects under
-                    Studio Admin → Client Projects to showcase completed deliverables.
-                  </div>
+                {projects.length > 0 && (
+                  <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4A63D]">
+                    {projects.length} Published {projects.length === 1 ? 'Project' : 'Projects'}
+                  </span>
                 )}
-              </section>
+              </div>
 
-              <section className="border border-[#D4A63D]/35 bg-[#180609]/65 p-5 rounded-sm space-y-3">
-                <h3 className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
-                  <Route size={13} />
-                  <span>Partnership Timeline</span>
-                </h3>
-                {timeline.length > 0 ? (
-                  <ol className="space-y-2.5 border-l border-[#D4A63D]/40 pl-4">
-                    {timeline.map((step) => (
-                      <li key={step.id} className="relative">
-                        <span className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full bg-[#D4A63D] border border-[#180609]" />
-                        <p className="text-sm font-medium text-[#F5EBDD]">{step.title}</p>
-                        {step.milestone_date && (
-                          <p className="text-[10px] uppercase tracking-[0.2em] text-[#F3CD75] mt-0.5">
-                            {formatDisplayDate(step.milestone_date)}
-                          </p>
+              {loading ? (
+                <p className="text-xs text-[#F5EBDD]/65">Loading published client projects…</p>
+              ) : projects.length > 0 ? (
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {projects.map((proj) => (
+                    <li
+                      key={proj.id}
+                      className="border border-[#D4A63D]/30 bg-[#4A0D16]/45 p-4 rounded-sm space-y-1.5"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <p className="text-sm font-semibold text-[#F5EBDD]">{proj.project_name}</p>
+                        {proj.published_at && (
+                          <span className="text-[10px] uppercase tracking-[0.18em] text-[#D4A63D]">
+                            {formatDisplayDate(proj.published_at)}
+                          </span>
                         )}
-                        {step.description && (
-                          <p className="text-xs text-[#F5EBDD]/75 mt-1">{step.description}</p>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                ) : (
-                  <div className="border border-dashed border-[#D4A63D]/35 bg-[#4A0D16]/25 p-4 rounded-sm text-xs text-[#F5EBDD]/70 leading-relaxed">
-                    Partnership milestones for {displayName} will display here once entered in
-                    Studio Admin → Clients (Journey JSON).
-                  </div>
-                )}
+                      </div>
+                      {proj.platform && (
+                        <span className="inline-block text-[10px] uppercase tracking-[0.18em] text-[#F3CD75] bg-[#180609]/70 border border-[#D4A63D]/35 px-2 py-0.5 rounded-sm">
+                          {proj.platform}
+                        </span>
+                      )}
+                      {proj.project_description && (
+                        <p className="text-xs text-[#F5EBDD]/80 mt-1 leading-relaxed">
+                          {proj.project_description}
+                        </p>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <div className="border border-dashed border-[#D4A63D]/30 bg-[#4A0D16]/25 p-4 rounded-sm text-xs text-[#F5EBDD]/70 leading-relaxed">
+                  Published project records for {displayName} will be showcased here.
+                </div>
+              )}
+            </section>
 
-                {socialStatsEntries.length > 0 && (
-                  <div className="pt-3 border-t border-[#D4A63D]/25 space-y-2">
-                    <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.24em] text-[#F3CD75]">
-                      <BarChart3 size={12} /> Recorded Social Metrics
-                    </p>
-                    <div className="grid grid-cols-2 gap-2">
-                      {socialStatsEntries.map(([k, v]) => (
-                        <div
-                          key={k}
-                          className="border border-[#D4A63D]/30 bg-[#4A0D16]/50 px-3 py-2 rounded-sm"
-                        >
-                          <p className="text-[10px] uppercase tracking-[0.16em] text-[#D4A63D] truncate">
-                            {k}
-                          </p>
-                          <p className="font-display text-xl text-[#F5EBDD]">{String(v)}</p>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </section>
-            </div>
-
-            {/* 4. Client Video Deliverables Gallery */}
-            <section className="space-y-4">
+            {/* 5. Video Deliverables — Two Prominent Clickable Large Cards */}
+            <section className="space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#D4A63D]/35">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
@@ -604,30 +568,71 @@ export function ClientShowcaseModal({
                     Client Video Gallery
                   </h3>
                 </div>
+                {selectedDeliverable && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedDeliverable(null);
+                      setActiveVideo(null);
+                    }}
+                    className="px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] border border-[#D4A63D]/50 bg-[#4A0D16]/80 text-[#F3CD75] hover:bg-[#710F1B] hover:border-[#F3CD75] transition-colors rounded-sm"
+                  >
+                    Close Gallery
+                  </button>
+                )}
+              </div>
 
-                <div className="flex flex-wrap gap-1.5">
-                  {(
-                    [
-                      { id: 'all', label: 'All' },
-                      { id: 'reels', label: 'Reels' },
-                      { id: 'promos', label: 'Promos' },
-                      { id: 'shoots', label: 'Shoots' },
-                    ] as const
-                  ).map((tab) => (
+              {/* Large Deliverable Cards: ONLY Client Reels & Video Shoots */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {deliverableCards.map((card) => {
+                  const isSelected = selectedDeliverable === card.key;
+                  const IconComponent = card.icon;
+                  return (
                     <button
-                      key={tab.id}
+                      key={card.key}
                       type="button"
-                      onClick={() => setVideoFilter(tab.id)}
-                      className={`px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] border transition-colors rounded-sm ${
-                        videoFilter === tab.id
-                          ? 'bg-[#D4A63D] text-[#180609] border-[#F3CD75] font-semibold'
-                          : 'bg-[#180609]/85 text-[#F5EBDD]/80 border-[#D4A63D]/40 hover:border-[#F3CD75] hover:text-[#F5EBDD]'
+                      onClick={() => handleOpenDeliverable(card.key)}
+                      aria-expanded={isSelected}
+                      className={`group text-left p-6 sm:p-7 rounded-sm border transition-all duration-200 flex flex-col justify-between min-h-[188px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75] ${
+                        isSelected
+                          ? 'border-[#F3CD75] bg-gradient-to-br from-[#710F1B] via-[#4A0D16] to-[#26070B] shadow-[0_18px_40px_rgba(0,0,0,0.55),0_0_24px_rgba(212,166,61,0.22)]'
+                          : 'border-[#D4A63D]/45 bg-gradient-to-br from-[#4A0D16]/85 via-[#2C080E]/90 to-[#180609]/95 hover:border-[#F3CD75] hover:shadow-[0_14px_34px_rgba(0,0,0,0.45)]'
                       }`}
                     >
-                      {tab.label}
+                      <div className="flex items-start justify-between gap-3 w-full">
+                        <span
+                          className={`w-12 h-12 rounded-sm flex items-center justify-center border transition-colors ${
+                            isSelected
+                              ? 'bg-[#D4A63D] border-[#F3CD75] text-[#180609]'
+                              : 'bg-[#180609]/90 border-[#D4A63D]/60 text-[#F3CD75] group-hover:border-[#F3CD75]'
+                          }`}
+                        >
+                          <IconComponent size={22} />
+                        </span>
+
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-sm border border-[#D4A63D]/50 bg-[#180609]/80 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#F3CD75]">
+                          <span>
+                            {card.count} {card.count === 1 ? 'Video' : 'Videos'}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="mt-6 space-y-1.5">
+                        <h4 className="font-display text-2xl sm:text-3xl text-[#F5EBDD] group-hover:text-[#F3CD75] transition-colors">
+                          {card.title}
+                        </h4>
+                        <p className="text-xs sm:text-sm text-[#F5EBDD]/78 leading-relaxed">
+                          {card.subtitle}
+                        </p>
+                      </div>
+
+                      <div className="mt-5 pt-3 border-t border-[#D4A63D]/25 flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.22em] text-[#F3CD75]">
+                        <span>{isSelected ? 'Viewing Gallery' : `Open ${card.title}`}</span>
+                        <Play size={12} fill="currentColor" />
+                      </div>
                     </button>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
 
               {/* Active Inline Video Player */}
@@ -639,9 +644,7 @@ export function ClientShowcaseModal({
                     </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        setActiveVideo(null);
-                      }}
+                      onClick={() => setActiveVideo(null)}
                       className="text-[10px] uppercase tracking-[0.2em] text-[#F5EBDD]/80 hover:text-white border border-[#D4A63D]/45 px-2.5 py-1 rounded-sm"
                     >
                       Close Player ×
@@ -656,95 +659,94 @@ export function ClientShowcaseModal({
                 </div>
               )}
 
-              {filteredVideos.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {filteredVideos.map((vid) => (
-                    <article
-                      key={vid.id}
-                      className="group border border-[#D4A63D]/45 bg-[#180609]/85 hover:border-[#F3CD75] transition-all overflow-hidden rounded-sm flex flex-col"
-                    >
-                      <button
-                        type="button"
-                        disabled={!vid.videoUrl}
-                        onClick={() => {
-                          if (!vid.videoUrl) return;
-                          setActiveVideo({
-                            url: vid.videoUrl,
-                            title: vid.title,
-                            poster: vid.thumbnailUrl,
-                          });
-                        }}
-                        className="text-left w-full flex-1 flex flex-col disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
-                      >
-                        <div className="relative aspect-video w-full bg-[#0E0406] border-b border-[#D4A63D]/30 overflow-hidden">
-                          <MediaThumbnailSurface
-                            videoUrl={vid.videoUrl}
-                            thumbnailUrl={vid.thumbnailUrl}
-                            title={vid.title}
-                            fallbackIcon={<Film size={26} className="text-[#D4A63D]/70" />}
-                          />
-
-                          {vid.videoUrl && (
-                            <span className="absolute inset-0 flex items-center justify-center bg-[#180609]/30 group-hover:bg-[#180609]/50 transition-colors">
-                              <span className="w-11 h-11 rounded-full bg-gradient-to-b from-[#710F1B] to-[#4A0D16] border border-[#F3CD75] text-[#F3CD75] flex items-center justify-center shadow-[0_0_24px_rgba(212,166,61,0.45)] group-hover:scale-110 transition-transform">
-                                <Play size={16} fill="currentColor" className="ml-0.5" />
-                              </span>
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="p-4 flex-1 flex flex-col justify-between gap-2">
-                          <div>
-                            <p className="text-[10px] uppercase tracking-[0.22em] text-[#F3CD75]">
-                              {vid.categoryLabel}
-                              {vid.platform ? ` · ${vid.platform}` : ''}
-                            </p>
-                            <h4 className="font-display text-xl text-[#F5EBDD] mt-0.5 leading-snug line-clamp-2">
-                              {vid.title}
-                            </h4>
-                            {vid.description && (
-                              <p className="text-xs text-[#F5EBDD]/75 mt-1 line-clamp-2">
-                                {vid.description}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    </article>
-                  ))}
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-                    {videoSlotGuides
-                      .filter((slot) => videoFilter === 'all' || slot.key === videoFilter)
-                      .map((slot) => (
-                        <div
-                          key={slot.key}
-                          className="border border-dashed border-[#D4A63D]/40 bg-[#4A0D16]/35 p-4 rounded-sm flex flex-col justify-between min-h-[132px]"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="w-8 h-8 rounded-sm flex items-center justify-center bg-[#180609]/90 border border-[#D4A63D]/55 text-[#F3CD75]">
-                              <slot.icon size={15} />
-                            </span>
-                            <span className="text-[9px] uppercase tracking-[0.22em] text-[#D4A63D]">
-                              Upload Ready
-                            </span>
-                          </div>
-                          <div className="mt-3">
-                            <p className="font-display text-lg text-[#F5EBDD]">{slot.title}</p>
-                            <p className="text-[11px] text-[#F5EBDD]/70 mt-0.5 leading-snug">
-                              {slot.note}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
+              {/* Selected Deliverable Category Video Gallery */}
+              {selectedDeliverable && (
+                <div
+                  ref={galleryRef}
+                  className="border border-[#D4A63D]/40 bg-[#180609]/80 p-5 rounded-sm space-y-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#D4A63D]/25">
+                    <h4 className="font-display text-2xl text-[#F3CD75]">
+                      {selectedDeliverable === 'reels' ? 'Client Reels' : 'Video Shoots'}
+                    </h4>
+                    <span className="text-[10px] uppercase tracking-[0.22em] text-[#D4A63D]">
+                      {activeCategoryVideos.length} Published{' '}
+                      {activeCategoryVideos.length === 1 ? 'Deliverable' : 'Deliverables'}
+                    </span>
                   </div>
-                  <p className="text-xs text-[#F5EBDD]/70 border border-[#D4A63D]/25 bg-[#180609]/70 px-4 py-2.5 rounded-sm">
-                    Client reels, promotional films, and shoot deliverables for{' '}
-                    <strong className="text-[#F3CD75]">{displayName}</strong> are ready for upload
-                    through Studio Admin → Client Projects.
-                  </p>
+
+                  {activeCategoryVideos.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {activeCategoryVideos.map((vid) => (
+                        <article
+                          key={vid.id}
+                          className="group border border-[#D4A63D]/45 bg-[#2A070C]/85 hover:border-[#F3CD75] transition-all overflow-hidden rounded-sm flex flex-col"
+                        >
+                          <button
+                            type="button"
+                            disabled={!vid.videoUrl}
+                            onClick={() => {
+                              if (!vid.videoUrl) return;
+                              setActiveVideo({
+                                url: vid.videoUrl,
+                                title: vid.title,
+                                poster: vid.thumbnailUrl,
+                              });
+                            }}
+                            className="text-left w-full flex-1 flex flex-col disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F3CD75]"
+                          >
+                            <div className="relative aspect-video w-full bg-[#0E0406] border-b border-[#D4A63D]/30 overflow-hidden">
+                              <MediaThumbnailSurface
+                                videoUrl={vid.videoUrl}
+                                thumbnailUrl={vid.thumbnailUrl}
+                                title={vid.title}
+                                fallbackIcon={<Film size={26} className="text-[#D4A63D]/70" />}
+                              />
+
+                              {vid.videoUrl && (
+                                <span className="absolute inset-0 flex items-center justify-center bg-[#180609]/30 group-hover:bg-[#180609]/50 transition-colors">
+                                  <span className="w-11 h-11 rounded-full bg-gradient-to-b from-[#710F1B] to-[#4A0D16] border border-[#F3CD75] text-[#F3CD75] flex items-center justify-center shadow-[0_0_24px_rgba(212,166,61,0.45)] group-hover:scale-110 transition-transform">
+                                    <Play size={16} fill="currentColor" className="ml-0.5" />
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="p-4 flex-1 flex flex-col justify-between gap-2">
+                              <div>
+                                <p className="text-[10px] uppercase tracking-[0.22em] text-[#F3CD75]">
+                                  {vid.categoryLabel}
+                                  {vid.platform ? ` · ${vid.platform}` : ''}
+                                </p>
+                                <h5 className="font-display text-xl text-[#F5EBDD] mt-0.5 leading-snug line-clamp-2">
+                                  {vid.title}
+                                </h5>
+                                {vid.description && (
+                                  <p className="text-xs text-[#F5EBDD]/75 mt-1 line-clamp-2">
+                                    {vid.description}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </button>
+                        </article>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="border border-dashed border-[#D4A63D]/35 bg-[#4A0D16]/25 p-6 rounded-sm text-center space-y-1.5">
+                      <p className="font-display text-xl text-[#F5EBDD]">
+                        No Published{' '}
+                        {selectedDeliverable === 'reels' ? 'Client Reels' : 'Video Shoots'} Yet
+                      </p>
+                      <p className="text-xs text-[#F5EBDD]/70">
+                        Published{' '}
+                        {selectedDeliverable === 'reels'
+                          ? 'reels and short-form edits'
+                          : 'cinematography and production shoots'}{' '}
+                        for {displayName} will appear here.
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </section>

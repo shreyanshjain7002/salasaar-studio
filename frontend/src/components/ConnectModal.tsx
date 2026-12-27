@@ -61,7 +61,7 @@ export function ConnectModal() {
       if (block.url) {
         window.open(block.url, '_blank', 'noopener,noreferrer');
       } else {
-        showPendingNotice(`${block.label} URL is pending — editable via Studio Admin.`);
+        showPendingNotice(`${block.label} profile link coming soon.`);
       }
     },
     [showPendingNotice],
@@ -127,6 +127,7 @@ export function ConnectModal() {
             <ConnectScene
               blocks={blocks}
               dropped={dropped}
+              paused={inquiryModalOpen}
               reducedMotion={reducedMotion}
               onActivateBlock={handleActivateBlock}
             />
@@ -157,14 +158,14 @@ export function ConnectModal() {
           </div>
 
           {/* ==================== STATIC TOP TYPOGRAPHY (ANTIQUE GOLD + ROYAL BURGUNDY) ==================== */}
-          <header className="pointer-events-none absolute inset-x-0 top-6 sm:top-9 z-20 px-4 text-center">
-            <p className="text-sm sm:text-base md:text-lg font-bold uppercase tracking-[0.46em] text-[#F3CD75] drop-shadow-[0_2px_8px_rgba(24,6,9,0.78)]">
+          <header className="pointer-events-none absolute inset-x-0 top-14 sm:top-9 z-20 px-4 text-center">
+            <p className="text-xs sm:text-base md:text-lg font-bold uppercase tracking-[0.34em] sm:tracking-[0.46em] text-[#F3CD75] drop-shadow-[0_2px_8px_rgba(24,6,9,0.78)]">
               {CONNECT_TYPOGRAPHY.brand}
             </p>
-            <h1 className="font-display font-bold text-4xl sm:text-6xl md:text-[4.25rem] tracking-[0.16em] text-[#4A0D16] mt-2 leading-none drop-shadow-[0_2px_12px_rgba(245,235,221,0.85)]">
+            <h1 className="font-display font-bold text-[1.9rem] sm:text-6xl md:text-[4.25rem] tracking-[0.12em] sm:tracking-[0.16em] text-[#4A0D16] mt-1.5 sm:mt-2 leading-none drop-shadow-[0_2px_12px_rgba(245,235,221,0.85)]">
               {CONNECT_TYPOGRAPHY.heading}
             </h1>
-            <div className="mx-auto mt-3 h-[2px] w-24 sm:w-32 rounded-full bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent shadow-[0_0_12px_rgba(212,166,61,0.55)]" />
+            <div className="mx-auto mt-2.5 sm:mt-3 h-[2px] w-20 sm:w-32 rounded-full bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent shadow-[0_0_12px_rgba(212,166,61,0.55)]" />
           </header>
 
           {/* Optional Pending Notice Toast (Royal Burgundy & Antique Gold) */}
@@ -184,17 +185,17 @@ export function ConnectModal() {
           </AnimatePresence>
 
           {/* ==================== STATIC LOWER-OCEAN CONTACT & FOOTER SECTION (BURGUNDY & GOLD) ==================== */}
-          <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 sm:px-8 pb-4 sm:pb-6 pt-3">
-            <div className="pointer-events-auto max-w-5xl mx-auto flex flex-col items-center text-center gap-3 sm:gap-3.5">
+          <footer className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 sm:px-8 pb-[max(0.85rem,env(safe-area-inset-bottom))] sm:pb-6 pt-2 sm:pt-3">
+            <div className="pointer-events-auto max-w-5xl mx-auto flex flex-col items-center text-center gap-2 sm:gap-3.5">
               {/* Solid Royal Burgundy Contact Strip with Antique Gold Border & Warm Ivory Text */}
               <div
-                className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2.5 px-6 py-3.5 border border-[#D4A63D] rounded-md shadow-[0_18px_42px_rgba(24,6,9,0.62),inset_0_1px_0_rgba(243,205,117,0.22)] text-sm sm:text-base text-[#F5EBDD]"
+                className="flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-5 gap-y-1.5 sm:gap-y-2.5 px-3.5 sm:px-6 py-2.5 sm:py-3.5 border border-[#D4A63D] rounded-md shadow-[0_18px_42px_rgba(24,6,9,0.62),inset_0_1px_0_rgba(243,205,117,0.22)] text-xs sm:text-base text-[#F5EBDD]"
                 style={{
                   background:
                     'linear-gradient(180deg, rgba(74, 13, 22, 0.96) 0%, rgba(42, 7, 13, 0.98) 100%)',
                 }}
               >
-                <span className="font-display text-base sm:text-lg font-semibold tracking-[0.06em] text-[#F3CD75]">
+                <span className="font-display text-sm sm:text-lg font-semibold tracking-[0.06em] text-[#F3CD75]">
                   {contact.contact_name}
                 </span>
                 <span className="hidden sm:inline text-[#D4A63D]/55" aria-hidden="true">
@@ -237,7 +238,7 @@ export function ConnectModal() {
               {/* Static Bottom Tagline (Antique Gold Headline + Royal Burgundy Subtitle) */}
               <div>
                 <p
-                  className="font-display text-xl sm:text-3xl md:text-[2rem] tracking-[0.14em] font-bold text-transparent bg-clip-text drop-shadow-[0_2px_10px_rgba(24,6,9,0.78)]"
+                  className="font-display text-base sm:text-3xl md:text-[2rem] tracking-[0.11em] sm:tracking-[0.14em] font-bold text-transparent bg-clip-text drop-shadow-[0_2px_10px_rgba(24,6,9,0.78)]"
                   style={{
                     backgroundImage:
                       'linear-gradient(180deg, #FFF3CC 0%, #F3CD75 52%, #D4A63D 100%)',
@@ -245,7 +246,7 @@ export function ConnectModal() {
                 >
                   {CONNECT_TYPOGRAPHY.bottomHeadline}
                 </p>
-                <p className="text-xs sm:text-sm text-[#4A0D16] mt-0.5 tracking-[0.03em] font-semibold drop-shadow-[0_1px_7px_rgba(245,235,221,0.92)]">
+                <p className="text-[11px] sm:text-sm text-[#4A0D16] mt-0.5 tracking-[0.03em] font-semibold drop-shadow-[0_1px_7px_rgba(245,235,221,0.92)]">
                   {CONNECT_TYPOGRAPHY.bottomSubtext}
                 </p>
               </div>

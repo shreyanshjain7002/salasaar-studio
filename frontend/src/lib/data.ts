@@ -79,6 +79,16 @@ export interface TimelineRow {
   title: string;
   description: string | null;
   display_order: number;
+  highlight_type?: string | null;
+  project_name?: string | null;
+  media_url?: string | null;
+  media_source_type?: string | null;
+  thumbnail_url?: string | null;
+}
+
+export interface PublicClientSocialDashboard {
+  stats: Record<string, string>;
+  updatedAt: string | null;
 }
 
 export interface PublicClientHighlight {
@@ -87,6 +97,7 @@ export interface PublicClientHighlight {
   client_name?: string;
   client_slug?: string;
   client_project_id: string | null;
+  project_name?: string | null;
   title: string;
   description: string | null;
   highlight_type: string;
@@ -543,7 +554,7 @@ export function useClients() {
         return {
           ...c,
           name: officialName,
-          start_date: localStartDate ?? c.start_date ?? null,
+          start_date: c.start_date || localStartDate || null,
         };
       }),
     [res.data],
@@ -664,10 +675,11 @@ export const useSocialLinks = () =>
   );
 
 /**
- * Public Container 05 Client Showcase Hook.
- * Strictly returns ONLY published public `client_projects` and curated public
- * `client_public_highlights`. NEVER fetches or exposes private `client_profiles`
- * or internal `project_timelines`.
+ * Public Container 03 & Container 05 Client Showcase Hook.
+ * Strictly returns ONLY published public `client_projects`, curated public
+ * `client_public_highlights` (Project Timeline), and explicitly published public
+ * `site_settings` projections (featured project ID & verified manual social stats).
+ * NEVER fetches or exposes private `client_profiles` or internal `project_timelines`.
  */
 export function useClientProfile(clientId: string | null) {
   const store = usePublicPortfolioStore();
@@ -677,7 +689,9 @@ export function useClientProfile(clientId: string | null) {
       return {
         profile: null as ClientProfile | null,
         projects: [] as ClientProject[],
+        featuredProject: null as ClientProject | null,
         timeline: [] as TimelineRow[],
+        socialStats: null as PublicClientSocialDashboard | null,
         error: null as string | null,
         loading: false,
       };
@@ -685,6 +699,11 @@ export function useClientProfile(clientId: string | null) {
 
     if (store.status === 'live' && store.payload && store.payload.clients.length > 0) {
       const mediaMap = buildMediaMap(store.payload);
+      const settingsMap = new Map<string, string>();
+      for (const s of store.payload.siteSettings ?? []) {
+        if (s.key && s.value) settingsMap.set(s.key, s.value);
+      }
+
       const projects: ClientProject[] = store.payload.clientProjects
         .filter((p) => p.client_id === clientId)
         .map((p) => ({
@@ -694,22 +713,72 @@ export function useClientProfile(clientId: string | null) {
         }))
         .sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''));
 
+      const featuredId = settingsMap.get(`client_featured_project:${clientId}`)?.trim() || null;
+      const featuredProject =
+        (featuredId ? projects.find((p) => p.id === featuredId) ?? null : null) ??
+        projects.find((p) => Boolean(p.first_video_url)) ??
+        projects[0] ??
+        null;
+
+      let socialStats: PublicClientSocialDashboard | null = null;
+      const rawSocial = settingsMap.get(`client_public_social_stats:${clientId}`)?.trim();
+      if (rawSocial) {
+        try {
+          const parsed = JSON.parse(rawSocial) as {
+            stats?: Record<string, unknown>;
+            updatedAt?: string | null;
+          };
+          if (parsed?.stats && typeof parsed.stats === 'object') {
+            const cleanStats: Record<string, string> = {};
+            for (const [k, v] of Object.entries(parsed.stats)) {
+              const key = k.trim();
+              const val = String(v ?? '').trim();
+              if (key && val) cleanStats[key] = val;
+            }
+            if (Object.keys(cleanStats).length > 0) {
+              socialStats = { stats: cleanStats, updatedAt: parsed.updatedAt ?? null };
+            }
+          }
+        } catch {
+          socialStats = null;
+        }
+      }
+
       const highlights: TimelineRow[] = store.payload.publicHighlights
         .filter((h) => h.client_id === clientId)
-        .map((h) => ({
-          id: h.id,
-          milestone_date: h.display_date,
-          title: h.title,
-          description: h.description,
-          display_order: h.display_order,
-        }))
+        .map((h) => {
+          const mediaUrl = resolveCanonicalMediaUrl(
+            mediaMap,
+            h.media_asset_id,
+            h.media_public_url || h.media_source_url || h.media_embed_url || null,
+          );
+          const thumbUrl = resolveCanonicalMediaUrl(
+            mediaMap,
+            h.thumbnail_media_id,
+            h.thumbnail_public_url || null,
+          );
+          return {
+            id: h.id,
+            milestone_date: h.display_date,
+            title: h.title,
+            description: h.description,
+            display_order: h.display_order,
+            highlight_type: h.highlight_type,
+            project_name: h.project_name ?? null,
+            media_url: mediaUrl,
+            media_source_type: h.media_source_type ?? null,
+            thumbnail_url: thumbUrl,
+          };
+        })
         .sort((a, b) => a.display_order - b.display_order);
 
       return {
         // Private client_profiles are strictly admin-only and never exposed publicly
         profile: null as ClientProfile | null,
         projects,
+        featuredProject,
         timeline: highlights,
+        socialStats,
         error: null as string | null,
         loading: false,
       };
@@ -717,12 +786,16 @@ export function useClientProfile(clientId: string | null) {
 
     // Safe fallback when Neon DB is still empty or backend is unreachable
     const db = getCachedLocalDatabase(store.localRevision);
+    const fallbackProjects = db.client_projects
+      .filter((p) => p.client_id === clientId)
+      .sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''));
     return {
       profile: null as ClientProfile | null,
-      projects: db.client_projects
-        .filter((p) => p.client_id === clientId)
-        .sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? '')),
+      projects: fallbackProjects,
+      featuredProject:
+        fallbackProjects.find((p) => Boolean(p.first_video_url)) ?? fallbackProjects[0] ?? null,
       timeline: [] as TimelineRow[],
+      socialStats: null as PublicClientSocialDashboard | null,
       error: store.status === 'error' ? store.error : null,
       loading: store.status === 'loading',
     };

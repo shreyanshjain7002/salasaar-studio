@@ -42,7 +42,7 @@ export function ServiceCategoryOverlay() {
               <div>
                 <h3 className="text-charcoal font-medium tracking-wide">{s.name}</h3>
                 <p className="text-sm text-charcoal/75 mt-1 leading-relaxed">
-                  {s.description || 'Editable service description in Studio Admin.'}
+                  {s.description || 'Tailored creative and digital execution by SALASAR Studio.'}
                 </p>
               </div>
             </div>

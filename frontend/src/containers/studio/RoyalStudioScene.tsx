@@ -57,6 +57,7 @@ interface RoyalStudioSceneProps {
   pointerRef: React.MutableRefObject<PointerOffset>;
   isCompact: boolean;
   isLowPerf: boolean;
+  paused?: boolean;
   reducedMotion: boolean;
   onReady: () => void;
 }
@@ -68,6 +69,7 @@ export function RoyalStudioScene({
   pointerRef,
   isCompact,
   isLowPerf,
+  paused = false,
   reducedMotion,
   onReady,
 }: RoyalStudioSceneProps) {
@@ -91,13 +93,14 @@ export function RoyalStudioScene({
   return (
     <Canvas
       shadows={!isLowPerf}
-      dpr={isLowPerf ? [1, 1.25] : [1, 1.5]}
+      frameloop={paused ? 'demand' : 'always'}
+      dpr={isLowPerf ? 1 : [1, 1.5]}
       camera={{ position: [0, isCompact ? 2.45 : 2.35, isCompact ? 13.4 : 11.2], fov: isCompact ? 50 : 46, near: 0.2, far: 60 }}
       gl={{
         antialias: !isLowPerf,
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,
-        powerPreference: 'high-performance',
+        powerPreference: isLowPerf ? 'default' : 'high-performance',
       }}
       style={{ width: '100%', height: '100%', display: 'block' }}
     >

@@ -202,6 +202,7 @@ export function ClientsCorridorContainer() {
               scrollProgressRef={scrollProgressRef}
               viewportWidth={viewport.width}
               isLowPerf={isLowPerf}
+              paused={clientModalOpen}
               reducedMotion={reducedMotion}
               logoUrl={logoUrl}
               progressBarRef={progressBarRef}

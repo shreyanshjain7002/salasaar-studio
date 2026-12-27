@@ -8,6 +8,7 @@ import { X } from 'lucide-react';
 import { CameraController, type CameraTarget } from '@/three/CameraController';
 import { BrandLogo, STUDIO_LOGO_PATH } from '@/components/BrandLogo';
 import { useStudio } from '@/state/studioState';
+import { useIsMobileViewport } from '@/utils/mobilePerf';
 import { getServiceDisplayAsset } from './services/serviceConfig';
 import { ServiceDetailPage } from './services/ServiceDetailPage';
 import {
@@ -546,7 +547,6 @@ const ExhibitionBackgroundParticles = memo(function ExhibitionBackgroundParticle
 });
 
 const OVERVIEW_CAMERA_DESKTOP: CameraTarget = { position: [0, 2.0, 21.5], lookAt: [0, -0.05, -0.5], fov: 42 };
-const OVERVIEW_CAMERA_MOBILE: CameraTarget = { position: [0, 2.4, 30.0], lookAt: [0, -0.05, -0.5], fov: 46 };
 
 function ExhibitionGalleryStage({
   categories,
@@ -561,17 +561,18 @@ function ExhibitionGalleryStage({
 }) {
   const { size } = useThree();
   const isMobile = size.width < 640;
+  const aspect = size.width / Math.max(size.height, 1);
   const [hovered, setHovered] = useState<string | null>(null);
 
-  // Layout C five-display gallery arc with 15% more spacing; displays remain front-facing.
+  // Layout C five-display gallery arc with 15% more spacing on desktop, compact span on mobile.
   const boothLayouts = useMemo(() => {
     const total = Math.max(categories.length, 1);
     const half = (total - 1) / 2;
-    const spacing = isMobile ? 5.75 : 7.21;
+    const spacing = isMobile ? 4.0 : 7.21;
     return categories.map((cat, i) => {
       const offset = i - half;
       const x = offset * spacing;
-      const z = -Math.pow(Math.abs(offset), 1.35) * 1.15;
+      const z = -Math.pow(Math.abs(offset), 1.35) * (isMobile ? 0.72 : 1.15);
       // Keep all five displays facing straight ahead; remove the previous strong side angles.
       const rotY = 0;
       return { cat, pos: [x, -0.12, z] as [number, number, number], rotY };
@@ -579,8 +580,15 @@ function ExhibitionGalleryStage({
   }, [categories, isMobile]);
 
   const cameraTarget: CameraTarget = useMemo(() => {
-    return isMobile ? OVERVIEW_CAMERA_MOBILE : OVERVIEW_CAMERA_DESKTOP;
-  }, [isMobile]);
+    if (isMobile) {
+      const safeAspect = Math.max(aspect, 0.4);
+      const mobileFov = 48;
+      const halfTanV = Math.tan(THREE.MathUtils.degToRad(mobileFov / 2));
+      const z = Math.max(24, 10.6 / (halfTanV * safeAspect));
+      return { position: [0, 2.35, z], lookAt: [0, 0.35, -0.5], fov: mobileFov };
+    }
+    return OVERVIEW_CAMERA_DESKTOP;
+  }, [isMobile, aspect]);
 
   const getCameraTarget = useCallback(() => cameraTarget, [cameraTarget]);
 
@@ -592,7 +600,7 @@ function ExhibitionGalleryStage({
       <CameraController getTarget={getCameraTarget} />
 
       {/* Offline Royal Burgundy & Antique Gold Studio Reflections for Metallic Frames & Crowns */}
-      <Environment resolution={128} frames={1}>
+      <Environment resolution={isMobile ? 64 : 128} frames={1}>
         <Lightformer
           form="ring"
           intensity={2.4}
@@ -634,7 +642,7 @@ function ExhibitionGalleryStage({
         position={[7, 13, 9]}
         intensity={1.45}
         color="#FFF7EA"
-        castShadow
+        castShadow={!isMobile}
         shadow-mapSize={[1024, 1024]}
       />
       <pointLight position={[0, 6, -5]} intensity={1.85} color="#710F1B" distance={36} />
@@ -702,16 +710,18 @@ function ExhibitionGalleryStage({
         />
       ))}
 
-      <ContactShadows
-        position={[0, -2.06, 0]}
-        opacity={0.42}
-        scale={36}
-        blur={2.2}
-        far={5.5}
-        frames={1}
-        resolution={256}
-        color="#180307"
-      />
+      {!isMobile && (
+        <ContactShadows
+          position={[0, -2.06, 0]}
+          opacity={0.42}
+          scale={36}
+          blur={2.2}
+          far={5.5}
+          frames={1}
+          resolution={256}
+          color="#180307"
+        />
+      )}
     </>
   );
 }
@@ -728,6 +738,7 @@ export function ServicesExhibitionScene({
   onSelect: (id: string) => void;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const isMobileViewport = useIsMobileViewport(768);
 
   // Enforce fixed-camera experience: block wheel zoom, trackpad pinch, and mobile pinch-to-zoom
   useEffect(() => {
@@ -760,11 +771,12 @@ export function ServicesExhibitionScene({
     <div ref={stageRef} className="absolute inset-0 w-full h-full touch-none select-none bg-[#340810]">
       <Canvas
         camera={{ position: [0, 2.0, 21.5], fov: 42 }}
-        dpr={[1, 1.5]}
-        shadows
+        frameloop={focusedCategoryId ? 'demand' : 'always'}
+        dpr={isMobileViewport ? 1 : [1, 1.5]}
+        shadows={!isMobileViewport}
         gl={{
-          antialias: true,
-          powerPreference: 'high-performance',
+          antialias: !isMobileViewport,
+          powerPreference: isMobileViewport ? 'default' : 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.06,
         }}
@@ -902,6 +914,25 @@ export function ServicesContainer() {
               reducedMotion={reducedMotion}
               onSelect={(id) => setSelectedCategoryId(id)}
             />
+
+            {/* Mobile Quick-Select Service Category Strip (Zero Squinting on Phones) */}
+            {!selectedCategory && (
+              <div className="sm:hidden absolute inset-x-0 bottom-0 z-20 px-2.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#180609]/92 via-[#180609]/65 to-transparent">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                  {categories.map((cat, idx) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => setSelectedCategoryId(cat.id)}
+                      className="flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.15em] rounded-sm border border-[#D4A63D]/55 bg-[#4A0D16]/92 text-[#F5EBDD] active:bg-[#710F1B]"
+                    >
+                      <span className="text-[#F3CD75]">0{idx + 1}</span>
+                      <span>{cat.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Dedicated Full-Screen Service Page Overlay */}

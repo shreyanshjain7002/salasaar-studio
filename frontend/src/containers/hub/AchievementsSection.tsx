@@ -75,8 +75,8 @@ export function AchievementsSection({
             Creative Work. Measurable Impact.
           </h2>
           <p className="mt-3 text-sm sm:text-base text-[#F5EBDD]/85 leading-relaxed">
-            Our highest-reaching client videos and reels — automatically ranked in descending order
-            of verified total views from SALASAR Studio’s live database.
+            Our highest-reaching client videos and reels — ranked in descending order of total
+            audience views across featured SALASAR Studio campaigns.
           </p>
         </div>
 
@@ -125,20 +125,17 @@ export function AchievementsSection({
             <Trophy size={24} />
           </span>
           <h3 className="font-display text-3xl text-[#F5EBDD]">
-            Top-Three Showcase Ready for Live Data
+            Top-Three Client Highlights Coming Soon
           </h3>
           <p className="text-sm text-[#F5EBDD]/80 mt-2.5 max-w-xl mx-auto leading-relaxed">
-            No published client achievement videos are live yet. Publish verified client videos
-            (Cloudflare R2 native MP4 uploads or official Instagram embeds) in{' '}
-            <span className="text-[#F3CD75] font-medium">Studio Admin → Achievements</span>, and
-            the top three by verified views will automatically rank here as{' '}
+            Our highest-performing client campaigns and milestone reels will be showcased here as{' '}
             <span className="text-[#F3CD75] font-semibold">#01</span>,{' '}
             <span className="text-[#F3CD75] font-semibold">#02</span>, and{' '}
             <span className="text-[#F3CD75] font-semibold">#03</span>.
           </p>
           {schemaPending && (
             <p className="text-xs text-[#F3CD75]/85 mt-4">
-              Add records to <code className="text-[#F5EBDD]">achievement_videos</code> via Studio Admin to display them here.
+              Featured client achievement videos are currently being updated.
             </p>
           )}
         </div>

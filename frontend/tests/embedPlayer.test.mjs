@@ -232,8 +232,8 @@ test('AchievementsSection renders published achievement with public R2 thumbnail
       onPlayVideo: () => {},
     }),
   );
-  assert.match(emptyHtml, /Top-Three Showcase Ready for Live Data/);
-  assert.doesNotMatch(emptyHtml, /public\/media\/achievements/);
+  assert.match(emptyHtml, /Top-Three Client Highlights Coming Soon/);
+  assert.doesNotMatch(emptyHtml, /public\/media\/achievements|Studio Admin/);
 });
 
 test('keeps 10 MB image and 100 MB video upload size limits strictly on direct file uploads', () => {

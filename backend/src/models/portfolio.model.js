@@ -643,6 +643,131 @@ export async function saveClientPrivateProfileAndTimelines(clientId, { profile =
   });
 }
 
+export async function saveClientCorridorShowcase(
+  clientId,
+  { featuredProjectId = undefined, publicSocialStats = undefined, publishSocialStats = undefined },
+  adminId = null,
+) {
+  return runInTransaction(async (client) => {
+    const clientCheck = await client.query(
+      `SELECT id FROM public.clients WHERE id = $1 LIMIT 1`,
+      [clientId],
+    );
+    if (clientCheck.rows.length === 0) {
+      throw new ApiError(404, 'Client not found.', 'NOT_FOUND');
+    }
+
+    let selectedProject = null;
+    if (featuredProjectId !== undefined) {
+      if (featuredProjectId) {
+        const projRes = await client.query(
+          `SELECT id, client_id, first_video_url, video_media_id, thumbnail_url, thumbnail_media_id
+           FROM public.client_projects
+           WHERE id = $1 AND client_id = $2
+           LIMIT 1`,
+          [featuredProjectId, clientId],
+        );
+        if (projRes.rows.length === 0) {
+          throw new ApiError(
+            400,
+            'Featured project must belong to this client.',
+            'INVALID_FEATURED_PROJECT',
+          );
+        }
+        selectedProject = projRes.rows[0];
+      }
+
+      await client.query(
+        `
+        INSERT INTO public.site_settings (key, value, is_public, updated_by)
+        VALUES ($1, $2, true, $3)
+        ON CONFLICT (key) DO UPDATE SET
+          value = EXCLUDED.value,
+          is_public = true,
+          updated_by = EXCLUDED.updated_by
+        `,
+        [`client_featured_project:${clientId}`, featuredProjectId ?? '', adminId],
+      );
+
+      // Keep admin client_profiles pointer aligned with selected project (never creates duplicate media rows)
+      await client.query(
+        `
+        INSERT INTO public.client_profiles (
+          client_id, first_project_video_url, first_project_video_media_id,
+          video_thumbnail_url, video_thumbnail_media_id
+        )
+        VALUES ($1, $2, $3, $4, $5)
+        ON CONFLICT (client_id) DO UPDATE SET
+          first_project_video_url = EXCLUDED.first_project_video_url,
+          first_project_video_media_id = EXCLUDED.first_project_video_media_id,
+          video_thumbnail_url = EXCLUDED.video_thumbnail_url,
+          video_thumbnail_media_id = EXCLUDED.video_thumbnail_media_id
+        `,
+        [
+          clientId,
+          selectedProject?.first_video_url ?? null,
+          selectedProject?.video_media_id ?? null,
+          selectedProject?.thumbnail_url ?? null,
+          selectedProject?.thumbnail_media_id ?? null,
+        ],
+      );
+    }
+
+    let savedSocialPayload = null;
+    if (publicSocialStats !== undefined || publishSocialStats !== undefined) {
+      const sanitizedStats = {};
+      if (publicSocialStats && typeof publicSocialStats === 'object') {
+        for (const [k, v] of Object.entries(publicSocialStats)) {
+          const cleanKey = String(k ?? '').trim().slice(0, 80);
+          const cleanVal = String(v ?? '').trim().slice(0, 80);
+          if (cleanKey && cleanVal) {
+            sanitizedStats[cleanKey] = cleanVal;
+          }
+        }
+      }
+
+      const shouldPublish = Boolean(publishSocialStats) && Object.keys(sanitizedStats).length > 0;
+      const nowIso = new Date().toISOString();
+      savedSocialPayload = shouldPublish ? { stats: sanitizedStats, updatedAt: nowIso } : null;
+
+      await client.query(
+        `
+        INSERT INTO public.site_settings (key, value, is_public, updated_by)
+        VALUES ($1, $2, true, $3)
+        ON CONFLICT (key) DO UPDATE SET
+          value = EXCLUDED.value,
+          is_public = true,
+          updated_by = EXCLUDED.updated_by
+        `,
+        [
+          `client_public_social_stats:${clientId}`,
+          savedSocialPayload ? JSON.stringify(savedSocialPayload) : '',
+          adminId,
+        ],
+      );
+
+      if (publicSocialStats !== undefined) {
+        await client.query(
+          `
+          INSERT INTO public.client_profiles (client_id, social_stats, social_stats_updated_at)
+          VALUES ($1, $2::jsonb, now())
+          ON CONFLICT (client_id) DO UPDATE SET
+            social_stats = EXCLUDED.social_stats,
+            social_stats_updated_at = now()
+          `,
+          [clientId, JSON.stringify(sanitizedStats)],
+        );
+      }
+    }
+
+    return {
+      clientId,
+      featuredProjectId: featuredProjectId ?? null,
+      publicSocialStats: savedSocialPayload,
+    };
+  });
+}
+
 export async function createClientProject({
   clientId,
   projectName,
@@ -1203,6 +1328,7 @@ export const defaultPortfolioModel = Object.freeze({
   deleteClient,
   getClientPrivateData,
   saveClientPrivateProfileAndTimelines,
+  saveClientCorridorShowcase,
   createClientProject,
   updateClientProject,
   deleteClientProject,

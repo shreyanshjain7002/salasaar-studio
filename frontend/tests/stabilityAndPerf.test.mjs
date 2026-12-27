@@ -65,7 +65,7 @@ test('Container 07 (DaytimeOceanEnvironment, ConnectContainer & ConnectModal) us
 
   // ConnectContainer ContactShadows must be baked (frames={1}) and resolution-capped, and DPR capped at 1.5
   assert.match(connectSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
-  assert.match(connectSrc, /dpr=\{\[1, 1\.5\]\}/);
+  assert.match(connectSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/);
   assert.doesNotMatch(connectSrc, /getTarget=\{\(\) => cameraTarget\}/);
 
   // ConnectModal replaces ContactPanel invocation with ClientInquiryModal
@@ -114,7 +114,7 @@ test('Container 03 (ClientDeckContainer & CargoShipScene) prevents hover/re-rend
   // CargoShipScene must avoid inline fallback slot arrays and bake ContactShadows
   assert.match(shipSrc, /const DEFAULT_BAY_SLOT/);
   assert.match(shipSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
-  assert.match(workSrc, /dpr=\{\[1, 1\.5\]\}/);
+  assert.match(workSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/);
 });
 
 test('Main 3D Depot (PortfolioDepotScene, materials, PortEnvironment, CameraController) fixes hover snaps and instances repeated geometry', () => {
@@ -158,7 +158,7 @@ test('Main 3D Depot (PortfolioDepotScene, materials, PortEnvironment, CameraCont
   assert.match(depotSrc, /preloader\.decode/);
   assert.match(depotSrc, /object-cover/);
   assert.doesNotMatch(depotSrc, /camera\.position\.x \* 0\.5|generateMipmaps = true/);
-  assert.match(depotSrc, /w-screen h-screen h-\[100svh\] overflow-hidden/);
+  assert.match(depotSrc, /w-screen h-screen h-\[100svh\] h-\[100dvh\] overflow-hidden/);
   assert.match(depotSrc, /deriveHeadingPalette/);
 
   // CameraController delta clamp & convergence early-return
@@ -335,7 +335,7 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
   assert.match(servicesSrc, /addEventListener\('touchmove', blockPinchTouch/);
   assert.doesNotMatch(servicesSrc, /OrbitControls/);
   assert.match(servicesSrc, /position: \[0, 2\.0, 21\.5\]/);
-  assert.match(servicesSrc, /position: \[0, 2\.4, 30\.0\]/);
+  assert.match(servicesSrc, /position: \[0, 2\.35, z\]/);
 
   // Container 02 centred Service Detail Modal (keeps exhibition visible behind modal)
   assert.match(serviceDetailSrc, /max-w-\[1150px\]/);
@@ -381,7 +381,7 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
     const obsoletePath = path.resolve(__dirname, '..', 'public', obsoleteEarthAsset);
     assert.equal(fs.existsSync(obsoletePath), false, `Obsolete Earth texture must be deleted: ${obsoletePath}`);
   }
-  assert.match(workflowSrc, /dpr=\{\[1, 1\.5\]\}/);
+  assert.match(workflowSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/);
   assert.match(workflowSrc, /ECOSYSTEM_SCALE/);
   assert.match(workflowSrc, /addEventListener\('wheel', blockZoom/);
   assert.doesNotMatch(workflowSrc, /OrbitControls/);
@@ -482,11 +482,39 @@ test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_
   assert.match(achSrc, /\.slice\(0, 3\)/);
   assert.doesNotMatch(achSrc, /public\/media\/achievements/);
 
-  // DashboardSection connects to all three Neon analytics sources (studio_metrics, studio_metric_history, studio_platform_metrics)
+  // DashboardSection connects to all three analytics sources without exposing internal DB/Admin/KPI jargon to visitors
   assert.match(dashSrc, /RoyalDualSeriesChart/);
-  assert.match(dashSrc, /studio_metric_history/);
-  assert.match(dashSrc, /studio_platform_metrics/);
-  assert.match(dashSrc, /Calculated · Live DB/);
+  assert.match(dashSrc, /metricHistory/);
+  assert.match(dashSrc, /platformMetrics/);
+  const dashCodeOnly = dashSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(dashCodeOnly, /Calculated · Live DB|Verified KPI|Studio Admin|Neon PostgreSQL/);
+
+  // Public views never leak Studio Admin entry button or internal Admin copy to regular visitors
+  const appSrc = readSrc('App.tsx');
+  const growthSrc = readSrc('containers/hub/GrowthSection.tsx');
+  const connectModalSrc = readSrc('components/ConnectModal.tsx');
+  const serviceOverlaySrc = readSrc('components/ServiceCategoryOverlay.tsx');
+  assert.match(appSrc, /\{isVerifiedAdmin && !revealed && \(/);
+  assert.match(appSrc, /isAdminEntryLocation/);
+  const growthCodeOnly = growthSrc.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+  assert.doesNotMatch(growthCodeOnly, /Studio Admin|public\/media\/growth-reels/);
+  assert.doesNotMatch(achSrc, /Studio Admin|live database/);
+  assert.doesNotMatch(connectModalSrc, /Studio Admin/);
+  assert.doesNotMatch(serviceOverlaySrc, /Studio Admin/);
+
+  // Mobile WebGL performance guards (cap DPR to 1, disable shadow maps & antialias on mobile)
+  for (const sceneRel of [
+    'three/PortfolioDepotScene.tsx',
+    'containers/ServicesContainer.tsx',
+    'containers/WorkContainer.tsx',
+    'containers/process/WorkflowEcosystemScene.tsx',
+    'containers/ConnectContainer.tsx',
+  ]) {
+    const sceneSrc = readSrc(sceneRel);
+    assert.match(sceneSrc, /useIsMobileViewport/, `${sceneRel} must detect mobile viewport`);
+    assert.match(sceneSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/, `${sceneRel} must cap mobile DPR to 1`);
+    assert.match(sceneSrc, /shadows=\{!isMobileViewport\}/, `${sceneRel} must disable mobile shadow maps`);
+  }
 });
 
 test('Application performance optimizations preserve lazy embeds, upload cancellation, single-query Neon snapshots, and gzip caching', () => {
@@ -583,4 +611,28 @@ test('Containers 01, 02, and 04 are completely static and decoupled from Neon, b
     );
   }
   assert.doesNotMatch(backendAdminRoutes, /\/studio-profile|\/service-categories|\/services|\/process-stages/);
+});
+
+test('Container 03, Container 05, and Admin Client Management follow restructured architecture', () => {
+  const showcaseSrc = readSrc('containers/work/ClientShowcaseModal.tsx');
+  const clientOverlaySrc = readSrc('components/ClientOverlay.tsx');
+  const adminSrc = readSrc('pages/AdminDashboard.tsx');
+
+  // Container 03 retains only Client Reels and Video Shoots as large deliverable cards
+  assert.match(showcaseSrc, /title:\s*'Client Reels'/);
+  assert.match(showcaseSrc, /title:\s*'Video Shoots'/);
+  assert.doesNotMatch(showcaseSrc, /Promotional Videos|Brand Video Content|Partnership Timeline|Studio Admin|Upload Ready/);
+
+  // Container 05 retains logo/name, Joined/Started, Project Timeline, Social Media Dashboard, First Published Project Video
+  assert.match(clientOverlaySrc, /Joined \/ Started/);
+  assert.match(clientOverlaySrc, /Project Timeline/);
+  assert.match(clientOverlaySrc, /Social Media Dashboard/);
+  assert.match(clientOverlaySrc, /First Published Project Video/);
+  assert.doesNotMatch(clientOverlaySrc, /Partnership Timeline|Studio Admin/);
+
+  // Admin Dashboard unifies client management with local logos (not R2), Featured Video picker, Social Stats, and Project Timeline
+  assert.match(adminSrc, /Local Client Logo Reference/);
+  assert.match(adminSrc, /Featured First Published Project Video/);
+  assert.match(adminSrc, /Manual Verified Social Media Statistics/);
+  assert.match(adminSrc, /Client Project Timeline/);
 });

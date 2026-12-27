@@ -369,17 +369,17 @@ export const AdminDashboardAnalyticsSection = memo(function AdminDashboardAnalyt
         </div>
 
         {/* Calculated vs Manual Status Overview for all 6 KPI Slots */}
-        <div className="border border-gold/25 bg-black/40 p-4 space-y-3">
-          <p className="text-[10px] uppercase tracking-[0.25em] text-[#F3CD75]">
+        <div className="admin-subcard p-4 space-y-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#F3CD75]">
             Live Neon Calculated Reference &amp; Active Source per KPI Slot
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             {KPI_DEFINITIONS.map((def) => {
               const manualRow = data.metrics.find((m) => m.metric_key === def.key);
               const calcVal = calculated[def.key];
               const isManualPublic = Boolean(manualRow?.is_public);
               return (
-                <div key={def.key} className="border border-gold/20 bg-black/45 px-3 py-2.5 space-y-1">
+                <div key={def.key} className="admin-card px-3.5 py-3 space-y-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[10px] uppercase tracking-wider text-[#F5EBDD]/80 font-medium">
                       {def.defaultLabel}
@@ -571,7 +571,7 @@ export const AdminDashboardAnalyticsSection = memo(function AdminDashboardAnalyt
         </div>
 
         {/* Add Monthly History Record Form */}
-        <div className="border border-gold/25 bg-black/35 p-4 space-y-3">
+        <div className="admin-subcard p-4 space-y-3">
           <h3 className="text-xs uppercase tracking-[0.22em] text-gold/85">
             Add Monthly Performance Record
           </h3>
@@ -744,7 +744,7 @@ export const AdminDashboardAnalyticsSection = memo(function AdminDashboardAnalyt
         </div>
 
         {/* Add Platform Metric Form */}
-        <div className="border border-gold/25 bg-black/35 p-4 space-y-3">
+        <div className="admin-subcard p-4 space-y-3">
           <h3 className="text-xs uppercase tracking-[0.22em] text-gold/85">
             Add Platform Analytics Record
           </h3>
@@ -955,7 +955,7 @@ const HeadlineKpiRow = memo(function HeadlineKpiRow({
   const isLegacyUnmapped = !metric.metric_key;
 
   return (
-    <div className="border border-gold/25 p-4 space-y-3 bg-black/30">
+    <div className="admin-card p-4 space-y-3">
       {isLegacyUnmapped && (
         <div className="border border-amber-400/50 bg-amber-950/35 px-3 py-2 text-[11px] text-amber-200">
           Legacy unmapped metric record (kept unpublished until assigned a canonical KPI key and
@@ -1105,7 +1105,7 @@ const HeadlineKpiRow = memo(function HeadlineKpiRow({
                 setSaving(false);
               }
             }}
-            className="btn-ghost !py-1.5 !px-3 !text-xs !border-red-400/50 !text-red-300"
+            className="btn-danger !py-1.5 !px-3 !text-xs"
           >
             Delete
           </button>
@@ -1244,7 +1244,7 @@ const MetricHistoryTableRow = memo(function MetricHistoryTableRow({
               setSaving(false);
             }
           }}
-          className="btn-ghost !py-1 !px-2.5 !text-[10px] !border-red-400/50 !text-red-300"
+          className="btn-danger !py-1 !px-2.5 !text-[10px]"
         >
           Delete
         </button>
@@ -1408,7 +1408,7 @@ const PlatformMetricTableRow = memo(function PlatformMetricTableRow({
               setSaving(false);
             }
           }}
-          className="btn-ghost !py-1 !px-2.5 !text-[10px] !border-red-400/50 !text-red-300"
+          className="btn-danger !py-1 !px-2.5 !text-[10px]"
         >
           Delete
         </button>

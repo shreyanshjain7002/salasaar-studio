@@ -1,7 +1,14 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Nav } from '@/components/Nav';
+import { getAdminSession } from '@/services/adminApi';
 import { StudioProvider, useStudio } from '@/state/studioState';
 import { PortfolioDepotScene } from '@/three/PortfolioDepotScene';
+import {
+  clearAdminEntryLocation,
+  hasAdminSessionHint,
+  isAdminEntryLocation,
+  setAdminSessionHint,
+} from '@/utils/mobilePerf';
 
 // Code-split all 7 container interiors, nested overlays & admin so initial load only fetches the main 3D depot
 const StudioContainer = lazy(() =>
@@ -41,13 +48,69 @@ const AdminDashboard = lazy(() =>
 );
 
 function AppShell() {
-  const [adminOpen, setAdminOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState<boolean>(() => isAdminEntryLocation());
+  const [isVerifiedAdmin, setIsVerifiedAdmin] = useState<boolean>(false);
   const { active, revealed, overlay } = useStudio();
+
+  // Open private Studio Admin entry when navigating to `/#admin` or `/admin` or pressing Ctrl+Shift+A
+  useEffect(() => {
+    const syncLocation = () => {
+      if (isAdminEntryLocation()) {
+        setAdminOpen(true);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'a') {
+        e.preventDefault();
+        setAdminOpen(true);
+      }
+    };
+    window.addEventListener('hashchange', syncLocation);
+    window.addEventListener('popstate', syncLocation);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('hashchange', syncLocation);
+      window.removeEventListener('popstate', syncLocation);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  // Silently verify server-side HTTP-only admin cookie ONLY if this browser has signed in before.
+  // Public visitors never see any Admin UI and never trigger background 401 auth requests.
+  useEffect(() => {
+    if (adminOpen || !hasAdminSessionHint()) return;
+    let cancelled = false;
+    void getAdminSession().then((res) => {
+      if (cancelled) return;
+      if (res.ok && res.data?.admin) {
+        setIsVerifiedAdmin(true);
+      } else {
+        setAdminSessionHint(false);
+        setIsVerifiedAdmin(false);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [adminOpen]);
+
+  const handleExitAdmin = useCallback(() => {
+    clearAdminEntryLocation();
+    setAdminOpen(false);
+  }, []);
+
+  const handleAdminSessionChange = useCallback((authenticated: boolean) => {
+    setAdminSessionHint(authenticated);
+    setIsVerifiedAdmin(authenticated);
+  }, []);
 
   if (adminOpen) {
     return (
       <Suspense fallback={<div className="fixed inset-0 bg-[#180609]" />}>
-        <AdminDashboard onExit={() => setAdminOpen(false)} />
+        <AdminDashboard
+          onExit={handleExitAdmin}
+          onSessionChange={handleAdminSessionChange}
+        />
       </Suspense>
     );
   }
@@ -63,7 +126,7 @@ function AppShell() {
   const mountConnect = active === 'connect' || revealed === 'connect';
 
   return (
-    <div className="relative w-screen h-screen h-[100svh] overflow-hidden bg-[#FFFFFF] text-charcoal">
+    <div className="relative w-screen h-screen h-[100svh] h-[100dvh] overflow-hidden bg-[#FFFFFF] text-charcoal">
       <Nav />
       {/* Main 3D 7-Container Yard + Monumental PORTFOLIO Typography + Overhead Gantry Crane */}
       <PortfolioDepotScene />
@@ -84,13 +147,16 @@ function AppShell() {
         {overlay.processStageId !== null && <ProcessStageOverlay />}
       </Suspense>
 
-      {/* Studio Admin Access */}
-      <button
-        onClick={() => setAdminOpen(true)}
-        className="fixed bottom-4 right-4 z-40 text-[10px] uppercase tracking-[0.26em] text-white/90 hover:text-white border border-amber-300/45 hover:border-amber-300 px-3.5 py-2 bg-[#0F172A]/85 backdrop-blur-md shadow-md transition-colors"
-      >
-        Studio Admin
-      </button>
+      {/* Private Admin-Only Access Button — rendered ONLY when this browser holds a server-verified Admin session */}
+      {isVerifiedAdmin && !revealed && (
+        <button
+          type="button"
+          onClick={() => setAdminOpen(true)}
+          className="fixed bottom-20 sm:bottom-4 right-3 sm:right-4 z-40 text-[10px] uppercase tracking-[0.26em] text-[#F3CD75] hover:text-white border border-[#D4A63D]/70 hover:border-[#F3CD75] px-3.5 py-2 bg-[#4A0D16]/90 backdrop-blur-md shadow-lg transition-colors rounded-sm"
+        >
+          Studio Admin
+        </button>
+      )}
 
       <noscript>
         <p>SALASAR STUDIO — Creative &amp; Digital Growth Agency. Combining creativity, innovation and business intelligence.</p>

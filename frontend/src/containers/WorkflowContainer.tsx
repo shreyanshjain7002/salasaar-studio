@@ -80,15 +80,15 @@ export function ProcessHarbourContainer() {
           />
 
           {/* ==================== MINIMAL TOP-LEFT IDENTITY & TOP-RIGHT CLOSE ==================== */}
-          <div className="pointer-events-none absolute top-4 left-4 sm:top-6 sm:left-7 z-20 flex items-center gap-3">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 p-0.5 bg-gradient-to-b from-[#F3CD75] via-[#D4A63D] to-[#7D5A1C] rounded-sm shadow-[0_8px_22px_rgba(0,0,0,0.65)]">
+          <div className="pointer-events-none absolute top-4 left-3.5 sm:top-6 sm:left-7 z-20 flex items-center gap-2.5 sm:gap-3 max-w-[calc(100%-7.5rem)]">
+            <div className="w-8 h-8 sm:w-11 sm:h-11 p-0.5 bg-gradient-to-b from-[#F3CD75] via-[#D4A63D] to-[#7D5A1C] rounded-sm shadow-[0_8px_22px_rgba(0,0,0,0.65)] flex-shrink-0">
               <BrandLogo logoUrl={STUDIO_LOGO_PATH} variant="hero" className="!w-full !h-full" />
             </div>
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
+            <div className="min-w-0">
+              <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.24em] sm:tracking-[0.34em] text-[#F3CD75] font-semibold truncate">
                 04 / OUR PROCESS
               </p>
-              <h1 className="font-display text-xl sm:text-2xl text-[#F5EBDD] leading-tight">
+              <h1 className="font-display text-base sm:text-2xl text-[#F5EBDD] leading-tight truncate">
                 SALASAR Workflow Ecosystem
               </h1>
             </div>

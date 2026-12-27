@@ -103,6 +103,7 @@ export interface ClientCorridorSceneProps {
   scrollProgressRef: React.MutableRefObject<number>;
   viewportWidth: number;
   isLowPerf: boolean;
+  paused?: boolean;
   reducedMotion: boolean;
   logoUrl?: string | null;
   progressBarRef: React.RefObject<HTMLDivElement>;
@@ -119,6 +120,7 @@ export function ClientCorridorScene({
   scrollProgressRef,
   viewportWidth,
   isLowPerf,
+  paused = false,
   reducedMotion,
   logoUrl,
   progressBarRef,
@@ -158,13 +160,14 @@ export function ClientCorridorScene({
   return (
     <Canvas
       shadows={!isLowPerf}
-      dpr={isLowPerf ? [1, 1.25] : [1, 1.75]}
+      frameloop={paused ? 'demand' : 'always'}
+      dpr={isLowPerf ? 1 : [1, 1.5]}
       camera={{ position: [0, 2.05, bounds.startZ], fov: bounds.fov, near: 0.2, far: 80 }}
       gl={{
         antialias: !isLowPerf,
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,
-        powerPreference: 'high-performance',
+        powerPreference: isLowPerf ? 'default' : 'high-performance',
       }}
       onCreated={() => {
         if (!readyFired.current) {

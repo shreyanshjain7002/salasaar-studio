@@ -118,17 +118,16 @@ export function GrowthSection({
                     <Film size={18} />
                   </span>
                   <p className="text-[10px] uppercase tracking-[0.28em] text-[#F3CD75]">
-                    BTS Reel Slot {slotNum}
+                    BTS Reel {slotNum}
                   </p>
                   <p className="text-xs text-[#F5EBDD]/70 mt-1">
-                    Awaiting upload in Local Studio Admin
+                    New production reel coming soon
                   </p>
                 </div>
                 <div className="pt-4">
                   <p className="font-display text-xl text-[#F5EBDD]/90">Behind-the-Scenes Reel {slotNum}</p>
                   <p className="text-xs text-[#F5EBDD]/70 mt-1 leading-relaxed">
-                    Connected to local <code className="text-[#F3CD75]">studio_reels</code> &amp;{' '}
-                    <code className="text-[#F3CD75]">public/media/growth-reels</code>.
+                    On-set direction, lighting, and post-production moments from SALASAR Studio.
                   </p>
                 </div>
               </div>
@@ -136,8 +135,7 @@ export function GrowthSection({
           </div>
           {schemaPending && (
             <p className="text-xs text-[#F3CD75]/85 text-center">
-              Local storage sync is ready — add up to 3 active rows into{' '}
-              <code className="text-[#F5EBDD]">studio_reels</code> via Studio Admin to populate these cards automatically.
+              Behind-the-scenes studio reels are currently being curated.
             </p>
           )}
         </div>

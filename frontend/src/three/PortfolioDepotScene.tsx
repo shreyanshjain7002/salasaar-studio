@@ -16,6 +16,7 @@ import {
   type CargoVariant,
 } from '@/three/materials';
 import { PortEnvironment } from '@/three/PortEnvironment';
+import { useIsMobileViewport } from '@/utils/mobilePerf';
 
 interface SlotLayout {
   id: ContainerId;
@@ -312,8 +313,8 @@ function DepotStage({
   const { size } = useThree();
   const isMobile = size.width < 640;
   const isTablet = size.width >= 640 && size.width < 1024;
-  const layoutScale = isMobile ? 0.56 : isTablet ? 0.8 : 1;
-  const centerScale = isMobile ? 0.94 : isTablet ? 1.1 : 1.22;
+  const layoutScale = isMobile ? 0.48 : isTablet ? 0.8 : 1;
+  const centerScale = isMobile ? 0.84 : isTablet ? 1.1 : 1.22;
 
   const [hoveredId, setHoveredId] = useState<ContainerId | null>(null);
   const hoveredIdRef = useRef<ContainerId | null>(null);
@@ -962,11 +963,16 @@ function DepotStage({
   const aspect = size.width / Math.max(size.height, 1);
   const baseTarget = useMemo(() => {
     if (isMobile) {
-      const z = Math.max(22.5, 14.0 / Math.max(aspect, 0.42));
+      // Compute exact horizontal frustum distance so all 7 containers + gantry portal
+      // + PORTFOLIO heading fit cleanly inside narrow portrait phones with zero side cut-off.
+      const safeAspect = Math.max(aspect, 0.4);
+      const mobileFov = 46;
+      const halfTanV = Math.tan(THREE.MathUtils.degToRad(mobileFov / 2));
+      const z = Math.max(21.5, 2.6 + 6.1 / (halfTanV * safeAspect));
       return {
-        pos: [-1.35, 3.85, z] as [number, number, number],
-        look: [0.05, 2.45, 0] as [number, number, number],
-        fov: 44,
+        pos: [0, 3.65, z] as [number, number, number],
+        look: [0, 2.25, 0] as [number, number, number],
+        fov: mobileFov,
       };
     }
     if (isTablet) {
@@ -995,9 +1001,9 @@ function DepotStage({
     };
   }, [baseTarget, isMobile, reducedMotion]);
 
-  const portfolioFontSize = isMobile ? 1.08 : isTablet ? 1.54 : 1.92;
-  const portfolioPosY = isMobile ? 4.18 : isTablet ? 5.45 : 6.45;
-  const gantrySpan = GANTRY_HALF_SPAN * (isMobile ? 0.58 : isTablet ? 0.82 : 1);
+  const portfolioFontSize = isMobile ? 0.88 : isTablet ? 1.54 : 1.92;
+  const portfolioPosY = isMobile ? 3.85 : isTablet ? 5.45 : 6.45;
+  const gantrySpan = GANTRY_HALF_SPAN * (isMobile ? 0.5 : isTablet ? 0.82 : 1);
 
   return (
     <group
@@ -1019,17 +1025,19 @@ function DepotStage({
         riserHeight={RISER_H}
       />
 
-      {/* Strong Grounded Contact Shadows Directly Beneath Every Container (baked once for 60fps) */}
-      <ContactShadows
-        position={[0, 0.01, 0.35]}
-        opacity={0.56}
-        scale={34}
-        blur={1.75}
-        far={7.5}
-        frames={1}
-        resolution={256}
-        color="#2B2620"
-      />
+      {/* Strong Grounded Contact Shadows Directly Beneath Every Container (desktop/tablet only for mobile GPU speed) */}
+      {!isMobile && (
+        <ContactShadows
+          position={[0, 0.01, 0.35]}
+          opacity={0.56}
+          scale={34}
+          blur={1.75}
+          far={7.5}
+          frames={1}
+          resolution={256}
+          color="#2B2620"
+        />
+      )}
 
       {/* Dimensional 3D PORTFOLIO Typography Behind Containers (Admin-Controlled Colour) */}
       <ArchitecturalPortfolioText
@@ -1332,7 +1340,7 @@ function DepotStage({
                 rightDoorRefs.current[slot.id] = el;
               }}
             />
-            {isHovered && !isSelected && (
+            {!isMobile && isHovered && !isSelected && (
               <Html center position={[0, 1.66, 0.4]} distanceFactor={14}>
                 <div className="pointer-events-none px-4 py-1.5 bg-[#0F172A]/95 border border-amber-300/80 shadow-xl whitespace-nowrap text-xs uppercase tracking-[0.22em] text-white font-medium">
                   <span className="text-amber-300 font-bold mr-2">{meta.index}</span>
@@ -1350,6 +1358,7 @@ function DepotStage({
 export function PortfolioDepotScene() {
   const { active, revealed, setActive, markRevealed, setTransitioning, reducedMotion } = useStudio();
   const appearance = useMainPageAppearance();
+  const isMobileViewport = useIsMobileViewport(768);
   const [tabHidden, setTabHidden] = useState(
     () => typeof document !== 'undefined' && document.hidden,
   );
@@ -1365,7 +1374,7 @@ export function PortfolioDepotScene() {
   const handleSelect = useCallback((id: ContainerId) => setActive(id), [setActive]);
 
   return (
-    <div className="fixed inset-0 w-screen h-screen h-[100svh] overflow-hidden bg-[#FFFFFF]">
+    <div className="fixed inset-0 w-screen h-screen h-[100svh] h-[100dvh] overflow-hidden bg-[#FFFFFF]">
       {/* Zero-Lag GPU-Composited Main Background Behind Transparent 3D Foreground (Defaults to Plain #FFFFFF) */}
       <MainPageBackdropLayer
         imageUrl={appearance.background?.url ?? null}
@@ -1373,14 +1382,14 @@ export function PortfolioDepotScene() {
       />
 
       <Canvas
-        shadows
+        shadows={!isMobileViewport}
         frameloop={revealed || tabHidden ? 'demand' : 'always'}
-        dpr={[1, 1.5]}
+        dpr={isMobileViewport ? 1 : [1, 1.5]}
         resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
         gl={{
           alpha: true,
-          antialias: true,
-          powerPreference: 'high-performance',
+          antialias: !isMobileViewport,
+          powerPreference: isMobileViewport ? 'default' : 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.06,
         }}
@@ -1397,6 +1406,35 @@ export function PortfolioDepotScene() {
           onSelect={handleSelect}
         />
       </Canvas>
+
+      {/* Mobile-Only Quick-Select Container Bar (Easy One-Thumb Access on Narrow Phones; Hidden on Desktop) */}
+      {!revealed && (
+        <nav
+          aria-label="Quick open portfolio containers"
+          className="sm:hidden fixed inset-x-0 bottom-0 z-30 px-2.5 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#180609]/88 via-[#180609]/55 to-transparent"
+        >
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            {CONTAINERS.map((c) => {
+              const isSelected = active === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => setActive(c.id)}
+                  className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.16em] rounded-sm border transition-colors ${
+                    isSelected
+                      ? 'bg-[#710F1B] border-[#F3CD75] text-[#F3CD75] shadow-[0_0_12px_rgba(212,166,61,0.35)]'
+                      : 'bg-[#180609]/90 border-[#D4A63D]/45 text-[#F5EBDD] active:bg-[#4A0D16]'
+                  }`}
+                >
+                  <span className="text-[#F3CD75]">{c.index}</span>
+                  <span>{c.shortLabel}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* Screen-reader & keyboard-focusable container access (visually hidden unless tabbed) */}
       <nav

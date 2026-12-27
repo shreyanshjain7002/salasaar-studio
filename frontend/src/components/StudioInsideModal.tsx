@@ -136,7 +136,7 @@ export function StudioInsideModal() {
           />
 
           {/* ==================== FULL-WIDTH TOP ROYAL HEADER BAR ==================== */}
-          <header className="relative z-20 w-full flex items-center justify-between gap-4 px-5 sm:px-8 lg:px-12 py-3.5 sm:py-4 border-b border-[#D4A63D]/40 bg-[#180609]/95 backdrop-blur-md flex-shrink-0">
+          <header className="relative z-20 w-full flex items-center justify-between gap-2.5 sm:gap-4 px-3.5 sm:px-8 lg:px-12 py-3 sm:py-4 border-b border-[#D4A63D]/40 bg-[#180609]/95 backdrop-blur-md flex-shrink-0">
             {activeBlockMeta ? (
               <div className="flex items-center gap-3 sm:gap-5 min-w-0">
                 <button
@@ -212,10 +212,37 @@ export function StudioInsideModal() {
             </button>
           </header>
 
+          {/* Mobile & Tablet Section Quick-Switch Strip When Viewing an Inner Section */}
+          {activeBlockMeta && (
+            <nav
+              aria-label="Growth & Performance Center sections mobile"
+              className="lg:hidden relative z-20 flex items-center gap-1.5 overflow-x-auto no-scrollbar px-3.5 sm:px-8 py-2 border-b border-[#D4A63D]/25 bg-[#180609]/92 flex-shrink-0"
+            >
+              {HUB_BLOCKS.map((b) => {
+                const isCurrent = b.id === activeSection;
+                return (
+                  <button
+                    key={`mob-${b.id}`}
+                    type="button"
+                    onClick={() => setActiveSection(b.id)}
+                    className={`flex-shrink-0 px-3 py-1.5 text-[10px] uppercase tracking-[0.18em] rounded-sm border transition-all ${
+                      isCurrent
+                        ? 'border-[#F3CD75] bg-[#710F1B] text-[#F3CD75] font-semibold'
+                        : 'border-[#D4A63D]/30 bg-[#180609]/70 text-[#F5EBDD]/80'
+                    }`}
+                  >
+                    <span className="opacity-75 mr-1">{b.number}</span>
+                    {b.title}
+                  </button>
+                );
+              })}
+            </nav>
+          )}
+
           {/* ==================== FULL-VIEWPORT CONTENT STAGE ==================== */}
           <div
             ref={scrollBodyRef}
-            className="relative z-10 flex-1 w-full overflow-y-auto overflow-x-hidden no-scrollbar px-5 sm:px-8 lg:px-12 py-5 sm:py-7"
+            className="relative z-10 flex-1 w-full overflow-y-auto overflow-x-hidden no-scrollbar px-3.5 sm:px-8 lg:px-12 py-4 sm:py-7 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           >
             <AnimatePresence mode="wait">
               {activeSection === null ? (
@@ -242,7 +269,7 @@ export function StudioInsideModal() {
                       Growth &amp; Performance Center
                     </h2>
                     <p className="mt-2 text-xs sm:text-sm md:text-base text-[#F5EBDD]/85 leading-relaxed">
-                      Step behind the camera, inspect verified live studio analytics, and explore
+                      Step behind the camera, explore our studio growth performance, and discover
                       our highest-reaching client campaigns.
                     </p>
                   </div>

@@ -38,16 +38,16 @@ const AJAR_RIGHT_ANGLE = 1.36; // ~78° open right door on Containers 03 & 07 at
 
 /**
  * Cohesive three-quarter 4 + 3 container terminal stack.
- * Container 01 rests with its left door open; Containers 03 & 07 rest with their right doors open.
+ * Container 01 rests with its left door open; Containers 02–07 rest closed.
  */
 const DEPOT_LAYOUT: SlotLayout[] = [
   { id: 'studio', pos: [-6.84, TIER_1_Y, 0.26], rotY: 0.23, cargoVariant: 'studio', ajarDoor: 'left' },
   { id: 'services', pos: [-2.28, TIER_1_Y, 0.08], rotY: 0.195, cargoVariant: 'packages' },
-  { id: 'work', pos: [2.28, TIER_1_Y, -0.08], rotY: 0.16, cargoVariant: 'minimal', ajarDoor: 'right' },
+  { id: 'work', pos: [2.28, TIER_1_Y, -0.08], rotY: 0.16, cargoVariant: 'minimal' },
   { id: 'workflow', pos: [6.84, TIER_1_Y, -0.24], rotY: 0.12, cargoVariant: 'minimal' },
   { id: 'journey', pos: [-4.56, TIER_2_Y, 0.17], rotY: 0.21, cargoVariant: 'packages' },
   { id: 'inside', pos: [0.0, TIER_2_Y, 0.0], rotY: 0.175, cargoVariant: 'minimal' },
-  { id: 'connect', pos: [4.56, TIER_2_Y, -0.16], rotY: 0.14, cargoVariant: 'minimal', ajarDoor: 'right' },
+  { id: 'connect', pos: [4.56, TIER_2_Y, -0.16], rotY: 0.14, cargoVariant: 'minimal' },
 ];
 
 const TIER_2_SLOTS = DEPOT_LAYOUT.slice(4);

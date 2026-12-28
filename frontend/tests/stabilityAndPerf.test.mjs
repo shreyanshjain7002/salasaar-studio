@@ -463,9 +463,15 @@ test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_
   assert.doesNotMatch(connectModalSrc, /Studio Admin/);
   assert.doesNotMatch(serviceOverlaySrc, /Studio Admin/);
 
-  // Mobile WebGL performance guards across active 3D canvases + static/on-demand guarantees
+  // Mobile WebGL performance & crispness guards across active 3D canvases
+  const depotPerfSrc = readSrc('three/PortfolioDepotScene.tsx');
+  assert.match(depotPerfSrc, /useIsMobileViewport/);
+  assert.match(depotPerfSrc, /dpr=\{\[1, 2\]\}/);
+  assert.match(depotPerfSrc, /antialias:\s*true/);
+  assert.match(depotPerfSrc, /shadows=\{!isMobileViewport\}/);
+  assert.match(depotPerfSrc, /cylinderGeometry args=\{\[0\.042, 0\.042, 1, 14\]\}/);
+
   for (const sceneRel of [
-    'three/PortfolioDepotScene.tsx',
     'containers/WorkContainer.tsx',
     'containers/process/WorkflowEcosystemScene.tsx',
   ]) {

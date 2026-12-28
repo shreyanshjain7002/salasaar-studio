@@ -1178,7 +1178,7 @@ function DepotStage({
         </mesh>
         {[-0.48, 0.48].map((dz, dIdx) => (
           <mesh key={`drum-${dIdx}`} position={[0, 0.12, dz]} rotation={[0, 0, Math.PI / 2]}>
-            <cylinderGeometry args={[0.15, 0.15, 1.6, 16]} />
+            <cylinderGeometry args={[0.15, 0.15, 1.6, 28]} />
             <meshStandardMaterial color="#94A3B8" metalness={0.82} roughness={0.24} />
           </mesh>
         ))}
@@ -1189,16 +1189,16 @@ function DepotStage({
           [0.82, 0.02, -0.38],
         ].map(([wx, wy, wz], idx) => (
           <mesh key={`twheel-${idx}`} position={[wx, wy, wz]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.135, 0.135, 0.1, 16]} />
+            <cylinderGeometry args={[0.135, 0.135, 0.1, 24]} />
             <meshStandardMaterial color="#CBD5E1" metalness={0.85} roughness={0.22} />
           </mesh>
         ))}
       </group>
 
-      {/* Central Telescoping Stabilizer Mast + 4 Taut Steel Hoist Wire Ropes */}
+      {/* Smooth Central Telescoping Stabilizer Mast + 4 Solid Anti-Aliased Braided-Steel Hoist Ropes */}
       <mesh ref={mastRef} castShadow>
-        <cylinderGeometry args={[0.055, 0.055, 1, 14]} />
-        <meshStandardMaterial color="#334155" metalness={0.72} roughness={0.28} />
+        <cylinderGeometry args={[0.072, 0.072, 1, 18]} />
+        <meshStandardMaterial color="#334155" metalness={0.76} roughness={0.24} />
       </mesh>
       {[0, 1, 2, 3].map((idx) => (
         <mesh
@@ -1207,8 +1207,8 @@ function DepotStage({
             cableRefs.current[idx] = el;
           }}
         >
-          <cylinderGeometry args={[0.018, 0.018, 1, 8]} />
-          <meshStandardMaterial color="#1E293B" metalness={0.82} roughness={0.26} />
+          <cylinderGeometry args={[0.042, 0.042, 1, 14]} />
+          <meshStandardMaterial color="#273449" metalness={0.84} roughness={0.22} />
         </mesh>
       ))}
 
@@ -1219,7 +1219,7 @@ function DepotStage({
           <meshStandardMaterial color="#E29E1C" metalness={0.4} roughness={0.34} />
         </mesh>
         <mesh position={[0, 0.33, 0]} castShadow>
-          <cylinderGeometry args={[0.46, 0.52, 0.16, 20]} />
+          <cylinderGeometry args={[0.46, 0.52, 0.16, 32]} />
           <meshStandardMaterial color="#202836" metalness={0.65} roughness={0.32} />
         </mesh>
         {[-1.44, 1.44].map((sz, sIdx) => (
@@ -1384,11 +1384,11 @@ export function PortfolioDepotScene() {
       <Canvas
         shadows={!isMobileViewport}
         frameloop={revealed || tabHidden ? 'demand' : 'always'}
-        dpr={isMobileViewport ? 1 : [1, 1.5]}
+        dpr={[1, 2]}
         resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
         gl={{
           alpha: true,
-          antialias: !isMobileViewport,
+          antialias: true,
           powerPreference: isMobileViewport ? 'default' : 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.06,

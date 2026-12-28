@@ -166,84 +166,125 @@ const PortWorker = memo(function PortWorker({
   });
 
   return (
-    <group position={position} rotation={[0, rotationY, 0]} scale={0.92}>
-      {/* Work boots */}
-      {[-0.1, 0.1].map((lx, idx) => (
-        <mesh key={`boot-${idx}`} position={[lx, 0.05, 0.03]} castShadow>
-          <boxGeometry args={[0.1, 0.1, 0.19]} />
-          <meshStandardMaterial color="#1B1E24" roughness={0.75} />
+    <group position={position} rotation={[0, rotationY, 0]} scale={0.94}>
+      {/* Rounded Industrial Work Boots */}
+      {[-0.095, 0.095].map((lx, idx) => (
+        <group key={`boot-${idx}`} position={[lx, 0, 0]}>
+          <mesh position={[0, 0.055, 0.015]} castShadow>
+            <capsuleGeometry args={[0.052, 0.08, 8, 16]} />
+            <meshStandardMaterial color="#181C23" roughness={0.72} metalness={0.08} />
+          </mesh>
+          <mesh position={[0, 0.042, 0.072]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <capsuleGeometry args={[0.046, 0.06, 8, 16]} />
+            <meshStandardMaterial color="#181C23" roughness={0.72} metalness={0.08} />
+          </mesh>
+        </group>
+      ))}
+      {/* Smooth Tapered Navy Work Trousers */}
+      {[-0.095, 0.095].map((lx, idx) => (
+        <mesh key={`leg-${idx}`} position={[lx, 0.41, 0]} castShadow>
+          <cylinderGeometry args={[0.072, 0.058, 0.64, 20]} />
+          <meshStandardMaterial color="#1E2F46" roughness={0.76} />
         </mesh>
       ))}
-      {/* Navy work trousers */}
-      {[-0.1, 0.1].map((lx, idx) => (
-        <mesh key={`leg-${idx}`} position={[lx, 0.4, 0]} castShadow>
-          <cylinderGeometry args={[0.072, 0.058, 0.64, 10]} />
-          <meshStandardMaterial color="#1E2F46" roughness={0.78} />
-        </mesh>
-      ))}
-      {/* Pelvis / belt */}
-      <mesh position={[0, 0.73, 0]} castShadow>
-        <boxGeometry args={[0.31, 0.1, 0.19]} />
-        <meshStandardMaterial color="#1A2638" roughness={0.75} />
+      {/* Rounded Pelvis & Utility Belt */}
+      <mesh position={[0, 0.74, 0]} castShadow>
+        <cylinderGeometry args={[0.155, 0.152, 0.12, 24]} />
+        <meshStandardMaterial color="#182436" roughness={0.72} />
       </mesh>
-      {/* Long-sleeve work shirt + High-Visibility Orange Reflective Vest */}
-      <mesh position={[0, 1.0, 0]} castShadow>
-        <cylinderGeometry args={[0.17, 0.15, 0.46, 12]} />
-        <meshStandardMaterial color="#EA580C" roughness={0.62} />
+      <mesh position={[0, 0.785, 0]}>
+        <cylinderGeometry args={[0.16, 0.16, 0.03, 24]} />
+        <meshStandardMaterial color="#11161F" roughness={0.55} metalness={0.25} />
       </mesh>
-      {/* Dual silver retroreflective safety vest bands */}
-      {[0.9, 1.04].map((vy, idx) => (
+      {/* Smooth Sculpted Torso + High-Visibility Orange Safety Vest */}
+      <mesh position={[0, 1.02, 0]} castShadow>
+        <cylinderGeometry args={[0.172, 0.148, 0.45, 24]} />
+        <meshStandardMaterial color="#EA580C" roughness={0.58} />
+      </mesh>
+      {/* Rounded Collar & Shoulder Cap */}
+      <mesh position={[0, 1.24, 0]} castShadow>
+        <sphereGeometry args={[0.165, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.45]} />
+        <meshStandardMaterial color="#334155" roughness={0.68} />
+      </mesh>
+      {/* Dual Smooth Silver Retroreflective Safety Vest Bands */}
+      {[0.92, 1.06].map((vy, idx) => (
         <mesh key={`vest-band-${idx}`} position={[0, vy, 0]}>
-          <cylinderGeometry args={[0.174, 0.166, 0.036, 12]} />
-          <meshStandardMaterial color="#E2E8F0" metalness={0.45} roughness={0.28} />
+          <cylinderGeometry args={[0.176, 0.166, 0.036, 24]} />
+          <meshStandardMaterial color="#E2E8F0" metalness={0.5} roughness={0.26} />
         </mesh>
       ))}
 
-      {/* Left & Right Arms */}
-      <group position={[-0.21, 1.16, 0]} rotation={[0.08, 0, 0.08]}>
+      {/* Left Arm with Smooth Shoulder, Sleeve & Hand */}
+      <group position={[-0.205, 1.18, 0]} rotation={[0.08, 0, 0.1]}>
+        <mesh castShadow>
+          <sphereGeometry args={[0.056, 16, 16]} />
+          <meshStandardMaterial color="#334155" roughness={0.68} />
+        </mesh>
         <mesh position={[0, -0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.048, 0.04, 0.44, 8]} />
-          <meshStandardMaterial color="#3B4D63" roughness={0.72} />
+          <cylinderGeometry args={[0.048, 0.04, 0.4, 16]} />
+          <meshStandardMaterial color="#3B4D63" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.42, 0]} castShadow>
+          <sphereGeometry args={[0.036, 14, 14]} />
+          <meshStandardMaterial color="#C89570" roughness={0.66} />
         </mesh>
       </group>
+
+      {/* Right Arm with Smooth Shoulder, Sleeve, Hand & Optional Clipboard */}
       <group
         ref={armRef}
-        position={[0.21, 1.16, 0]}
-        rotation={[withClipboard ? -0.58 : -0.06, 0, -0.08]}
+        position={[0.205, 1.18, 0]}
+        rotation={[withClipboard ? -0.58 : -0.06, 0, -0.1]}
       >
+        <mesh castShadow>
+          <sphereGeometry args={[0.056, 16, 16]} />
+          <meshStandardMaterial color="#334155" roughness={0.68} />
+        </mesh>
         <mesh position={[0, -0.2, 0]} castShadow>
-          <cylinderGeometry args={[0.048, 0.04, 0.44, 8]} />
-          <meshStandardMaterial color="#3B4D63" roughness={0.72} />
+          <cylinderGeometry args={[0.048, 0.04, 0.4, 16]} />
+          <meshStandardMaterial color="#3B4D63" roughness={0.7} />
+        </mesh>
+        <mesh position={[0, -0.42, 0]} castShadow>
+          <sphereGeometry args={[0.036, 14, 14]} />
+          <meshStandardMaterial color="#C89570" roughness={0.66} />
         </mesh>
         {withClipboard && (
           <group position={[-0.04, -0.42, 0.1]} rotation={[0.45, 0, 0.2]}>
             <mesh castShadow>
               <boxGeometry args={[0.18, 0.24, 0.016]} />
-              <meshStandardMaterial color="#334155" roughness={0.5} />
+              <meshStandardMaterial color="#334155" roughness={0.48} />
             </mesh>
             <mesh position={[0, 0, 0.01]}>
               <planeGeometry args={[0.15, 0.2]} />
-              <meshStandardMaterial color="#F8FAFC" roughness={0.6} />
+              <meshStandardMaterial color="#F8FAFC" roughness={0.58} />
             </mesh>
           </group>
         )}
       </group>
 
-      {/* Head & White Industrial Safety Hardhat */}
-      <group ref={headRef} position={[0, 1.32, 0]}>
-        <mesh position={[0, 0.03, 0]} castShadow>
-          <sphereGeometry args={[0.095, 12, 12]} />
-          <meshStandardMaterial color="#C6926E" roughness={0.68} />
+      {/* Smooth Neck, Head & Polished White Industrial Safety Hardhat */}
+      <mesh position={[0, 1.28, 0]} castShadow>
+        <cylinderGeometry args={[0.044, 0.05, 0.08, 16]} />
+        <meshStandardMaterial color="#C6926E" roughness={0.68} />
+      </mesh>
+      <group ref={headRef} position={[0, 1.35, 0]}>
+        <mesh position={[0, 0.025, 0]} castShadow>
+          <sphereGeometry args={[0.095, 24, 24]} />
+          <meshStandardMaterial color="#C89570" roughness={0.65} />
         </mesh>
-        {/* Hardhat dome */}
-        <mesh position={[0, 0.08, 0]} castShadow>
-          <sphereGeometry args={[0.112, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
-          <meshStandardMaterial color="#F8FAFC" roughness={0.32} metalness={0.1} />
+        {/* Smooth Hardhat Dome + Top Structural Ridge */}
+        <mesh position={[0, 0.075, 0]} castShadow>
+          <sphereGeometry args={[0.114, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+          <meshStandardMaterial color="#F8FAFC" roughness={0.28} metalness={0.12} />
         </mesh>
-        {/* Hardhat front visor brim */}
-        <mesh position={[0, 0.072, 0.028]} rotation={[0.08, 0, 0]}>
-          <cylinderGeometry args={[0.125, 0.128, 0.016, 14]} />
-          <meshStandardMaterial color="#F1F5F9" roughness={0.35} />
+        <mesh position={[0, 0.165, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <capsuleGeometry args={[0.02, 0.08, 6, 12]} />
+          <meshStandardMaterial color="#F1F5F9" roughness={0.28} metalness={0.12} />
+        </mesh>
+        {/* Hardhat Front Visor Brim */}
+        <mesh position={[0, 0.068, 0.03]} rotation={[0.08, 0, 0]}>
+          <cylinderGeometry args={[0.126, 0.13, 0.016, 24]} />
+          <meshStandardMaterial color="#F1F5F9" roughness={0.32} />
         </mesh>
       </group>
     </group>
@@ -321,11 +362,11 @@ const DockForkliftAndCrates = memo(function DockForkliftAndCrates({
       ].map(([wx, wy, wz, rad], idx) => (
         <group key={`fwheel-${idx}`} position={[wx, wy, wz]} rotation={[0, 0, Math.PI / 2]}>
           <mesh castShadow>
-            <cylinderGeometry args={[rad, rad, 0.2, 16]} />
+            <cylinderGeometry args={[rad, rad, 0.2, 28]} />
             <meshStandardMaterial color="#171A21" roughness={0.85} />
           </mesh>
           <mesh>
-            <cylinderGeometry args={[rad * 0.52, rad * 0.52, 0.21, 12]} />
+            <cylinderGeometry args={[rad * 0.52, rad * 0.52, 0.21, 20]} />
             <meshStandardMaterial color="#E09A18" metalness={0.4} roughness={0.4} />
           </mesh>
         </group>
@@ -517,51 +558,53 @@ export const PortEnvironment = memo(function PortEnvironment({
         );
       })}
 
-      {/* ==================== SCALE PORT ACTIVITY (DOCK WORKERS & FORKLIFT) ==================== */}
-      {!isMobile && (
-        <group>
-          <PortWorker
-            position={[-9.55 * layoutScale, 0, 2.05]}
-            rotationY={2.75}
-            phaseOffset={0.4}
-            reducedMotion={reducedMotion}
-          />
-          <PortWorker
-            position={[-8.75 * layoutScale, 0, 1.55]}
-            rotationY={2.95}
-            phaseOffset={2.1}
-            reducedMotion={reducedMotion}
-          />
-          <PortWorker
-            position={[9.55 * layoutScale, 0, 2.35]}
-            rotationY={-0.85}
-            withClipboard
-            phaseOffset={1.2}
-            reducedMotion={reducedMotion}
-          />
-          <DockForkliftAndCrates position={[10.35 * layoutScale, 0, -1.65]} />
+      {/* ==================== SCALE PORT ACTIVITY (SMOOTH DOCK WORKERS & FORKLIFT) ==================== */}
+      <group>
+        <PortWorker
+          position={[(isMobile ? -7.6 : -9.55) * layoutScale, 0, isMobile ? 2.15 : 2.05]}
+          rotationY={2.75}
+          phaseOffset={0.4}
+          reducedMotion={reducedMotion}
+        />
+        <PortWorker
+          position={[(isMobile ? 7.6 : 9.55) * layoutScale, 0, isMobile ? 2.25 : 2.35]}
+          rotationY={-0.85}
+          withClipboard
+          phaseOffset={1.2}
+          reducedMotion={reducedMotion}
+        />
+        {!isMobile && (
+          <>
+            <PortWorker
+              position={[-8.75 * layoutScale, 0, 1.55]}
+              rotationY={2.95}
+              phaseOffset={2.1}
+              reducedMotion={reducedMotion}
+            />
+            <DockForkliftAndCrates position={[10.35 * layoutScale, 0, -1.65]} />
 
-          {/* Foreground slatted wooden shipping crates framing dock corners */}
-          <mesh
-            position={[-11.8 * layoutScale, 0.46, 5.4]}
-            rotation={[0, 0.28, 0]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[1.15, 0.92, 1.05]} />
-            <meshStandardMaterial color="#BA8D55" roughness={0.8} />
-          </mesh>
-          <mesh
-            position={[11.6 * layoutScale, 0.42, 5.2]}
-            rotation={[0, -0.34, 0]}
-            castShadow
-            receiveShadow
-          >
-            <boxGeometry args={[1.1, 0.84, 1.0]} />
-            <meshStandardMaterial color="#C2965E" roughness={0.8} />
-          </mesh>
-        </group>
-      )}
+            {/* Foreground slatted wooden shipping crates framing dock corners */}
+            <mesh
+              position={[-11.8 * layoutScale, 0.46, 5.4]}
+              rotation={[0, 0.28, 0]}
+              castShadow
+              receiveShadow
+            >
+              <boxGeometry args={[1.15, 0.92, 1.05]} />
+              <meshStandardMaterial color="#BA8D55" roughness={0.8} />
+            </mesh>
+            <mesh
+              position={[11.6 * layoutScale, 0.42, 5.2]}
+              rotation={[0, -0.34, 0]}
+              castShadow
+              receiveShadow
+            >
+              <boxGeometry args={[1.1, 0.84, 1.0]} />
+              <meshStandardMaterial color="#C2965E" roughness={0.8} />
+            </mesh>
+          </>
+        )}
+      </group>
     </group>
   );
 });

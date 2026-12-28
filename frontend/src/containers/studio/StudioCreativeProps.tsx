@@ -91,6 +91,7 @@ function createFilmstripTexture(): THREE.CanvasTexture | null {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 8;
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.repeat.set(1.6, 1);
@@ -725,24 +726,22 @@ interface StudioCreativePropsProps {
  * - Right Side: Editing laptop station + professional studio key light on tripod
  */
 export function StudioCreativeProps({ isCompact, reducedMotion }: StudioCreativePropsProps) {
-  const xSpread = isCompact ? 0.78 : 1;
+  const xSpread = isCompact ? 0.68 : 1;
 
   return (
     <group>
-      {/* Upper-Left Behind Logo: Curved Floating Filmstrip */}
-      <CurvedFilmstrip position={[-3.65 * xSpread, 4.45, -2.55]} reducedMotion={reducedMotion} />
+      {/* Upper-Left Behind Logo: Static Curved Filmstrip */}
+      <CurvedFilmstrip position={[-3.35 * xSpread, 4.45, -2.55]} reducedMotion={reducedMotion} />
 
-      {/* Left Side: Professional Cinema Camera on Tripod */}
-      <CinemaCameraOnTripod position={[-4.85 * xSpread, 0, 0.85]} reducedMotion={reducedMotion} />
-
-      {/* Upper-Right: Hovering Drone */}
-      <HoveringDrone position={[4.25 * xSpread, 4.55, -1.15]} reducedMotion={reducedMotion} />
-
-      {/* Right Side: Editing Laptop on Royal Studio Stand */}
-      <EditingLaptopStation position={[4.35 * xSpread, 0, 1.05]} reducedMotion={reducedMotion} />
-
-      {/* Right Side: Professional Studio Key Light on Tall Stand */}
-      <StudioKeyLight position={[5.65 * xSpread, 0, -0.45]} />
+      {/* Side Studio Props (Desktop/Tablet — hidden on narrow mobile so edges never get chopped off) */}
+      {!isCompact && (
+        <>
+          <CinemaCameraOnTripod position={[-4.85, 0, 0.85]} reducedMotion={reducedMotion} />
+          <HoveringDrone position={[4.25, 4.55, -1.15]} reducedMotion={reducedMotion} />
+          <EditingLaptopStation position={[4.35, 0, 1.05]} reducedMotion={reducedMotion} />
+          <StudioKeyLight position={[5.65, 0, -0.45]} />
+        </>
+      )}
     </group>
   );
 }

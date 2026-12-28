@@ -475,15 +475,18 @@ test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_
     assert.match(sceneSrc, /shadows=\{!isMobileViewport\}/, `${sceneRel} must disable mobile shadow maps`);
   }
 
-  // Container 01 static rings/filmstrip/founder crest (frameloop="demand", zero useFrame loops)
-  assert.match(readSrc('containers/studio/RoyalStudioScene.tsx'), /frameloop="demand"/);
-  for (const c1File of [
+  // Container 01: high-clarity Retina AA + baked reflections; top Ceiling Mandala rotates smoothly while rings/filmstrip/founder crest stay static
+  const studioSceneSrc = readSrc('containers/studio/RoyalStudioScene.tsx');
+  assert.match(studioSceneSrc, /dpr=\{\[1, 2\]\}/);
+  assert.match(studioSceneSrc, /antialias:\s*true/);
+  assert.match(studioSceneSrc, /<Environment\b[^>]*frames=\{1\}/);
+  assert.match(readSrc('containers/studio/RoyalPalaceArchitecture.tsx'), /mandalaRef\.current\.rotation\.y \+=/);
+  for (const c1StaticFile of [
     'containers/studio/CentralLogoStage.tsx',
     'containers/studio/StudioCreativeProps.tsx',
-    'containers/studio/RoyalPalaceArchitecture.tsx',
     'containers/studio/RoyalStudioScene.tsx',
   ]) {
-    assert.doesNotMatch(readSrc(c1File), /useFrame\(/, `${c1File} must remain static with zero useFrame loops`);
+    assert.doesNotMatch(readSrc(c1StaticFile), /useFrame\(/, `${c1StaticFile} must remain static with zero useFrame loops`);
   }
 
   // Container 05 Client Corridor uses on-demand frameloop (no automatic zoom-in or idle GPU loop)

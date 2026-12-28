@@ -23,7 +23,33 @@ function createEllipticalRingGeometry(
     pts.push(new THREE.Vector3(Math.cos(theta) * rx, 0, Math.sin(theta) * rz));
   }
   const curve = new THREE.CatmullRomCurve3(pts, true);
-  return new THREE.TubeGeometry(curve, segments, tubeRadius, 12, true);
+  return new THREE.TubeGeometry(curve, segments, tubeRadius, 20, true);
+}
+
+/**
+ * Generates a soft, seamlessly feathered circular golden radial glow texture
+ * so the backlight behind the SALASAR logo never shows hard rectangular box edges.
+ */
+function createRadialGlowTexture(): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+
+  const grad = ctx.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, 'rgba(243, 205, 117, 0.72)');
+  grad.addColorStop(0.38, 'rgba(212, 166, 61, 0.34)');
+  grad.addColorStop(0.72, 'rgba(113, 15, 27, 0.12)');
+  grad.addColorStop(1, 'rgba(24, 6, 9, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 /**
@@ -97,9 +123,10 @@ export function CentralLogoStage({
 
   useEffect(() => {
     logoTex.colorSpace = THREE.SRGBColorSpace;
-    logoTex.generateMipmaps = false;
-    logoTex.minFilter = THREE.LinearFilter;
+    logoTex.generateMipmaps = true;
+    logoTex.minFilter = THREE.LinearMipmapLinearFilter;
     logoTex.magFilter = THREE.LinearFilter;
+    logoTex.anisotropy = 8;
     logoTex.wrapS = THREE.ClampToEdgeWrapping;
     logoTex.wrapT = THREE.ClampToEdgeWrapping;
     logoTex.needsUpdate = true;
@@ -107,19 +134,21 @@ export function CentralLogoStage({
     onLogoLoadedRef.current?.();
   }, [logoTex, invalidate]);
 
-  const outerRingGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.055, 84), []);
-  const outerGlowGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.088, 72), []);
-  const innerRingGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.044, 72), []);
-  const innerGlowGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.072, 64), []);
+  const radialGlowTex = useMemo(() => createRadialGlowTexture(), []);
+  const outerRingGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.055, 144), []);
+  const outerGlowGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.09, 120), []);
+  const innerRingGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.044, 128), []);
+  const innerGlowGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.074, 108), []);
 
   useEffect(() => {
     return () => {
+      radialGlowTex?.dispose();
       outerRingGeo.dispose();
       outerGlowGeo.dispose();
       innerRingGeo.dispose();
       innerGlowGeo.dispose();
     };
-  }, [outerRingGeo, outerGlowGeo, innerRingGeo, innerGlowGeo]);
+  }, [radialGlowTex, outerRingGeo, outerGlowGeo, innerRingGeo, innerGlowGeo]);
 
   const stageScale = isCompact ? 0.8 : 1;
   const tiers = [
@@ -136,12 +165,12 @@ export function CentralLogoStage({
         {tiers.map((tier, idx) => (
           <group key={`tier-${idx}`} position={[0, tier.y, 0]}>
             <mesh castShadow receiveShadow>
-              <cylinderGeometry args={[tier.r, tier.r + 0.08, tier.h, 64]} />
-              <meshStandardMaterial color={tier.crimson} roughness={0.42} metalness={0.22} />
+              <cylinderGeometry args={[tier.r, tier.r + 0.08, tier.h, 96]} />
+              <meshStandardMaterial color={tier.crimson} roughness={0.38} metalness={0.26} />
             </mesh>
             {/* Illuminated Antique-Gold Tier Rim */}
             <mesh position={[0, tier.h / 2 - 0.012, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[tier.r + 0.015, 0.026, 10, 64]} />
+              <torusGeometry args={[tier.r + 0.015, 0.026, 16, 96]} />
               <meshStandardMaterial
                 color={ROYAL_PALETTE.champagneGold}
                 metalness={0.92}
@@ -270,17 +299,19 @@ export function CentralLogoStage({
           </mesh>
         ))}
 
-        {/* Soft warm golden halo backlight behind the square plaque */}
-        <mesh position={[0, 0, -0.18]}>
-          <planeGeometry args={[3.4, 3.4]} />
-          <meshBasicMaterial
-            color={ROYAL_PALETTE.champagneGold}
-            transparent
-            opacity={0.16}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-          />
-        </mesh>
+        {/* Soft feathered circular golden halo backlight behind the square plaque (zero hard box edges) */}
+        {radialGlowTex && (
+          <mesh position={[0, 0, -0.22]}>
+            <planeGeometry args={[4.4, 4.4]} />
+            <meshBasicMaterial
+              map={radialGlowTex}
+              transparent
+              opacity={0.7}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
       </group>
 
       {/* Static Ambient Golden Dust Particles */}

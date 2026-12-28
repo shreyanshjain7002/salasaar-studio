@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ROYAL_PALETTE } from './studioContent';
 
@@ -274,9 +275,15 @@ function createBannerTexture(kind: BannerIconKind): THREE.CanvasTexture | null {
 /**
  * Large illuminated ornamental golden mandala mounted in the royal dome ceiling.
  */
-function CeilingMandala() {
+function CeilingMandala({ reducedMotion }: { reducedMotion: boolean }) {
+  const mandalaRef = useRef<THREE.Group>(null);
   const outerPetals = 16;
   const innerPetals = 12;
+
+  useFrame((_, delta) => {
+    if (!mandalaRef.current || reducedMotion) return;
+    mandalaRef.current.rotation.y += Math.min(delta, 0.05) * 0.14;
+  });
 
   return (
     <group position={[0, 5.95, -1.25]} rotation={[0.14, 0, 0]}>
@@ -300,30 +307,30 @@ function CeilingMandala() {
         <meshBasicMaterial color="#F8D891" transparent opacity={0.18} />
       </mesh>
 
-      {/* Static illuminated golden mandala filigree */}
-      <group position={[0, 0.28, 0]}>
+      {/* Smoothly rotating illuminated golden mandala filigree */}
+      <group ref={mandalaRef} position={[0, 0.28, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[4.55, 0.075, 12, 64]} />
+          <torusGeometry args={[4.55, 0.075, 16, 84]} />
           <meshStandardMaterial
             color={ROYAL_PALETTE.champagneGold}
-            metalness={0.9}
-            roughness={0.2}
+            metalness={0.92}
+            roughness={0.18}
             emissive={ROYAL_PALETTE.antiqueGold}
-            emissiveIntensity={0.65}
+            emissiveIntensity={0.62}
           />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[3.15, 0.055, 12, 56]} />
+          <torusGeometry args={[3.15, 0.055, 14, 72]} />
           <meshStandardMaterial
             color={ROYAL_PALETTE.antiqueGold}
-            metalness={0.88}
-            roughness={0.24}
+            metalness={0.9}
+            roughness={0.2}
             emissive={ROYAL_PALETTE.champagneGold}
             emissiveIntensity={0.5}
           />
         </mesh>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[1.65, 0.065, 10, 40]} />
+          <torusGeometry args={[1.65, 0.065, 14, 56]} />
           <meshStandardMaterial
             color={ROYAL_PALETTE.champagneGold}
             metalness={0.92}
@@ -381,15 +388,25 @@ function CeilingMandala() {
           );
         })}
 
-        {/* Central golden pendant finial */}
+        {/* Smooth glowing chandelier centerpiece globe */}
         <mesh position={[0, -0.22, 0]}>
-          <octahedronGeometry args={[0.38, 1]} />
+          <sphereGeometry args={[0.35, 32, 32]} />
           <meshStandardMaterial
-            color={ROYAL_PALETTE.champagneGold}
+            color="#FFF5D6"
+            metalness={0.35}
+            roughness={0.14}
+            emissive={ROYAL_PALETTE.champagneGold}
+            emissiveIntensity={0.95}
+          />
+        </mesh>
+        <mesh position={[0, -0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.42, 0.03, 12, 48]} />
+          <meshStandardMaterial
+            color={ROYAL_PALETTE.antiqueGold}
             metalness={0.94}
             roughness={0.16}
-            emissive={ROYAL_PALETTE.champagneGold}
-            emissiveIntensity={0.8}
+            emissive={ROYAL_PALETTE.antiqueGold}
+            emissiveIntensity={0.45}
           />
         </mesh>
       </group>
@@ -515,7 +532,7 @@ function PalaceArchBay({
  * deep crimson/burgundy walls, golden pillars, grand arches with sunset views,
  * rich velvet curtains, creative side banners, polished marble floor, and rotating ceiling mandala.
  */
-export function RoyalPalaceArchitecture() {
+export function RoyalPalaceArchitecture({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const { map: marbleMap, roughnessMap: marbleRoughMap } = useMemo(() => createRoyalMarbleTextures(), []);
   const sunsetTex = useMemo(() => createSunsetBackdropTexture(), []);
   const bannerTextures = useMemo(
@@ -643,8 +660,8 @@ export function RoyalPalaceArchitecture() {
         </group>
       ))}
 
-      {/* Static Illuminated Ceiling Mandala */}
-      <CeilingMandala />
+      {/* Smoothly Rotating Illuminated Ceiling Mandala */}
+      <CeilingMandala reducedMotion={reducedMotion} />
     </group>
   );
 }

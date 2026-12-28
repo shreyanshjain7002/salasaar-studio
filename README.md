@@ -73,8 +73,20 @@ curl http://localhost:5000/api/health
 ## Opening film and container pictures
 
 `frontend/public/film/` holds stills rendered in Blender, so the browser never draws live 3D. `tools/film/` has the
-scripts. To re-render: `pip install bpy pillow numpy`, then `python hero.py l 0:60 60 1 28` (wide),
-`python hero.py p 0:44 44 1 28` (phones), `python svc.py 1,2,3,4,5,6 1 48` (services and crane), `python pack.py`.
+scripts. To re-render: `pip install bpy pillow numpy` (and `ffmpeg`), then
+
+| Command | Makes |
+| --- | --- |
+| `python hero.py l all`, `python hero.py p all` | the yard of seven containers, wide and phone |
+| `python hero.py land-l all`, `python hero.py land-p all` | container 07 coming down, the clip that plays on arrival |
+| `python ship.py l all`, `python ship.py p all` | the client fleet (client names are painted in, see `CLIENTS` in the script) |
+| `python svc.py open 1,2,3,4,5 all` | the five service containers opening |
+| `python svc.py turn - all` | the container on the crane turning once |
+| `python svc.py flat - -` | the gallery arch and the small containers in the charts |
+| `python gate.py` | the closed doors of containers 02 to 07, and the clickable areas in the yard |
+| `python pack.py` | turns all of it into the web files |
+
+Finished stills are skipped, so delete them from `tools/film/out/` before rendering a change.
 
 ---
 

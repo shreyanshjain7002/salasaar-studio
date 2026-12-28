@@ -21,7 +21,7 @@ export function MostWatched({
 
   return (
     <div className="top">
-      <h3>Most watched</h3>
+      <h3>Our highest-reaching work</h3>
       <ol>
         {top.map(({ video, playback }) => (
           <li key={video.id}>
@@ -36,10 +36,12 @@ export function MostWatched({
                 })
               }
             >
-              <span className="top__views">{formatCompactCount(video.total_views)}</span>
+              <span className="top__views">{formatCompactCount(video.total_views)} <small>views</small></span>
               <span>
                 {video.title}
-                {video.client_name && <small>{video.client_name}</small>}
+                {(video.client_name || video.campaign_name || video.platform) && (
+                  <small>{[video.client_name, video.campaign_name, video.platform].filter(Boolean).join(', ')}</small>
+                )}
               </span>
               {video.thumbnail_url && <img src={video.thumbnail_url} alt="" loading="lazy" />}
             </button>

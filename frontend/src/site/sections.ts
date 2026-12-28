@@ -1,9 +1,12 @@
-/** Menu order, one container colour each. */
+/** The seven containers in the yard. Numbers and colours match the ones painted in the film. */
 export const SECTIONS = [
-  { id: 'studio', label: 'The Studio', color: '#A3121D' },
-  { id: 'services', label: 'Services', color: '#1D3F86' },
-  { id: 'work', label: 'Clients', color: '#0F5F4C' },
-  { id: 'process', label: 'Process', color: '#A86E0C' },
-  { id: 'behind', label: 'Behind the scenes', color: '#4A2A7A' },
-  { id: 'contact', label: 'Contact', color: '#B0410F' },
+  { id: 'studio', number: '01', label: 'The Studio', color: '#A3121D' },
+  { id: 'services', number: '02', label: 'Our Services', color: '#1D3F86' },
+  { id: 'work', number: '03', label: 'Our Work', color: '#0F5F4C' },
+  { id: 'process', number: '04', label: 'Our Process', color: '#A86E0C' },
+  { id: 'clients', number: '05', label: 'Our Clients', color: '#4A2A7A' },
+  { id: 'hub', number: '06', label: 'Studio Hub', color: '#B0410F' },
+  { id: 'contact', number: '07', label: 'Connect With Us', color: '#861545' },
 ] as const;
+
+export type SectionId = (typeof SECTIONS)[number]['id'];

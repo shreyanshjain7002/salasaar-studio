@@ -343,25 +343,25 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
   };
 
   return (
-    <div className="border border-gold/30 bg-[#180609]/65 p-3.5 rounded-sm space-y-3">
+    <div className="rounded-md border border-[#D4A63D]/40 bg-[#1B0508]/95 p-4 space-y-3.5">
       {/* Mode Header & Source Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="block text-[10px] uppercase tracking-[0.06em] text-gold/90 font-semibold">
+          <span className="block text-[10px] uppercase tracking-[0.24em] text-[#F3CD75] font-semibold">
             Achievement Video Source
           </span>
-          <p className="text-[13px] text-[#F5EBDD]/65 mt-0.5">
+          <p className="text-[11px] text-[#F5EBDD]/70 mt-0.5">
             {mode === 'r2_native'
               ? 'Plays directly in the custom SALASAR Studio 9:16 Native Reel Player (no Instagram UI).'
               : 'Plays using the official Instagram Reel embed fallback.'}
           </p>
         </div>
 
-        <div className="inline-flex rounded-sm border border-gold/40 bg-black/60 p-0.5">
+        <div className="inline-flex rounded-md border border-[#D4A63D]/45 bg-[#180609] p-0.5">
           <button
             type="button"
             onClick={() => onModeChange('r2_native')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded-sm transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] rounded transition-colors ${
               mode === 'r2_native'
                 ? 'bg-[#710F1B] text-[#F3CD75] border border-[#D4A63D]/70'
                 : 'text-[#F5EBDD]/70 hover:text-[#F5EBDD]'
@@ -373,7 +373,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
           <button
             type="button"
             onClick={() => onModeChange('instagram_embed')}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.06em] rounded-sm transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] rounded transition-colors ${
               mode === 'instagram_embed'
                 ? 'bg-[#710F1B] text-[#F3CD75] border border-[#D4A63D]/70'
                 : 'text-[#F5EBDD]/70 hover:text-[#F5EBDD]'
@@ -389,12 +389,12 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
         <div className="space-y-3">
           {/* Active Source Badge + Upload Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] uppercase tracking-[0.06em] text-[#F3CD75] bg-[#4A0D16] border border-[#D4A63D]/55 rounded-sm">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3CD75] bg-[#4A0D16] border border-[#D4A63D]/55 rounded">
               <Film size={11} />
               <span>Native R2 MP4 · salasar-studio-assets</span>
             </span>
 
-            <label className="btn-ghost !py-1.5 !px-3 !text-xs cursor-pointer inline-flex items-center gap-1.5">
+            <label className="btn-gold !py-1.5 !px-3.5 !text-xs cursor-pointer inline-flex items-center gap-1.5">
               <Upload size={12} />
               <span>
                 {r2Uploading
@@ -420,7 +420,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
               <button
                 type="button"
                 onClick={() => uploadAbortRef.current?.abort()}
-                className="btn-ghost !py-1.5 !px-2.5 !text-xs !border-amber-400/60 !text-amber-200"
+                className="btn-danger !py-1.5 !px-3 !text-xs"
               >
                 Cancel
               </button>
@@ -430,7 +430,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
               <button
                 type="button"
                 onClick={() => setShowNativePreview((prev) => !prev)}
-                className="btn-ghost !py-1.5 !px-3 !text-xs inline-flex items-center gap-1.5 !border-[#D4A63D]/70 !text-[#F3CD75]"
+                className="btn-ghost !py-1.5 !px-3 !text-xs inline-flex items-center gap-1.5"
               >
                 <Eye size={12} />
                 <span>{showNativePreview ? 'Hide Player Preview' : 'Preview Native Reel'}</span>
@@ -441,7 +441,7 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
               <button
                 type="button"
                 onClick={() => void handleRemoveR2Video()}
-                className="btn-ghost !py-1.5 !px-2.5 !text-xs !border-red-400/50 !text-red-300 inline-flex items-center gap-1"
+                className="btn-danger !py-1.5 !px-3 !text-xs"
               >
                 <Trash2 size={12} />
                 <span>Remove R2 Video</span>
@@ -467,14 +467,14 @@ export const AchievementMediaSourceField = memo(function AchievementMediaSourceF
 
           {/* Linked R2 Metadata Summary */}
           {activeR2Asset && (
-            <div className="px-3 py-2 bg-black/50 border border-[#D4A63D]/35 rounded-sm text-[13px] text-[#F5EBDD]/85 flex flex-wrap items-center justify-between gap-2">
+            <div className="px-3 py-2.5 bg-[#0E261C] border border-emerald-400/45 rounded text-xs text-[#F5EBDD] flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 text-emerald-300">
                 <CheckCircle2 size={13} />
                 <span className="font-medium text-[#F5EBDD]">
                   {activeR2Asset.original_filename || activeR2Asset.title || 'Uploaded MP4'}
                 </span>
               </span>
-              <span className="text-[#F5EBDD]/65">
+              <span className="text-[#F3CD75] text-[11px]">
                 {[
                   activeR2Asset.mime_type || 'video/mp4',
                   activeR2Asset.size_bytes ? formatByteSize(activeR2Asset.size_bytes) : null,

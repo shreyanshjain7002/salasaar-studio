@@ -66,6 +66,7 @@ export function SiteNav({ onEnquire }: { onEnquire: () => void }) {
                   go(s.id);
                 }}
               >
+                <span>{s.number}</span>
                 {s.label}
               </a>
             ))}

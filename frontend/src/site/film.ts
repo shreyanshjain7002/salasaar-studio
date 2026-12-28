@@ -1,20 +1,33 @@
 /**
- * The opening shot: numbered stills rendered ahead of time and drawn to a canvas as you scroll.
+ * Pre-rendered 3D: numbered stills drawn to a canvas as you scroll.
  * Files arrive coarse to fine, so scrubbing works long before the last one lands, and only the
  * stills around the current one are kept decoded to stay light on memory.
  */
 export interface FilmSource {
   dir: string;
   count: number;
+  /** Cut-out pictures that sit on the page colour. */
+  alpha?: boolean;
 }
 
-export const FILM_WIDE: FilmSource = { dir: '/film/wide', count: 60 };
-export const FILM_TALL: FilmSource = { dir: '/film/tall', count: 44 };
+export const FILM_WIDE: FilmSource = { dir: '/film/wide', count: 145 };
+export const FILM_TALL: FilmSource = { dir: '/film/tall', count: 89 };
+export const SHIP_WIDE: FilmSource = { dir: '/film/ship-wide', count: 56 };
+export const SHIP_TALL: FilmSource = { dir: '/film/ship-tall', count: 36 };
+export const CRANE: FilmSource = { dir: '/film/crane', count: 48, alpha: true };
+export const SERVICE_OPEN: FilmSource[] = [
+  { dir: '/film/service-1', count: 14, alpha: true },
+  { dir: '/film/service-2', count: 14, alpha: true },
+  { dir: '/film/service-3', count: 14, alpha: true },
+  { dir: '/film/service-4', count: 14, alpha: true },
+  { dir: '/film/service-5', count: 14, alpha: true },
+];
 
-const KEEP_AROUND = 7;
+const KEEP_AROUND = 10;
+const PARALLEL_DECODES = 4;
 const PARALLEL_DOWNLOADS = 6;
 
-const still = (src: FilmSource, i: number) => `${src.dir}/${String(i).padStart(3, '0')}.webp`;
+export const still = (src: FilmSource, i: number) => `${src.dir}/${String(i).padStart(3, '0')}.webp`;
 
 export class Film {
   private blobs = new Map<number, Blob>();
@@ -22,6 +35,7 @@ export class Film {
   private decoding = new Set<number>();
   private wanted = 0;
   private drawn = -1;
+  private resting = false;
   private abort = new AbortController();
   private ctx: CanvasRenderingContext2D | null;
 
@@ -30,7 +44,7 @@ export class Film {
     private source: FilmSource,
     private onReady: () => void,
   ) {
-    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.ctx = canvas.getContext('2d', { alpha: Boolean(source.alpha) });
     void this.download();
   }
 
@@ -46,7 +60,7 @@ export class Film {
         const res = await fetch(still(this.source, i), { signal: this.abort.signal });
         if (res.ok) {
           this.blobs.set(i, await res.blob());
-          if (Math.abs(i - this.wanted) <= KEEP_AROUND) this.decodeNear();
+          this.decodeNear();
         }
       } catch {
         /* a missing still is skipped; its neighbour is shown instead */
@@ -57,26 +71,30 @@ export class Film {
   }
 
   private decodeNear() {
+    if (this.resting) return;
     for (const [i, bitmap] of this.decoded) {
       if (Math.abs(i - this.wanted) > KEEP_AROUND + 2) {
         bitmap.close();
         this.decoded.delete(i);
       }
     }
-    const near = [...this.blobs.keys()]
-      .sort((a, b) => Math.abs(a - this.wanted) - Math.abs(b - this.wanted))
-      .slice(0, KEEP_AROUND * 2);
-    for (const i of near) {
-      if (this.decoded.has(i) || this.decoding.has(i)) continue;
+    // Nearest first and only a few at once, so the still you are looking at never queues behind others
+    for (let step = 0; step <= KEEP_AROUND * 2 && this.decoding.size < PARALLEL_DECODES; step += 1) {
+      const i = this.wanted + (step % 2 ? 1 : -1) * Math.ceil(step / 2);
+      const blob = this.blobs.get(i);
+      if (!blob || this.decoded.has(i) || this.decoding.has(i)) continue;
       this.decoding.add(i);
-      createImageBitmap(this.blobs.get(i)!)
+      createImageBitmap(blob)
         .then((bitmap) => {
-          if (this.abort.signal.aborted) return bitmap.close();
+          if (this.abort.signal.aborted || this.resting) return bitmap.close();
           this.decoded.set(i, bitmap);
           this.paint();
         })
         .catch(() => this.blobs.delete(i))
-        .finally(() => this.decoding.delete(i));
+        .finally(() => {
+          this.decoding.delete(i);
+          if (!this.abort.signal.aborted) this.decodeNear();
+        });
     }
   }
 
@@ -91,6 +109,7 @@ export class Film {
       this.canvas.width = bitmap.width;
       this.canvas.height = bitmap.height;
     }
+    if (this.source.alpha) this.ctx.clearRect(0, 0, bitmap.width, bitmap.height);
     this.ctx.drawImage(bitmap, 0, 0);
     if (this.drawn < 0) this.onReady();
     this.drawn = best;
@@ -99,10 +118,20 @@ export class Film {
   /** @param position 0 to 1 through the shot */
   seek(position: number) {
     const i = Math.round(position * (this.source.count - 1));
-    if (i === this.wanted && this.drawn === i) return;
+    if (i === this.wanted && (this.drawn === i || this.decoded.has(i))) return;
     this.wanted = i;
     this.paint();
     this.decodeNear();
+  }
+
+  /** Off screen: drop the decoded stills and keep only the small files. */
+  rest(resting: boolean) {
+    if (resting === this.resting) return;
+    this.resting = resting;
+    if (resting) {
+      this.decoded.forEach((b) => b.close());
+      this.decoded.clear();
+    } else this.decodeNear();
   }
 
   dispose() {

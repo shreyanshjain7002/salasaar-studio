@@ -69,26 +69,54 @@ def props(k,r):
         o=mesh('flag',v,[(2*i,2*i+1,2*i+3,2*i+2) for i in range(N)],red(),r,smooth=True)
         for i,(sx,rr) in enumerate(((-.82,.1),(-.41,.12))): sphere((sx,1.25,z+.28+i*.27+rr),rr,(gold(),ivory())[i],r)
 COL={1:'#A3121D',2:'#1D3F86',3:'#0F5F4C',4:'#4A2A7A',5:'#BF4A17'}
-def shot(k,scale,sp):
-    s=reset(); import lib; lib._m.clear(); s.cycles.samples=sp; world(.45); s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'
+N_OPEN=14
+def stage(size):
+    s=reset(); import lib; lib._m.clear(); world(.45); s.render.film_transparent=True; s.render.image_settings.color_mode='RGBA'
     pl=mesh('g',[(-20,-20,0),(20,-20,0),(20,20,0),(-20,20,0)],[(0,1,2,3)],simple('#888888',.8)); pl.is_shadow_catcher=True
-    if k==6: # hanging container
-        pl.hide_render=True
-        r,_=container('#A3121D',number='01',label=('HANDLE','WITH CARE'),logo=True); g=gold(); wh=simple('#f6e3bd',.55)
-        text('SALASAR',1.35,wh,r,(-W/2-.05,D/2,1.42),(math.pi/2,0,-math.pi/2),font='rozha',ext=.004)
-        for x in (-1.0,1.0): box((x,D/2,H+.32),(.16,D-.1,.2),g,r)
-        for y in (.25,D-.25,D/2): box((0,y,H+.32),(2.2,.2,.18),g,r)
-        for x in (-1.0,1.0):
-            for y in (.12,D-.12): cyl((x,y,H-.05),(x,y,H+.25),.045,g,r)
-        for x in (-.55,.55):
-            for y in (1.7,D-1.7): cyl((x,y,H+.4),(x,y,H+16),.022,simple('#2a1a16',.5),r)
-        area((-9,-3,6),(math.radians(58),0,math.radians(-70)),5,5,900,'#ffe0b8'); area((3,-8,5),(math.radians(55),0,math.radians(20)),3,3,420,'#ffc890')
-        camera((-11,-5.2,.7),(-.1,2.75,2.0),42); s.render.resolution_x,s.render.resolution_y=1500,1500; s.camera.data.shift_y=.1667; s.camera.data.sensor_fit='HORIZONTAL'
-    else:
-        r,d=container(COL[k],d=3.0,open_=(math.radians(152),math.radians(118)),floor=True); props(k,r)
-        area((0,.9,2.46),(0,0,0),1.7,.5,75,'#ffd9a6',r); area((0,-1.6,2.6),(math.radians(48),0,0),1.8,.6,60,'#ffe6c8')
-        area((-5,-6,6),(math.radians(50),0,math.radians(-40)),4,4,480,'#ffe9d0'); area((6,-3,4),(math.radians(60),0,math.radians(62)),2,3,190,'#ffc9a0')
-        camera((-1.9,-7.3,2.0),(0.03,.7,1.2),50); s.render.resolution_x,s.render.resolution_y=1300,1040
-    s.render.resolution_percentage=int(scale*100); s.render.filepath=R+f'out/svc{k}{"t" if scale<1 else ""}.png'; bpy.ops.render.render(write_still=True); print('done',k,flush=True)
+    return s,pl
+def service(k,fr,scale,sp):
+    """a container that swings open and turns towards the reader"""
+    s,_=stage(None); r,d=container(COL[k],d=3.0,floor=True,logo=True); props(k,r)
+    area((0,.9,2.46),(0,0,0),1.7,.5,75,'#ffd9a6',r); area((0,-1.6,2.6),(math.radians(48),0,0),1.8,.6,60,'#ffe6c8')
+    area((-5,-6,6),(math.radians(50),0,math.radians(-40)),4,4,480,'#ffe9d0'); area((6,-3,4),(math.radians(60),0,math.radians(62)),2,3,190,'#ffc9a0')
+    def pose(t):
+        e=1-(1-t)**2; d[0].rotation_euler=(0,0,-math.radians(152)*sm(.05,.95,t)); d[1].rotation_euler=(0,0,math.radians(118)*sm(0,.85,t))
+        a=math.radians(-34+19.5*e); q=8.25; camera((.03+q*math.sin(a),.7-q*math.cos(a),2.6-.6*e),(.03,.7,1.2),50)
+    s.render.resolution_percentage=int(scale*100); frames(f'o{k}_'+('t' if scale<1 else ''),fr,N_OPEN,(1300,1040),sp,s,pose)
+N_TURN=48
+def turn(fr,scale,sp):
+    """the crane's container through one full turn"""
+    s,pl=stage(None); pl.hide_render=True
+    r,_=container('#A3121D',number='04',label=('HANDLE','WITH CARE'),logo=True); g=gold(); wh=simple('#f6e3bd',.55)
+    for x in (-1,1): text('SALASAR',1.35,wh,r,(x*(W/2+.05),D/2,1.42),(math.pi/2,0,x*math.pi/2),font='rozha',ext=.004)
+    for x in (-1.0,1.0): box((x,D/2,H+.32),(.16,D-.1,.2),g,r)
+    for y in (.25,D-.25,D/2): box((0,y,H+.32),(2.2,.2,.18),g,r)
+    for x in (-1.0,1.0):
+        for y in (.12,D-.12): cyl((x,y,H-.05),(x,y,H+.25),.045,g,r)
+    for x in (-.55,.55):
+        for y in (1.7,D-1.7): cyl((x,y,H+.4),(x,y,H+16),.022,simple('#2a1a16',.5),r)
+    piv=link(bpy.data.objects.new('piv',None)); piv.location=(0,D/2,0); r.parent=piv; r.location=(0,-D/2,0)
+    area((-9,-3,6),(math.radians(58),0,math.radians(-70)),5,5,900,'#ffe0b8'); area((3,-8,5),(math.radians(55),0,math.radians(20)),3,3,420,'#ffc890')
+    camera((-11,-5.2,.7),(0,D/2,2.0),42); s.camera.data.shift_y=.1667; s.camera.data.sensor_fit='HORIZONTAL'
+    def pose(t): piv.rotation_euler=(0,0,-2*math.pi*t*(N_TURN-1)/N_TURN)
+    s.render.resolution_percentage=int(scale*100); frames('c'+('t' if scale<1 else ''),fr,N_TURN,(1100,1100),sp,s,pose)
+def flat(scale,sp):
+    """two straight-on pictures: the gallery arch, and the small containers the charts are stacked from"""
+    s,pl=stage(None); pl.hide_render=True
+    r=link(bpy.data.objects.new('r',None))
+    arch_wall(4.8,3.2,1.5,1.3,.98,.24,paint('#A3121D',.4,False),r,0,trim=simple('#e0a63a',.25,1))
+    for x in (-2.02,2.02): cyl((x,-.16,.0),(x,-.16,3.2),.05,gold(),r)
+    box((0,-.16,3.13),(4.8,.14,.12),gold(),r)
+    area((-3,-5,4),(math.radians(55),0,math.radians(-30)),3,3,260,'#ffe0b8'); area((2,-3,.6),(math.radians(95),0,math.radians(30)),2,2,60,'#ffb060')
+    c=camera((0,-10,1.6),(0,0,1.6),35); c.data.type='ORTHO'; c.data.ortho_scale=4.8; s.render.resolution_percentage=int(scale*100)
+    frames('arch'+('t' if scale<1 else ''),[0],2,(1500,1000),sp,s,lambda t:None)
+    for i,col in enumerate(('#A3121D','#C98714','#1D3F86','#0F5F4C','#4A2A7A','#BF4A17')):
+        s,pl=stage(None); pl.hide_render=True; r,_=container(col,(0,0,0),math.pi/2); area((-6,-9,9),(math.radians(45),0,math.radians(-30)),6,6,1500,'#ffe9d0')
+        c=camera((-3.03,-12,1.295),(-3.03,0,1.295),35); c.data.type='ORTHO'; c.data.ortho_scale=6.06; frames(f'box{i}'+('t' if scale<1 else ''),[0],2,(480,205),sp,s,lambda t:None)
 if __name__=='__main__':
-    for k in sys.argv[1].split(','): shot(int(k),float(sys.argv[2]),int(sys.argv[3]))
+    """python svc.py open 1,2,3,4,5 all|0,7,13 [scale] [samples]  |  turn - all  |  flat - -"""
+    what,which,fr=sys.argv[1:4]; scale=float(sys.argv[4]) if len(sys.argv)>4 else 1; sp=int(sys.argv[5]) if len(sys.argv)>5 else 40
+    if what=='open':
+        for k in which.split(','): service(int(k),arg_frames(fr,N_OPEN),scale,sp)
+    if what=='turn': turn(arg_frames(fr,N_TURN),scale,sp)
+    if what=='flat': flat(scale,sp)

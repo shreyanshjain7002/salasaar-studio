@@ -7,9 +7,17 @@ def lin(h):
     h=h.lstrip('#'); f=lambda c:(c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4)
     return tuple(f(int(h[i:i+2],16)/255) for i in (0,2,4))+(1,)
 def reset():
-    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.wm.read_factory_settings(use_empty=True); _m.clear()
     s=bpy.context.scene; s.render.engine='CYCLES'; c=s.cycles
-    c.device='CPU'; c.samples=64; c.use_adaptive_sampling=True; c.adaptive_threshold=.1
+    # Metal or CUDA when the machine has it, otherwise the processor
+    c.device='CPU'; prefs=bpy.context.preferences.addons['cycles'].preferences
+    for kind in ('METAL','OPTIX','CUDA'):
+        try: prefs.compute_device_type=kind
+        except TypeError: continue
+        prefs.get_devices()
+        for x in prefs.devices: x.use=x.type==kind
+        if any(x.use for x in prefs.devices): c.device='GPU'; break
+    c.samples=64; c.use_adaptive_sampling=True; c.adaptive_threshold=.1
     c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.max_bounces=4; c.diffuse_bounces=3; c.glossy_bounces=2; c.transparent_max_bounces=4; c.denoising_prefilter='FAST'
     c.sample_clamp_indirect=4; c.caustics_reflective=False; c.caustics_refractive=False; c.seed=7
     s.render.use_persistent_data=True; s.view_settings.view_transform='AgX'
@@ -185,3 +193,38 @@ def camera(loc,target,lens=35):
     s=bpy.context.scene; c=s.camera
     if not c: c=link(bpy.data.objects.new('cam',bpy.data.cameras.new('cam'))); s.camera=c; c.data.clip_start=.02
     c.data.lens=lens; c.location=loc; c.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return c
+
+def fit(o,w):
+    """shrink a text object until it is at most w wide"""
+    bpy.context.view_layer.update(); k=o.dimensions.x
+    if k>w: o.data.size*=w/k
+    return o
+def fleet(colors,floor=False,detail=True):
+    """one hidden master per colour; returns a function that places cheap linked copies"""
+    masters={}
+    for c in colors:
+        rt,_=container(c,(0,0,-90),detail=detail,floor=floor); masters[c]=[rt]+list(rt.children_recursive)
+    def put(c,loc,rot=0):
+        mp={}
+        for o in masters[c]:
+            k=o.copy(); mp[o]=k; bpy.context.scene.collection.objects.link(k)
+        for o,k in mp.items():
+            if o.parent in mp: k.parent=mp[o.parent]
+        r=mp[masters[c][0]]; r.location=loc; r.rotation_euler=(0,0,rot); return r
+    return put
+def sm(a,b,t): t=max(0,min(1,(t-a)/(b-a))); return t*t*(3-2*t)
+def dusk(s,strength=1.5):
+    w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; n=w.node_tree.nodes; l=w.node_tree.links
+    tc=n.new('ShaderNodeTexCoord'); sp=n.new('ShaderNodeSeparateXYZ'); r=n.new('ShaderNodeValToRGB'); l.new(tc.outputs['Generated'],sp.inputs[0]); l.new(sp.outputs[2],r.inputs[0]); l.new(r.outputs[0],n['Background'].inputs[0])
+    e=r.color_ramp.elements; e[0].position=0; e[0].color=lin('#ff9a3d'); e[1].position=1; e[1].color=lin('#070818')
+    for p,c in ((.05,'#f2602c'),(.12,'#b02a3a'),(.24,'#54204f'),(.45,'#1a1638')): e.new(p).color=lin(c)
+    n['Background'].inputs[1].default_value=strength
+def frames(prefix,fr,n,size,samples,s,pose):
+    """render the listed frames, coarse to fine, skipping any already on disk"""
+    import time
+    s.cycles.samples=samples; s.render.resolution_x,s.render.resolution_y=size
+    for i in sorted(fr,key=lambda i:(i%8!=0,i%4!=0,i%2!=0,i)):
+        f=R+f'out/{prefix}{i:03d}.png'
+        if os.path.exists(f): continue
+        t0=time.time(); pose(i/(n-1)); s.render.filepath=f; bpy.ops.render.render(write_still=True); print('T',prefix,i,round(time.time()-t0,1),flush=True)
+def arg_frames(a,n): return range(n) if a=='all' else [int(x) for x in a.split(',')]

@@ -88,7 +88,7 @@ test('Client Project form keeps Client (Neon records) and Platform (Instagram, Y
 
 test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_published, and prevent duplicate embeds', () => {
   const achSrc = readSrc('site/MostWatched.tsx');
-  const dashSrc = readSrc('site/Behind.tsx');
+  const dashSrc = readSrc('site/Hub.tsx');
   const dataSrc = readSrc('lib/data.ts');
   const embedSrc = readSrc('utils/mediaEmbed.ts');
   const adminSrc = readSrc('pages/AdminDashboard.tsx');
@@ -221,8 +221,8 @@ test('The public site ships no live 3D, and every film still the player asks for
     assert.equal(pkg.dependencies[dep], undefined, `${dep} would bring live 3D back`);
   }
   const film = path.resolve(__dirname, '..', 'public', 'film');
-  const sources = [...readSrc('site/film.ts').matchAll(/dir: '\/film\/(\w+)', count: (\d+)/g)];
-  assert.equal(sources.length, 2);
+  const sources = [...readSrc('site/film.ts').matchAll(/dir: '\/film\/([\w-]+)', count: (\d+)/g)];
+  assert.equal(sources.length, 10);
   for (const [, dir, count] of sources) {
     let total = 0;
     for (let i = 0; i < Number(count); i += 1) {
@@ -230,19 +230,60 @@ test('The public site ships no live 3D, and every film still the player asks for
       assert.ok(fs.existsSync(file), `missing ${file}`);
       total += fs.statSync(file).size;
     }
-    assert.ok(total < 5_000_000, `${dir} film is ${total} bytes; keep it under 5 MB`);
+    assert.ok(total < 8_000_000, `${dir} film is ${total} bytes; keep it under 8 MB`);
   }
-  for (const name of ['service-1', 'service-2', 'service-3', 'service-4', 'service-5', 'crane', 'closing-wide', 'closing-tall']) {
+  const doors = ['02', '03', '04', '05', '06', '07'].map((n) => `doors-${n}`);
+  const boxes = [0, 1, 2, 3, 4, 5].map((n) => `box-${n}`);
+  const posters = ['service-1', 'service-2', 'service-3', 'service-4', 'service-5', 'crane', 'closing-wide', 'closing-tall', 'ship-wide-poster', 'ship-tall-poster', 'gallery-arch', 'gallery-wall', 'gallery-floor', 'land-wide', 'land-tall'];
+  for (const clip of ['land-wide.mp4', 'land-tall.mp4']) {
+    assert.ok(fs.statSync(path.join(film, clip)).size < 2_500_000, `${clip} plays on arrival; keep it light`);
+  }
+  for (const name of [...posters, ...doors, ...boxes]) {
     assert.ok(fs.existsSync(path.join(film, `${name}.webp`)), `missing ${name}.webp`);
   }
 });
 
 test('Scroll animation goes idle once it settles and the process copy is preserved', () => {
   assert.match(readSrc('site/scroll.ts'), /raf = current === goal[\s\S]*\? 0 : requestAnimationFrame\(tick\)/);
+  // Time never runs backwards, or easing overshoots below the start of the film
+  assert.match(readSrc('site/scroll.ts'), /Math\.max\(1, now - last\)/);
   assert.match(readSrc('site/film.ts'), /bitmap\.close\(\)/);
   const content = readSrc('containers/process/processContent.ts');
   for (const line of ['Every great journey starts with an idea.', 'Planning today. Building tomorrow.', 'Turning imagination into reality.', 'Excellence is in the details.', 'Launching ideas. Creating impact.']) {
     assert.ok(content.includes(line), line);
   }
   assert.match(readSrc('lib/data.ts'), /function getCachedLocalDatabase\(/);
+});
+
+test('The page keeps all seven containers in order, and each has a section to land on', () => {
+  const ids = [...readSrc('site/sections.ts').matchAll(/id: '(\w+)', number: '(\d+)'/g)];
+  assert.deepEqual(ids.map((m) => m[2]), ['01', '02', '03', '04', '05', '06', '07']);
+  const site = ['Studio', 'Services', 'Work', 'Process', 'Clients', 'Hub', 'Contact'];
+  ids.forEach(([, id], i) => assert.match(readSrc(`site/${site[i]}.tsx`), new RegExp(`id="${id}"`)));
+  const order = site.map((name) => readSrc('site/Site.tsx').indexOf(`<${name} `));
+  assert.deepEqual(order, [...order].sort((a, b) => a - b));
+  assert.ok(order.every((at) => at > 0));
+});
+
+test('Every container in the opening yard has a click outline that follows the camera', () => {
+  const src = readSrc('site/hotspots.ts');
+  const yards = [...src.matchAll(/spots: (\[[\s\S]*?\n  \]),/g)].map((m) => JSON.parse(m[1].replace(/,(\s*\])/g, '$1')));
+  assert.equal(yards.length, 2);
+  for (const spots of yards) {
+    assert.equal(spots.length, 7);
+    for (const frames of spots) {
+      assert.equal(frames.length, spots[0].length);
+      for (const f of frames) assert.ok(f.length === frames[0].length && (f.length === 8 || f.length === 12));
+    }
+  }
+});
+
+test('The admin area stays private and keeps its client editor', () => {
+  const adminSrc = readSrc('pages/AdminDashboard.tsx');
+  for (const label of ['Local Client Logo Reference', 'Featured First Published Project Video', 'Manual Verified Social Media Statistics', 'Client Project Timeline']) {
+    assert.ok(adminSrc.includes(label), label);
+  }
+  const appSrc = readSrc('App.tsx');
+  assert.match(appSrc, /isAdminEntryLocation/);
+  assert.match(appSrc, /isVerifiedAdmin/);
 });

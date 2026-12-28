@@ -1,66 +1,97 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMainPageAppearance } from '@/lib/data';
-import { Film, FILM_TALL, FILM_WIDE } from './film';
+import { hexToRgb, rgbToHsl } from '@/utils/colorConversion';
+import { FILM_TALL, FILM_WIDE } from './film';
+import { STEP, YARD_TALL, YARD_WIDE } from './hotspots';
 import { glideTo, prefersReducedMotion, useEasedProgress } from './scroll';
+import { SECTIONS } from './sections';
+import { useFilm, useTall } from './useFilm';
 
-/** The doors ease ajar by themselves on load; scrolling takes over from there. */
-const AJAR = 0.09;
+/** The admin's heading colour, unless it is too dark to read against the night yard. */
+const readable = (hex: string) => (rgbToHsl(hexToRgb(hex)).l >= 65 ? hex : undefined);
+
+/** A container's outline at any point of the film, between the two nearest measured ones. */
+function outline(frames: number[][], film: number): number[] {
+  const at = Math.min(frames.length - 1, film / STEP);
+  const from = frames[Math.floor(at)];
+  const to = frames[Math.ceil(at)];
+  return from.map((v, i) => v + (to[i] - v) * (at % 1));
+}
+
+/** The last four corners are always the front: top left, top right, bottom right, bottom left. */
+function labelAt(points: number[]): [number, number] {
+  const [left, , right, , , bottom] = points.slice(-8);
+  return [(left + right) / 2, bottom - 16];
+}
 
 export function Hero() {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
+  const yard = useRef<SVGSVGElement>(null);
   const light = useRef<HTMLDivElement>(null);
-  const film = useRef<Film | null>(null);
-  const scrolled = useRef(0);
-  const ajar = useRef(0);
-  const [ready, setReady] = useState(false);
+  const clip = useRef<HTMLVideoElement>(null);
   const appearance = useMainPageAppearance();
   const customImage = appearance.background?.url ?? null;
   const [still] = useState(prefersReducedMotion);
   const playing = !still && !customImage;
+  const tall = useTall();
+  const { width, height, spots } = tall ? YARD_TALL : YARD_WIDE;
+  // The landing clip goes first; the scroll film loads once the clip has all it needs
+  const [clipLoaded, setClipLoaded] = useState(false);
+  const [landed, setLanded] = useState(false);
+  const { seek, ready } = useFilm(canvas, FILM_WIDE, FILM_TALL, playing && clipLoaded);
 
   useEffect(() => {
-    if (!playing || !canvas.current) return;
-    const tall = window.matchMedia('(max-aspect-ratio: 4/5)');
-    let raf = 0;
-    const load = () => {
-      film.current?.dispose();
-      film.current = new Film(canvas.current!, tall.matches ? FILM_TALL : FILM_WIDE, () => setReady(true));
-      film.current.seek(ajar.current + scrolled.current * (1 - ajar.current));
+    if (!playing) return;
+    // Phones in low-power mode refuse to play: go straight to the landed yard
+    const skip = () => {
+      setClipLoaded(true);
+      setLanded(true);
     };
-    load();
-    tall.addEventListener('change', load);
+    clip.current?.play().catch((e: DOMException) => e.name !== 'AbortError' && skip());
+    if (window.scrollY > 0) skip();
+    const slow = window.setTimeout(() => setClipLoaded(true), 4000);
+    return () => window.clearTimeout(slow);
+  }, [playing, tall]);
 
-    const start = performance.now() + 500;
-    const open = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / 1500));
-      ajar.current = AJAR * (1 - Math.pow(1 - t, 3));
-      film.current?.seek(ajar.current + scrolled.current * (1 - ajar.current));
-      if (t < 1) raf = requestAnimationFrame(open);
-    };
-    raf = requestAnimationFrame(open);
-    return () => {
-      cancelAnimationFrame(raf);
-      tall.removeEventListener('change', load);
-      film.current?.dispose();
-      film.current = null;
-    };
-  }, [playing]);
+  // Every container's doors are ready before you pick one
+  useEffect(() => {
+    if (!landed) return;
+    SECTIONS.slice(1).forEach((s) => {
+      new Image().src = `/film/doors-${s.number}.webp`;
+    });
+  }, [landed]);
 
   useEasedProgress(
     section,
     (p) => {
+      if (p > 0.004 && !landed) {
+        setClipLoaded(true);
+        setLanded(true);
+      }
       // The last stretch is held for the light to fill the screen
-      scrolled.current = Math.min(1, p / 0.94);
-      film.current?.seek(ajar.current + scrolled.current * (1 - ajar.current));
+      const film = Math.min(1, p / 0.95);
+      seek(film);
       if (copy.current) {
-        const out = Math.min(1, p / 0.22);
+        const out = Math.min(1, p / 0.12);
         copy.current.style.opacity = String(1 - out);
-        copy.current.style.transform = `translate3d(0,${-out * 40}px,0)`;
         copy.current.style.visibility = out >= 1 ? 'hidden' : 'visible';
       }
-      if (light.current) light.current.style.opacity = String(Math.min(1, Math.max(0, (p - 0.84) / 0.13)));
+      if (yard.current) {
+        const inView = film <= STEP * (spots[0].length - 1);
+        yard.current.style.display = inView ? '' : 'none';
+        if (inView) {
+          yard.current.querySelectorAll('a').forEach((link, i) => {
+            const points = outline(spots[i], film);
+            const [x, y] = labelAt(points);
+            link.querySelector('polygon')!.setAttribute('points', points.join(' '));
+            link.querySelector('text')!.setAttribute('x', String(x));
+            link.querySelector('text')!.setAttribute('y', String(y));
+          });
+        }
+      }
+      if (light.current) light.current.style.opacity = String(Math.min(1, Math.max(0, (p - 0.88) / 0.1)));
     },
     { enabled: playing },
   );
@@ -72,25 +103,77 @@ export function Hero() {
           <img className="hero__shot" src={customImage} alt="" style={{ objectFit: appearance.backgroundFit }} />
         ) : (
           <picture>
-            <source media="(max-aspect-ratio: 4/5)" srcSet="/film/tall/000.webp" />
+            <source media="(max-aspect-ratio: 4/5)" srcSet={still ? '/film/closing-tall.webp' : '/film/land-tall.webp'} />
             <img
               className="hero__shot"
-              src="/film/wide/000.webp"
-              alt="A crimson SALASAR Studio shipping container on a harbour dock at dusk, light showing between its doors"
+              src={still ? '/film/closing-wide.webp' : '/film/land-wide.webp'}
+              alt="Seven numbered SALASAR Studio containers stacked on a harbour dock at dusk under a gold gantry crane"
               // @ts-expect-error React 18 only knows the lowercase attribute at runtime
               fetchpriority="high"
             />
           </picture>
         )}
-        {playing && <canvas ref={canvas} className="hero__shot" style={{ opacity: ready ? 1 : 0 }} aria-hidden="true" />}
+        {playing && (
+          <video
+            key={tall ? 'tall' : 'wide'}
+            ref={clip}
+            className="hero__shot"
+            src={tall ? '/film/land-tall.mp4' : '/film/land-wide.mp4'}
+            muted
+            playsInline
+            autoPlay
+            preload="auto"
+            disablePictureInPicture
+            onCanPlayThrough={() => setClipLoaded(true)}
+            onEnded={() => setLanded(true)}
+            onError={() => {
+              setClipLoaded(true);
+              setLanded(true);
+            }}
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+        )}
+        {playing && (
+          <canvas ref={canvas} className="hero__shot hero__canvas" style={{ opacity: ready && landed ? 1 : 0 }} aria-hidden="true" />
+        )}
         <div className="hero__shade" />
         <div ref={copy} className="hero__copy">
-          <h1 style={{ color: appearance.portfolioHeadingColor }}>Creative &amp; digital growth studio</h1>
-          <p>Film, design, websites and automation for growing brands.</p>
-          <button type="button" className="btn btn--gold" onClick={() => glideTo('studio', playing ? 5200 : 900)}>
-            Step inside
-          </button>
+          <h1 style={{ color: readable(appearance.portfolioHeadingColor) }}>Creative &amp; digital growth studio</h1>
+          <div>
+            <p>Film, design, websites and automation for growing brands.</p>
+            <button type="button" className="btn btn--gold" onClick={() => glideTo('studio', playing ? 5200 : 900, true)}>
+              Step inside
+            </button>
+          </div>
         </div>
+        {!customImage && (
+          <nav aria-label="Containers">
+            <svg ref={yard} className="yard" viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
+              {SECTIONS.map((s, i) => {
+                const points = spots[i][0];
+                const [x, y] = labelAt(points);
+                return (
+                  <a
+                    key={s.id}
+                    href={`#${s.id}`}
+                    aria-label={`${s.number} ${s.label}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      if (s.id === 'studio') glideTo('studio', 5200, true);
+                      else glideTo(s.id);
+                    }}
+                  >
+                    <polygon points={points.join(' ')} />
+                    <text x={x} y={y}>
+                      {s.label}
+                    </text>
+                  </a>
+                );
+              })}
+            </svg>
+          </nav>
+        )}
         {playing && <div ref={light} className="hero__light" />}
       </div>
     </section>

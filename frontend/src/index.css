@@ -1,3 +1,4 @@
+@import './styles/adminTheme.css';
 @font-face {
   font-family: 'Rozha One';
   src: url('/fonts/rozha-one.woff2') format('woff2');
@@ -37,10 +38,12 @@ body,
   width: 100%;
   min-height: 100%;
   min-height: 100svh;
+  min-height: 100dvh;
   margin: 0;
   padding: 0;
   background-color: #180609;
   overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -161,6 +164,12 @@ body {
 
 .animate-wave-slow {
   animation: waveDrift 10s ease-in-out infinite;
+}
+
+@media (max-width: 767px) {
+  .overlay-blur {
+    backdrop-filter: blur(8px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

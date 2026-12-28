@@ -484,9 +484,9 @@ export function AdminAppearanceSection({
         {/* Active vs Draft Side-by-Side Comparison */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Currently Live / Public Background */}
-          <div className="border border-gold/30 bg-black/35 p-4 space-y-3">
+          <div className="admin-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs uppercase tracking-[0.24em] text-gold font-semibold">
+              <h3 className="text-xs uppercase tracking-[0.24em] text-[#F3CD75] font-semibold">
                 Live Public Background
               </h3>
               {state?.activeBackground && (
@@ -494,7 +494,7 @@ export function AdminAppearanceSection({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={handleRemoveActive}
-                  className="btn-ghost !py-1 !px-2.5 !text-[10px] !border-red-400/55 !text-red-300 disabled:opacity-50"
+                  className="btn-danger !py-1 !px-2.5 !text-[10px] disabled:opacity-50"
                 >
                   {busyAction === 'remove' ? 'Removing…' : 'Remove & Restore Default'}
                 </button>
@@ -565,12 +565,12 @@ export function AdminAppearanceSection({
           </div>
 
           {/* Upload & Unpublished Draft Preview */}
-          <div className="border border-gold/30 bg-black/35 p-4 space-y-3">
+          <div className="admin-card p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs uppercase tracking-[0.24em] text-gold font-semibold">
+              <h3 className="text-xs uppercase tracking-[0.24em] text-[#F3CD75] font-semibold">
                 Upload &amp; Draft Preview
               </h3>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#F5EBDD]/60">
+              <span className="text-[10px] uppercase tracking-[0.2em] text-[#F5EBDD]/70">
                 Not Live Until Published
               </span>
             </div>
@@ -670,7 +670,7 @@ export function AdminAppearanceSection({
                   <button
                     type="button"
                     onClick={() => uploadAbortRef.current?.abort()}
-                    className="btn-ghost !py-2 !px-3 !text-xs !border-red-400/50 !text-red-300"
+                    className="btn-danger !py-2 !px-3 !text-xs"
                   >
                     Cancel Upload
                   </button>
@@ -764,7 +764,7 @@ export function AdminAppearanceSection({
         {/* Full-Spectrum Native Picker + HEX + RGB + HSL Controls */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Native Picker & HEX */}
-          <div className="border border-gold/25 bg-black/35 p-4 space-y-3">
+          <div className="admin-card p-4 space-y-3">
             <label htmlFor="portfolio-color-native" className="block text-[10px] uppercase tracking-[0.24em] text-gold/80">
               Full-Spectrum Colour Picker
             </label>
@@ -799,7 +799,7 @@ export function AdminAppearanceSection({
           </div>
 
           {/* RGB Values */}
-          <div className="border border-gold/25 bg-black/35 p-4 space-y-2.5">
+          <div className="admin-card p-4 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] uppercase tracking-[0.24em] text-gold/80">RGB</span>
               <span className="text-[11px] font-mono text-[#F5EBDD]/75">
@@ -827,7 +827,7 @@ export function AdminAppearanceSection({
           </div>
 
           {/* HSL Values */}
-          <div className="border border-gold/25 bg-black/35 p-4 space-y-2.5">
+          <div className="admin-card p-4 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-[10px] uppercase tracking-[0.24em] text-gold/80">HSL</span>
               <span className="text-[11px] font-mono text-[#F5EBDD]/75">

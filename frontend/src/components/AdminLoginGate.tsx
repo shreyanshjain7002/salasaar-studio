@@ -52,13 +52,15 @@ export function AdminLoginGate({
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0203] text-[#F5EBDD] flex flex-col">
-      <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-gold/25 bg-black/60">
+    <div className="min-h-screen salasar-admin-theme flex flex-col">
+      <header className="admin-navbar flex flex-wrap items-center justify-between gap-3 px-6 py-4">
         <div>
-          <p className="text-[10px] uppercase tracking-[0.35em] text-gold/80">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.35em] text-[#D4A63D]">
             Studio Authentication
           </p>
-          <h1 className="font-display text-2xl text-gold">SALASAR STUDIO Manager</h1>
+          <h1 className="font-display text-2xl text-[#F5EBDD]">
+            SALASAR STUDIO <span className="text-[#F3CD75]">Manager</span>
+          </h1>
         </div>
         <button type="button" onClick={onExit} className="btn-ghost !py-2 !px-4 !text-xs">
           Back to portfolio
@@ -68,15 +70,15 @@ export function AdminLoginGate({
       <main className="flex-1 flex items-center justify-center p-6">
         <form
           onSubmit={handleSubmit}
-          className="panel w-full max-w-md p-6 space-y-5"
+          className="panel w-full max-w-md p-7 space-y-5"
           aria-label="Administrator Sign In"
         >
-          <div className="space-y-1">
-            <p className="text-[10px] uppercase tracking-[0.3em] text-gold/80">
+          <div className="space-y-1.5 border-b border-[#D4A63D]/25 pb-4">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.3em] text-[#D4A63D]">
               Restricted Access
             </p>
-            <h2 className="font-display text-2xl text-gold">Administrator Sign In</h2>
-            <p className="text-xs text-[#F5EBDD]/70 leading-relaxed">
+            <h2 className="font-display text-3xl text-[#F3CD75]">Administrator Sign In</h2>
+            <p className="text-xs text-[#F5EBDD]/75 leading-relaxed">
               Sign in with your SALASAR Studio administrator credentials. Sessions are verified
               server-side using Argon2id and HTTP-only cookies.
             </p>
@@ -85,7 +87,7 @@ export function AdminLoginGate({
           {sessionNotice && (
             <div
               role="status"
-              className="border border-gold/45 bg-gold/10 px-3 py-2 text-xs text-[#F3CD75] rounded-sm"
+              className="rounded border border-[#D4A63D]/55 bg-[#4A0D16]/75 px-3.5 py-2.5 text-xs text-[#F3CD75]"
             >
               {sessionNotice}
             </div>
@@ -94,14 +96,14 @@ export function AdminLoginGate({
           {error && (
             <div
               role="alert"
-              className="border border-red-400/50 bg-red-950/45 px-3 py-2.5 text-xs text-red-200 rounded-sm"
+              className="rounded border border-red-400/60 bg-[#3B0A12] px-3.5 py-2.5 text-xs text-red-200"
             >
               {error}
             </div>
           )}
 
-          <label className="block">
-            <span className="block text-[10px] uppercase tracking-[0.25em] text-gold/80 mb-1">
+          <label className="block space-y-1.5">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D4A63D]">
               Administrator Email
             </span>
             <input
@@ -111,12 +113,12 @@ export function AdminLoginGate({
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="admin@salasarstudio.com"
-              className="w-full bg-black/50 border border-gold/30 px-3 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#F5EBDD]/35 focus:border-gold/80 focus:outline-none"
+              className="w-full px-3.5 py-2.5 text-sm text-[#F5EBDD]"
             />
           </label>
 
-          <label className="block">
-            <span className="block text-[10px] uppercase tracking-[0.25em] text-gold/80 mb-1">
+          <label className="block space-y-1.5">
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.22em] text-[#D4A63D]">
               Password
             </span>
             <input
@@ -126,11 +128,11 @@ export function AdminLoginGate({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter administrator password"
-              className="w-full bg-black/50 border border-gold/30 px-3 py-2.5 text-sm text-[#F5EBDD] placeholder:text-[#F5EBDD]/35 focus:border-gold/80 focus:outline-none"
+              className="w-full px-3.5 py-2.5 text-sm text-[#F5EBDD]"
             />
           </label>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="submit"
               disabled={submitting}

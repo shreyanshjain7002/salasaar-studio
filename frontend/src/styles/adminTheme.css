@@ -1,0 +1,328 @@
+/* ==========================================================================
+   SALASAR STUDIO — CENTRALIZED ADMIN DASHBOARD THEME
+   Official Royal Crimson & Antique Gold Brand Palette
+   Strictly scoped under `.salasar-admin-theme` so the public portfolio is
+   100% untouched.
+   ========================================================================== */
+
+.salasar-admin-theme {
+  --admin-maroon: #180609;
+  --admin-maroon-deep: #120406;
+  --admin-maroon-input: #20060a;
+  --admin-maroon-input-focus: #2a080d;
+  --admin-crimson: #4a0d16;
+  --admin-crimson-panel: #33080f;
+  --admin-crimson-card: #400b13;
+  --admin-burgundy: #710f1b;
+  --admin-burgundy-hover: #851422;
+  --admin-gold: #d4a63d;
+  --admin-gold-highlight: #f3cd75;
+  --admin-gold-deep: #a97f24;
+  --admin-ivory: #f5ebdd;
+  --admin-ivory-muted: rgba(245, 235, 221, 0.72);
+  --admin-ivory-subtle: rgba(245, 235, 221, 0.5);
+
+  color-scheme: dark;
+  background-color: var(--admin-maroon);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(113, 15, 27, 0.28), transparent 45%),
+    radial-gradient(circle at 92% 100%, rgba(74, 13, 22, 0.26), transparent 48%);
+  color: var(--admin-ivory);
+}
+
+/* Override legacy pastel/cream `.panel`, `.btn-gold`, `.btn-ghost` inside Admin only */
+.salasar-admin-theme .panel {
+  background: linear-gradient(168deg, #350910 0%, #24060b 100%);
+  border: 1px solid rgba(212, 166, 61, 0.34);
+  border-radius: 0.5rem;
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(243, 205, 117, 0.12);
+  color: var(--admin-ivory);
+}
+
+.salasar-admin-theme .admin-card {
+  background: linear-gradient(165deg, #4a0d16 0%, #2b070c 100%);
+  border: 1px solid rgba(212, 166, 61, 0.34);
+  border-radius: 0.5rem;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(243, 205, 117, 0.14);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.salasar-admin-theme .admin-card:hover {
+  border-color: rgba(243, 205, 117, 0.58);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(243, 205, 117, 0.2);
+}
+
+.salasar-admin-theme .admin-subcard {
+  background-color: rgba(24, 6, 9, 0.68);
+  border: 1px solid rgba(212, 166, 61, 0.26);
+  border-radius: 0.375rem;
+}
+
+/* Top Navbar & Left Sidebar */
+.salasar-admin-theme .admin-navbar {
+  background: rgba(24, 6, 9, 0.94);
+  border-bottom: 1px solid rgba(212, 166, 61, 0.34);
+  backdrop-filter: blur(12px);
+}
+
+.salasar-admin-theme .admin-sidebar {
+  background: linear-gradient(180deg, #4a0d16 0%, #2a070c 100%);
+  border-right: 1px solid rgba(212, 166, 61, 0.3);
+}
+
+.salasar-admin-theme .admin-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.375rem;
+  border: 1px solid transparent;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(245, 235, 221, 0.78);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.salasar-admin-theme .admin-nav-item:hover {
+  background-color: rgba(113, 15, 27, 0.55);
+  border-color: rgba(212, 166, 61, 0.28);
+  color: var(--admin-ivory);
+}
+
+.salasar-admin-theme .admin-nav-item-active {
+  background: linear-gradient(90deg, rgba(113, 15, 27, 0.95) 0%, rgba(74, 13, 22, 0.85) 100%);
+  border-color: rgba(212, 166, 61, 0.65);
+  box-shadow: inset 3px 0 0 var(--admin-gold-highlight);
+  color: var(--admin-gold-highlight);
+  font-weight: 600;
+}
+
+/* Primary Button: Antique Gold */
+.salasar-admin-theme .btn-gold {
+  color: #180609;
+  font-weight: 700;
+  background: linear-gradient(180deg, #f3cd75 0%, #d4a63d 62%, #b98a25 100%);
+  border: 1px solid #f3cd75;
+  border-radius: 0.375rem;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 248, 226, 0.45);
+}
+
+.salasar-admin-theme .btn-gold:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 24px rgba(212, 166, 61, 0.28),
+    inset 0 1px 0 rgba(255, 248, 226, 0.55);
+  transform: translateY(-1px);
+}
+
+.salasar-admin-theme .btn-gold:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Secondary Button: Deep Burgundy with Antique Gold border */
+.salasar-admin-theme .btn-ghost {
+  color: var(--admin-ivory);
+  background: linear-gradient(180deg, rgba(113, 15, 27, 0.72) 0%, rgba(74, 13, 22, 0.92) 100%);
+  border: 1px solid rgba(212, 166, 61, 0.52);
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  backdrop-filter: none;
+}
+
+.salasar-admin-theme .btn-ghost:hover:not(:disabled) {
+  background: linear-gradient(180deg, #851422 0%, #710f1b 100%);
+  border-color: var(--admin-gold-highlight);
+  color: var(--admin-gold-highlight);
+}
+
+.salasar-admin-theme .btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Destructive / Danger Button */
+.salasar-admin-theme .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border-radius: 0.375rem;
+  color: #fecaca;
+  background: rgba(113, 15, 27, 0.48);
+  border: 1px solid rgba(248, 113, 113, 0.52);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+}
+
+.salasar-admin-theme .btn-danger:hover:not(:disabled) {
+  background: rgba(153, 27, 27, 0.65);
+  border-color: rgba(252, 165, 165, 0.85);
+  color: #ffffff;
+}
+
+/* Map legacy `text-gold` token inside Admin to vibrant Antique Gold / Golden Highlight */
+.salasar-admin-theme .text-gold {
+  color: var(--admin-gold-highlight);
+}
+
+.salasar-admin-theme .text-gold\/90 {
+  color: rgba(243, 205, 117, 0.92);
+}
+
+.salasar-admin-theme .text-gold\/85,
+.salasar-admin-theme .text-gold\/80 {
+  color: var(--admin-gold);
+}
+
+.salasar-admin-theme .text-gold\/75,
+.salasar-admin-theme .text-gold\/70 {
+  color: rgba(212, 166, 61, 0.84);
+}
+
+.salasar-admin-theme .bg-gold {
+  background-color: var(--admin-gold);
+}
+
+.salasar-admin-theme .border-gold {
+  border-color: var(--admin-gold);
+}
+
+/* Form Controls: Inputs, Dropdowns, Search Bars, Date Pickers, Textareas */
+.salasar-admin-theme input[type='text'],
+.salasar-admin-theme input[type='email'],
+.salasar-admin-theme input[type='password'],
+.salasar-admin-theme input[type='number'],
+.salasar-admin-theme input[type='search'],
+.salasar-admin-theme input[type='date'],
+.salasar-admin-theme input[type='url'],
+.salasar-admin-theme select,
+.salasar-admin-theme textarea {
+  background-color: var(--admin-maroon-input);
+  border: 1px solid rgba(212, 166, 61, 0.36);
+  border-radius: 0.375rem;
+  color: var(--admin-ivory);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.salasar-admin-theme input::placeholder,
+.salasar-admin-theme textarea::placeholder {
+  color: rgba(245, 235, 221, 0.42);
+}
+
+.salasar-admin-theme input[type='text']:hover,
+.salasar-admin-theme input[type='email']:hover,
+.salasar-admin-theme input[type='password']:hover,
+.salasar-admin-theme input[type='number']:hover,
+.salasar-admin-theme input[type='search']:hover,
+.salasar-admin-theme input[type='date']:hover,
+.salasar-admin-theme input[type='url']:hover,
+.salasar-admin-theme select:hover,
+.salasar-admin-theme textarea:hover {
+  border-color: rgba(212, 166, 61, 0.58);
+}
+
+.salasar-admin-theme input[type='text']:focus,
+.salasar-admin-theme input[type='email']:focus,
+.salasar-admin-theme input[type='password']:focus,
+.salasar-admin-theme input[type='number']:focus,
+.salasar-admin-theme input[type='search']:focus,
+.salasar-admin-theme input[type='date']:focus,
+.salasar-admin-theme input[type='url']:focus,
+.salasar-admin-theme select:focus,
+.salasar-admin-theme textarea:focus {
+  background-color: var(--admin-maroon-input-focus);
+  border-color: var(--admin-gold-highlight);
+  box-shadow: 0 0 0 2px rgba(212, 166, 61, 0.24);
+  outline: none;
+}
+
+.salasar-admin-theme select option {
+  background-color: #24070b;
+  color: #f5ebdd;
+}
+
+.salasar-admin-theme input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(84%) sepia(32%) saturate(750%) hue-rotate(3deg) brightness(98%) contrast(92%);
+  cursor: pointer;
+}
+
+.salasar-admin-theme input[type='checkbox'] {
+  accent-color: #d4a63d;
+}
+
+/* Tables inside Admin */
+.salasar-admin-theme table {
+  color: var(--admin-ivory);
+}
+
+.salasar-admin-theme thead tr {
+  background-color: #4a0d16;
+  color: var(--admin-gold-highlight);
+}
+
+.salasar-admin-theme tbody tr {
+  background-color: rgba(24, 6, 9, 0.58);
+  transition: background-color 150ms ease;
+}
+
+.salasar-admin-theme tbody tr:nth-child(even) {
+  background-color: rgba(42, 8, 13, 0.72);
+}
+
+.salasar-admin-theme tbody tr:hover {
+  background-color: rgba(74, 13, 22, 0.65);
+}
+
+/* Custom Dark Gold Scrollbar inside Admin */
+.salasar-admin-theme ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.salasar-admin-theme ::-webkit-scrollbar-track {
+  background: #180609;
+}
+
+.salasar-admin-theme ::-webkit-scrollbar-thumb {
+  background: rgba(212, 166, 61, 0.38);
+  border-radius: 4px;
+}
+
+.salasar-admin-theme ::-webkit-scrollbar-thumb:hover {
+  background: rgba(243, 205, 117, 0.65);
+}
+
+/* Confirmation Modal Backdrop */
+.salasar-admin-theme .admin-modal-backdrop {
+  background: rgba(12, 2, 4, 0.8);
+  backdrop-filter: blur(6px);
+}

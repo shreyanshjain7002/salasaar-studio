@@ -426,6 +426,11 @@ export function createClientApi(payload: {
   name: string;
   slug?: string;
   industry?: string | null;
+  startDate?: string | null;
+  description?: string | null;
+  logoUrl?: string | null;
+  displayOrder?: number;
+  isActive?: boolean;
   onboardingDate?: string | null;
 }) {
   return apiRequest<{ client: NeonClient; profile: NeonClientProfile }>('/admin/clients', {
@@ -463,6 +468,24 @@ export function saveClientPrivateApi(
     `/admin/clients/${encodeURIComponent(clientId)}/private`,
     { method: 'PUT', body: payload },
   );
+}
+
+export function saveClientCorridorShowcaseApi(
+  clientId: string,
+  payload: {
+    featuredProjectId?: string | null;
+    publicSocialStats?: Record<string, string>;
+    publishSocialStats?: boolean;
+  },
+) {
+  return apiRequest<{
+    clientId: string;
+    featuredProjectId: string | null;
+    publicSocialStats: { stats: Record<string, string>; updatedAt: string } | null;
+  }>(`/admin/clients/${encodeURIComponent(clientId)}/corridor-showcase`, {
+    method: 'PUT',
+    body: payload,
+  });
 }
 
 export function createClientProjectApi(payload: Record<string, unknown>) {

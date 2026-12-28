@@ -1,20 +1,31 @@
 import { useRef, useState } from 'react';
+import { Check } from 'lucide-react';
 import { PROCESS_ISLANDS } from '@/containers/process/processContent';
+import { Doors, doorsAt } from './Doors';
+import { CRANE } from './film';
 import { prefersReducedMotion, useEasedProgress } from './scroll';
+import { useFilm } from './useFilm';
 
 const STAGES = PROCESS_ISLANDS;
 
-/** A crane carries one container through the five stages. It swings with the speed of the scroll. */
+/** Container 04. A crane turns one container through the five stages, swinging with the speed of the scroll. */
 export function Process() {
   const section = useRef<HTMLElement>(null);
-  const load = useRef<HTMLImageElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const load = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const swing = useRef(0);
   const [stage, setStage] = useState(0);
   const [still] = useState(prefersReducedMotion);
 
+  const { seek, ready } = useFilm(canvas, CRANE);
+
   useEasedProgress(
     section,
-    (p, velocity) => {
+    (whole, velocity) => {
+      stageRef.current?.style.setProperty('--open', doorsAt(whole, 0.12));
+      const p = Math.max(0, (whole - 0.09) / 0.91);
+      seek(p);
       setStage(Math.min(STAGES.length - 1, Math.floor(p * STAGES.length)));
       const pull = Math.max(-7, Math.min(7, velocity * 5200));
       swing.current += (pull - swing.current) * 0.12;
@@ -28,12 +39,13 @@ export function Process() {
   if (still) {
     return (
       <section id="process" className="process process--still">
-        <h2>How we work</h2>
+        <h2>Our Process</h2>
         <ol>
           {STAGES.map((s) => (
             <li key={s.id}>
               <h3>{s.headline}</h3>
               <p>{s.description}</p>
+              <Activities items={s.activities} />
             </li>
           ))}
         </ol>
@@ -42,14 +54,20 @@ export function Process() {
   }
 
   return (
-    <section ref={section} id="process" className="process" aria-label="How we work">
-      <div className="process__stage">
-        <img ref={load} className="process__load" src="/film/crane.webp" alt="" width="1200" height="1200" loading="lazy" />
+    <section ref={section} id="process" className="process" data-land="0.8">
+      <div ref={stageRef} className="process__stage gate__stage">
+        <div ref={load} className="process__load">
+          <img src="/film/crane.webp" alt="" width="1100" height="1100" loading="lazy" style={{ opacity: ready ? 0 : 1 }} />
+          <canvas ref={canvas} aria-hidden="true" />
+        </div>
         <ol className="process__copy">
           {STAGES.map((s, i) => (
             <li key={s.id} className={i === stage ? 'is-on' : i < stage ? 'is-past' : ''}>
-              <h2>{s.headline}</h2>
-              <p>{s.description}</p>
+              <h3>{s.headline}</h3>
+              <div>
+                <p>{s.description}</p>
+                <Activities items={s.activities} />
+              </div>
             </li>
           ))}
         </ol>
@@ -60,7 +78,21 @@ export function Process() {
             </li>
           ))}
         </ul>
+        <Doors id="process" />
       </div>
     </section>
+  );
+}
+
+function Activities({ items }: { items: readonly string[] }) {
+  return (
+    <ul className="activities">
+      {items.map((item) => (
+        <li key={item}>
+          <Check size={20} aria-hidden="true" />
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }

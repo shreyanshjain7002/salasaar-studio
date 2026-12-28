@@ -39,6 +39,7 @@ export function createAdminRouter({
   router.delete('/clients/:id', controller.deleteClient);
   router.get('/clients/:clientId/private', controller.getClientPrivateData);
   router.put('/clients/:clientId/private', controller.saveClientPrivateData);
+  router.put('/clients/:clientId/corridor-showcase', controller.saveClientCorridorShowcase);
 
   // Client Projects
   router.post('/client-projects', controller.createClientProject);

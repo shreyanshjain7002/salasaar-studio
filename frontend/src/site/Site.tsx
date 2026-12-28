@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react';
 import { resolveConnectContact } from '@/containers/connect/connectConfig';
 import { useContactDetails } from '@/lib/data';
 import { ARCH_PATH } from './arch';
-import { Behind } from './Behind';
 import { Clients } from './Clients';
 import { Contact } from './Contact';
 import { Dialog } from './Dialog';
 import { EnquiryForm } from './EnquiryForm';
 import { Hero } from './Hero';
+import { Hub } from './Hub';
 import { Process } from './Process';
 import { Services } from './Services';
+import { Rail } from './Rail';
 import { SiteNav } from './SiteNav';
 import { Studio } from './Studio';
+import { Work } from './Work';
 import './site.css';
 
 export function Site() {
@@ -33,13 +35,15 @@ export function Site() {
         </clipPath>
       </svg>
       <SiteNav onEnquire={enquire} />
+      <Rail />
       <main>
         <Hero />
         <Studio />
         <Services />
-        <Clients />
+        <Work />
         <Process />
-        <Behind />
+        <Clients />
+        <Hub />
         <Contact onEnquire={enquire} />
       </main>
       {enquiring && (

@@ -26,6 +26,7 @@ export function ServicesContainer() {
 
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const scrollStageRef = useRef<HTMLElement>(null);
 
   const open = revealed === 'services';
   const logoUrl = STUDIO_LOGO_PATH;
@@ -35,12 +36,13 @@ export function ServicesContainer() {
     setActive(null);
   }, [setActive]);
 
-  // Reset selected service modal whenever Container 02 closes or reopens
+  // Reset selected service modal and scroll back to top (UPGRADE 01) whenever Container 02 opens
   useEffect(() => {
     if (!open) {
       setSelectedCategoryId(null);
       return;
     }
+    scrollStageRef.current?.scrollTo({ top: 0, behavior: 'auto' });
     closeBtnRef.current?.focus();
   }, [open]);
 
@@ -124,9 +126,10 @@ export function ServicesContainer() {
             </div>
           </header>
 
-          {/* Static Royal Burgundy Exhibition Stage (Zero WebGL / Instant Render) */}
+          {/* Static Royal Burgundy Exhibition Stage (Zero WebGL / Smooth Top-Down Mobile Scroll) */}
           <main
-            className="relative flex-1 w-full overflow-y-auto overflow-x-hidden no-scrollbar flex flex-col justify-center"
+            ref={scrollStageRef}
+            className="relative flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y no-scrollbar"
             style={{
               background:
                 'radial-gradient(ellipse 80% 55% at 50% 28%, rgba(113, 15, 27, 0.72) 0%, rgba(52, 8, 16, 0.98) 62%, #200409 100%)',
@@ -135,28 +138,29 @@ export function ServicesContainer() {
             {/* Subtle Static Architectural Floor Ring Accents (CSS Only — 0 GPU Cost) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-8 flex justify-center overflow-hidden"
+              className="pointer-events-none fixed inset-x-0 bottom-4 sm:bottom-8 flex justify-center overflow-hidden"
             >
               <div className="w-[92vw] max-w-[1320px] h-28 sm:h-40 rounded-[100%] border border-[#D4A63D]/30 shadow-[0_0_40px_rgba(212,166,61,0.14)]" />
             </div>
 
-            <div className="relative z-10 w-full max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-10 py-6 sm:py-8 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-              {/* Exhibition Title */}
-              <div className="text-center mb-6 sm:mb-9">
-                <h2
-                  className="font-display text-2xl sm:text-4xl lg:text-[2.6rem] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase text-transparent bg-clip-text"
-                  style={{
-                    backgroundImage:
-                      'linear-gradient(180deg, #FFF5D6 0%, #F3CD75 55%, #C99638 100%)',
-                  }}
-                >
-                  SALASAR SERVICE EXHIBITION
-                </h2>
-                <div className="mx-auto mt-2.5 h-[1.5px] w-28 sm:w-40 bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent" />
-              </div>
+            <div className="relative z-10 min-h-full w-full flex flex-col justify-start lg:justify-center">
+              <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-7 lg:px-10 py-5 sm:py-8 pb-[max(2rem,env(safe-area-inset-bottom))]">
+                {/* Exhibition Title */}
+                <div className="text-center mb-5 sm:mb-9">
+                  <h2
+                    className="font-display text-2xl sm:text-4xl lg:text-[2.6rem] font-semibold tracking-[0.18em] sm:tracking-[0.26em] uppercase text-transparent bg-clip-text"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(180deg, #FFF5D6 0%, #F3CD75 55%, #C99638 100%)',
+                    }}
+                  >
+                    SALASAR SERVICE EXHIBITION
+                  </h2>
+                  <div className="mx-auto mt-2.5 h-[1.5px] w-28 sm:w-40 bg-gradient-to-r from-transparent via-[#D4A63D] to-transparent" />
+                </div>
 
-              {/* Five Static Royal Burgundy & Antique Gold Exhibition Display Blocks */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 items-stretch">
+                {/* Five Static Royal Burgundy & Antique Gold Exhibition Display Blocks */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 items-stretch">
                 {categories.map((cat, idx) => {
                   const asset = getServiceDisplayAsset(idx);
                   const count = (servicesByCategory.get(cat.id) ?? []).length;
@@ -234,6 +238,7 @@ export function ServicesContainer() {
                     </button>
                   );
                 })}
+                </div>
               </div>
             </div>
           </main>

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame, type ThreeEvent } from '@react-three/fiber';
+import { useEffect, useMemo, useState } from 'react';
+import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ClientRow } from '@/lib/data';
@@ -243,12 +243,10 @@ export function ClientWallShowcase({
   side,
   z,
   wallHalfWidth,
-  reducedMotion,
   onSelect,
 }: ClientWallShowcaseProps) {
+  const { invalidate } = useThree();
   const [hovered, setHovered] = useState(false);
-  const frameRef = useRef<THREE.Group>(null);
-  const washMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const localLogoCandidates = useMemo(
     () => resolveLocalClientLogoCandidates(client),
@@ -266,20 +264,10 @@ export function ClientWallShowcase({
 
   const activeTex = logoTex ?? fallbackTex;
 
-  useFrame((_, delta) => {
-    const dt = Math.min(delta, 0.05);
-    if (frameRef.current) {
-      const targetZ = hovered && !reducedMotion ? 0.075 : 0;
-      const targetScale = hovered && !reducedMotion ? 1.032 : 1;
-      frameRef.current.position.z = THREE.MathUtils.lerp(frameRef.current.position.z, targetZ, dt * 8);
-      const s = THREE.MathUtils.lerp(frameRef.current.scale.x, targetScale, dt * 8);
-      frameRef.current.scale.setScalar(s);
-    }
-    if (washMatRef.current) {
-      const targetOpacity = hovered ? 0.28 : 0.12;
-      washMatRef.current.opacity = THREE.MathUtils.lerp(washMatRef.current.opacity, targetOpacity, dt * 7);
-    }
-  });
+  // Trigger a single on-demand frame whenever texture loads or hover state changes
+  useEffect(() => {
+    invalidate();
+  }, [logoTex, hovered, invalidate]);
 
   const wallX = side === 'left' ? -wallHalfWidth + 0.06 : wallHalfWidth - 0.06;
   const rotY = side === 'left' ? Math.PI / 2 : -Math.PI / 2;
@@ -312,7 +300,8 @@ export function ClientWallShowcase({
 
       {/* Interactive Architectural Showcase Frame + Logo + Integrated Nameplate Below Logo */}
       <group
-        ref={frameRef}
+        position={[0, 0, hovered ? 0.06 : 0]}
+        scale={hovered ? 1.025 : 1}
         onClick={handleClick}
         onPointerOver={(e) => {
           e.stopPropagation();
@@ -393,11 +382,10 @@ export function ClientWallShowcase({
         <mesh position={[0, 1.05, 0.008]}>
           <planeGeometry args={[3.1, 1.85]} />
           <meshBasicMaterial
-            ref={washMatRef}
             map={washTex ?? undefined}
             color="#FFE09A"
             transparent
-            opacity={0.14}
+            opacity={hovered ? 0.28 : 0.14}
             depthWrite={false}
           />
         </mesh>

@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { ROYAL_PALETTE } from './studioContent';
 
@@ -275,14 +274,7 @@ function createBannerTexture(kind: BannerIconKind): THREE.CanvasTexture | null {
 /**
  * Large illuminated ornamental golden mandala mounted in the royal dome ceiling.
  */
-function CeilingMandala({ reducedMotion }: { reducedMotion: boolean }) {
-  const mandalaRef = useRef<THREE.Group>(null);
-
-  useFrame((_, delta) => {
-    if (!mandalaRef.current || reducedMotion) return;
-    mandalaRef.current.rotation.y += delta * 0.055;
-  });
-
+function CeilingMandala() {
   const outerPetals = 16;
   const innerPetals = 12;
 
@@ -308,8 +300,8 @@ function CeilingMandala({ reducedMotion }: { reducedMotion: boolean }) {
         <meshBasicMaterial color="#F8D891" transparent opacity={0.18} />
       </mesh>
 
-      {/* Slowly rotating illuminated golden mandala filigree */}
-      <group ref={mandalaRef} position={[0, 0.28, 0]}>
+      {/* Static illuminated golden mandala filigree */}
+      <group position={[0, 0.28, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[4.55, 0.075, 12, 64]} />
           <meshStandardMaterial
@@ -518,16 +510,12 @@ function PalaceArchBay({
   );
 }
 
-interface RoyalPalaceArchitectureProps {
-  reducedMotion: boolean;
-}
-
 /**
  * Full-viewport 3D Royal Palace Rotunda enclosing Container 01:
  * deep crimson/burgundy walls, golden pillars, grand arches with sunset views,
  * rich velvet curtains, creative side banners, polished marble floor, and rotating ceiling mandala.
  */
-export function RoyalPalaceArchitecture({ reducedMotion }: RoyalPalaceArchitectureProps) {
+export function RoyalPalaceArchitecture() {
   const { map: marbleMap, roughnessMap: marbleRoughMap } = useMemo(() => createRoyalMarbleTextures(), []);
   const sunsetTex = useMemo(() => createSunsetBackdropTexture(), []);
   const bannerTextures = useMemo(
@@ -655,8 +643,8 @@ export function RoyalPalaceArchitecture({ reducedMotion }: RoyalPalaceArchitectu
         </group>
       ))}
 
-      {/* Illuminated Rotating Ceiling Mandala */}
-      <CeilingMandala reducedMotion={reducedMotion} />
+      {/* Static Illuminated Ceiling Mandala */}
+      <CeilingMandala />
     </group>
   );
 }

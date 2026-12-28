@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo, useState } from 'react';
 import { Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { STUDIO_LOGO_PATH } from '@/components/BrandLogo';
@@ -410,18 +409,15 @@ function CorridorGoldenMotes({
   endZ,
   width,
   height,
-  reducedMotion,
 }: {
   startZ: number;
   endZ: number;
   width: number;
   height: number;
-  reducedMotion: boolean;
+  reducedMotion?: boolean;
 }) {
-  const pointsRef = useRef<THREE.Points>(null);
-
   const positions = useMemo(() => {
-    const count = 90;
+    const count = 48;
     const arr = new Float32Array(count * 3);
     let seed = 4321;
     const rand = () => {
@@ -437,13 +433,8 @@ function CorridorGoldenMotes({
     return arr;
   }, [startZ, endZ, width, height]);
 
-  useFrame((state) => {
-    if (!pointsRef.current || reducedMotion) return;
-    pointsRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.45) * 0.08;
-  });
-
   return (
-    <points ref={pointsRef}>
+    <points>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>

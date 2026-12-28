@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import { ROYAL_PALETTE } from './studioContent';
 
@@ -190,12 +189,10 @@ function createEditingScreenTexture(): THREE.CanvasTexture | null {
  */
 function CurvedFilmstrip({
   position,
-  reducedMotion,
 }: {
   position: [number, number, number];
-  reducedMotion: boolean;
+  reducedMotion?: boolean;
 }) {
-  const groupRef = useRef<THREE.Group>(null);
   const filmTex = useMemo(() => createFilmstripTexture(), []);
 
   // Build an elegant S-curved ribbon geometry arcing gently behind the left side of the stage
@@ -220,20 +217,8 @@ function CurvedFilmstrip({
     };
   }, [filmTex, ribbonGeo]);
 
-  useFrame((state, delta) => {
-    if (reducedMotion) return;
-    if (groupRef.current) {
-      const t = state.clock.elapsedTime;
-      groupRef.current.position.y = position[1] + Math.sin(t * 0.75) * 0.14;
-      groupRef.current.rotation.z = 0.24 + Math.sin(t * 0.5) * 0.03;
-    }
-    if (filmTex) {
-      filmTex.offset.x = (filmTex.offset.x + delta * 0.045) % 1;
-    }
-  });
-
   return (
-    <group ref={groupRef} position={position} rotation={[0.08, 0.36, 0.24]}>
+    <group position={position} rotation={[0.08, 0.36, 0.24]}>
       <mesh geometry={ribbonGeo}>
         <meshStandardMaterial
           map={filmTex ?? undefined}
@@ -255,18 +240,10 @@ function CurvedFilmstrip({
  */
 function CinemaCameraOnTripod({
   position,
-  reducedMotion,
 }: {
   position: [number, number, number];
-  reducedMotion: boolean;
+  reducedMotion?: boolean;
 }) {
-  const headRef = useRef<THREE.Group>(null);
-
-  useFrame((state) => {
-    if (!headRef.current || reducedMotion) return;
-    headRef.current.rotation.y = 0.42 + Math.sin(state.clock.elapsedTime * 0.48) * 0.09;
-  });
-
   const tripodLegs: [number, number, number, number][] = [
     [0.34, 0.92, 0.28, -0.22],
     [-0.36, 0.92, 0.24, 0.22],
@@ -297,8 +274,8 @@ function CinemaCameraOnTripod({
         <meshStandardMaterial color={ROYAL_PALETTE.antiqueGold} metalness={0.9} roughness={0.22} />
       </mesh>
 
-      {/* Swiveling Fluid Head + Cinema Camera Body */}
-      <group ref={headRef} position={[0, 2.22, 0]} rotation={[0.04, 0.42, 0]}>
+      {/* Static Fluid Head + Cinema Camera Body */}
+      <group position={[0, 2.22, 0]} rotation={[0.04, 0.42, 0]}>
         {/* Main cinema camera body */}
         <mesh castShadow>
           <boxGeometry args={[0.52, 0.48, 0.78]} />
@@ -362,29 +339,10 @@ function CinemaCameraOnTripod({
  */
 function HoveringDrone({
   position,
-  reducedMotion,
 }: {
   position: [number, number, number];
-  reducedMotion: boolean;
+  reducedMotion?: boolean;
 }) {
-  const droneRef = useRef<THREE.Group>(null);
-  const rotorRefs = useRef<(THREE.Mesh | null)[]>([]);
-
-  useFrame((state, delta) => {
-    if (reducedMotion) return;
-    const t = state.clock.elapsedTime;
-    if (droneRef.current) {
-      droneRef.current.position.y = position[1] + Math.sin(t * 1.9) * 0.14;
-      droneRef.current.rotation.z = Math.sin(t * 1.2) * 0.055;
-      droneRef.current.rotation.x = 0.08 + Math.cos(t * 1.05) * 0.04;
-    }
-    rotorRefs.current.forEach((mesh, idx) => {
-      if (mesh) {
-        mesh.rotation.y += delta * (idx % 2 === 0 ? 22 : -22);
-      }
-    });
-  });
-
   const arms: [number, number][] = [
     [-0.46, 0.38],
     [0.46, 0.38],
@@ -393,7 +351,7 @@ function HoveringDrone({
   ];
 
   return (
-    <group ref={droneRef} position={position} rotation={[0.08, -0.45, 0]}>
+    <group position={position} rotation={[0.08, -0.45, 0]}>
       {/* Central fuselage */}
       <mesh castShadow>
         <boxGeometry args={[0.46, 0.14, 0.56]} />
@@ -428,13 +386,8 @@ function HoveringDrone({
             <cylinderGeometry args={[0.055, 0.055, 0.07, 12]} />
             <meshStandardMaterial color={ROYAL_PALETTE.antiqueGold} metalness={0.88} roughness={0.24} />
           </mesh>
-          {/* Spinning rotor blade bar */}
-          <mesh
-            ref={(el) => {
-              rotorRefs.current[idx] = el;
-            }}
-            position={[ax, 0.1, az]}
-          >
+          {/* Static rotor blade bar */}
+          <mesh position={[ax, 0.1, az]}>
             <boxGeometry args={[0.48, 0.012, 0.045]} />
             <meshStandardMaterial color="#E2E8F0" transparent opacity={0.68} />
           </mesh>
@@ -464,24 +417,17 @@ function HoveringDrone({
  */
 function EditingLaptopStation({
   position,
-  reducedMotion,
 }: {
   position: [number, number, number];
-  reducedMotion: boolean;
+  reducedMotion?: boolean;
 }) {
   const screenTex = useMemo(() => createEditingScreenTexture(), []);
-  const floatRef = useRef<THREE.Group>(null);
 
   useEffect(() => {
     return () => {
       screenTex?.dispose();
     };
   }, [screenTex]);
-
-  useFrame((state) => {
-    if (!floatRef.current || reducedMotion) return;
-    floatRef.current.rotation.y = -0.52 + Math.sin(state.clock.elapsedTime * 0.42) * 0.04;
-  });
 
   return (
     <group position={position}>
@@ -503,8 +449,8 @@ function EditingLaptopStation({
         <meshStandardMaterial color={ROYAL_PALETTE.antiqueGold} metalness={0.86} roughness={0.25} />
       </mesh>
 
-      {/* Sleek Laptop */}
-      <group ref={floatRef} position={[0, 1.64, 0]} rotation={[0, -0.52, 0]}>
+      {/* Static Sleek Laptop */}
+      <group position={[0, 1.64, 0]} rotation={[0, -0.52, 0]}>
         {/* Keyboard deck */}
         <mesh position={[0, 0.02, 0.08]} castShadow>
           <boxGeometry args={[0.92, 0.036, 0.64]} />
@@ -664,14 +610,13 @@ function createFounderCrestTexture(): THREE.CanvasTexture | null {
 }
 
 /**
- * Royal floating founder crest replacing the right-side softbox.
+ * Static royal founder crest on the right-side studio stand.
  */
 function StudioKeyLight({
   position,
 }: {
   position: [number, number, number];
 }) {
-  const crestRef = useRef<THREE.Group>(null);
   const crestTexture = useMemo(() => createFounderCrestTexture(), []);
 
   useEffect(() => {
@@ -679,17 +624,6 @@ function StudioKeyLight({
       crestTexture?.dispose();
     };
   }, [crestTexture]);
-
-  useFrame((state) => {
-    if (!crestRef.current) return;
-
-    const t = state.clock.elapsedTime;
-    crestRef.current.position.y =
-      3.15 + Math.sin(t * 0.75) * 0.07;
-
-    crestRef.current.rotation.y =
-      -0.78 + Math.sin(t * 0.42) * 0.035;
-  });
 
   return (
     <group position={position}>
@@ -727,8 +661,8 @@ function StudioKeyLight({
         />
       </mesh>
 
-      {/* Floating royal founder plaque */}
-      <group ref={crestRef} position={[0, 3.15, 0]} rotation={[0, -0.78, 0]}>
+      {/* Static royal founder plaque */}
+      <group position={[0, 3.15, 0]} rotation={[0, -0.78, 0]}>
         {/* Outer dimensional gold frame */}
         <mesh castShadow>
           <boxGeometry args={[1.65, 1.85, 0.18]} />

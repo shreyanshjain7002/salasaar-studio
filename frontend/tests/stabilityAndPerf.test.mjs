@@ -39,34 +39,17 @@ test('Container 07 (AppCubeBlock) never resets animated group position on render
   assert.match(src, /document\.body\.style\.cursor = 'auto'/);
 });
 
-test('Container 07 (DaytimeOceanEnvironment, ConnectContainer & ConnectModal) uses daytime blue ocean, GPU shader waves, and email-only Q&A modal', () => {
-  const oceanSrc = readSrc('containers/connect/DaytimeOceanEnvironment.tsx');
+test('Container 07 (ConnectContainer & ConnectModal) uses lightweight waving daytime ocean, static 5 app blocks, zero WebGL, and email-only Q&A modal', () => {
   const connectSrc = readSrc('containers/ConnectContainer.tsx');
   const connectModalSrc = readSrc('components/ConnectModal.tsx');
   const inquiryModalSrc = readSrc('containers/connect/ClientInquiryModal.tsx');
   const inquiryApiSrc = readSrc('services/inquiryApi.ts');
 
-  // Wave must run on GPU ShaderMaterial with zero CPU .computeVertexNormals() calls
-  assert.match(oceanSrc, /new THREE\.ShaderMaterial\(/);
-  assert.doesNotMatch(oceanSrc, /\.computeVertexNormals\(/);
-  assert.match(oceanSrc, /export const DaytimeOceanEnvironment = memo\(/);
-
-  // All sunset elements (sun disc, sun glow, sun path, orange/peach sunset sky) must be removed
-  assert.doesNotMatch(
-    oceanSrc,
-    /SunsetSkyDome|createSunsetCloudTexture|createSunGlowTexture|createSunPathTexture|circleGeometry|EBA484|F7BC73|FFB86C/,
-    'Container 07 must have zero sunset sky, visible sun disc, or golden sun-path remnants',
-  );
-  assert.doesNotMatch(
-    connectSrc,
-    /SunsetOceanEnvironment|EBA484|EFA984|FFCA7A|FFB86C/,
-    'ConnectContainer must use clear daytime lighting and DaytimeOceanEnvironment',
-  );
-
-  // ConnectContainer ContactShadows must be baked (frames={1}) and resolution-capped, and DPR capped at 1.5
-  assert.match(connectSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
-  assert.match(connectSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/);
-  assert.doesNotMatch(connectSrc, /getTarget=\{\(\) => cameraTarget\}/);
+  // Container 07 must use ZERO Three.js / WebGL Canvas and ZERO falling-app animation
+  assert.doesNotMatch(connectSrc, /@react-three|from 'three'|<Canvas|AppCubeBlock|DaytimeOceanEnvironment/);
+  assert.doesNotMatch(connectModalSrc, /setDropped|dropped=/);
+  assert.match(connectSrc, /animate-wave-slow/);
+  assert.match(connectSrc, /export const ConnectScene = memo\(/);
 
   // ConnectModal replaces ContactPanel invocation with ClientInquiryModal
   assert.match(connectModalSrc, /<ClientInquiryModal/);
@@ -81,9 +64,6 @@ test('Container 07 (DaytimeOceanEnvironment, ConnectContainer & ConnectModal) us
   assert.match(inquiryModalSrc, /#D4A63D/);
   assert.doesNotMatch(connectModalSrc, /#06243E|#0A4E82|#7BE4F8|#6BE0FA|#031F38/);
   assert.doesNotMatch(inquiryModalSrc, /#06243E|#093254|#7BE4F8|#5AD6F4|#031B30/);
-  // Ocean uses smooth continuous FBM shader (no blocky low-res bump tile or floating reflection ovals)
-  assert.match(oceanSrc, /float waterFbm\(/);
-  assert.doesNotMatch(oceanSrc, /AppBlockWaterReflections|createOceanRippleBumpTexture/);
 
   // Client Inquiry flow must have ZERO browser storage or database calls
   for (const src of [inquiryModalSrc, inquiryApiSrc]) {
@@ -111,9 +91,9 @@ test('Container 03 (ClientDeckContainer & CargoShipScene) prevents hover/re-rend
   assert.match(deckSrc, /const SHARED_MAT =/);
   assert.match(deckSrc, /<Html[^>]*pointerEvents:\s*'none'/);
 
-  // CargoShipScene must avoid inline fallback slot arrays and bake ContactShadows
+  // CargoShipScene avoids inline fallback slot arrays and removes heavy ContactShadows; WorkContainer caps mobile DPR
   assert.match(shipSrc, /const DEFAULT_BAY_SLOT/);
-  assert.match(shipSrc, /<ContactShadows[\s\S]*?frames=\{1\}[\s\S]*?resolution=\{256\}/);
+  assert.doesNotMatch(shipSrc, /<OrbitControls|<ContactShadows/);
   assert.match(workSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/);
 });
 
@@ -250,19 +230,11 @@ test('Container 03 (Our Work) enforces two-level 10-client layout, 360-degree or
   assert.match(vesselSrc, /x:\s*CLIENT_BAY_XS\[b\],[\s\S]*?y:\s*LOWER_LEVEL_Y,[\s\S]*?z:\s*UPPER_ROW_Z/);
   assert.match(vesselSrc, /export const RealisticCargoVessel = memo\(/);
 
-  // Full 360-degree OrbitControls with touch support, anti-clip clamping, and camera presets
-  assert.match(shipSrc, /<OrbitControls/);
-  assert.match(shipSrc, /minAzimuthAngle=\{-Infinity\}/);
-  assert.match(shipSrc, /maxAzimuthAngle=\{Infinity\}/);
-  assert.match(shipSrc, /ONE:\s*THREE\.TOUCH\.ROTATE/);
-  assert.match(shipSrc, /TWO:\s*THREE\.TOUCH\.DOLLY_PAN/);
-  assert.match(shipSrc, /function clampCameraAndTarget\(/);
-  assert.match(shipSrc, /enabled=\{!selectionLocked\}/);
-
-  // Explicit camera preset buttons preserved; bottom manifest & upper-left instruction ribbon removed
-  assert.match(workSrc, /3\/4 Vessel View/);
-  assert.match(workSrc, /Deck Overview/);
-  assert.match(workSrc, /Reset Camera/);
+  // Fixed eye-distance camera framing (zero 360 OrbitControls, zero zoom-in/zoom-out)
+  assert.doesNotMatch(shipSrc, /<OrbitControls/);
+  assert.match(workSrc, /addEventListener\('wheel', blockZoom/);
+  assert.match(workSrc, /addEventListener\('touchmove', blockPinch/);
+  assert.doesNotMatch(workSrc, /3\/4 Vessel View|Deck Overview|Reset Camera/);
   assert.doesNotMatch(workSrc, /Ten primary client containers/);
   assert.doesNotMatch(workSrc, /Drag to orbit 360/);
 
@@ -316,26 +288,15 @@ test('Container 02 (Services), Container 04 (Workflow Earth & Space), and data.t
   const processContentSrc = readSrc('containers/process/processContent.ts');
   const dataSrc = readSrc('lib/data.ts');
 
-  // ServicesContainer ExhibitionDisplayBooth must not pass inline rotation fighting useFrame sway
-  assert.doesNotMatch(servicesSrc, /<group ref=\{boothRef\}[^>]*rotation=/);
-  assert.match(servicesSrc, /const ExhibitionDisplayBooth = memo\(/);
-
-  // Container 02 visual upgrade: UPGRADE 01-05, full-page burgundy, pure burgundy floor, golden bg particles, fixed no-zoom camera
+  // Container 02 static zero-WebGL exhibition: UPGRADE 01-05, full-page burgundy, zero Three.js Canvas
+  assert.doesNotMatch(servicesSrc, /@react-three|from 'three'|<Canvas|OrbitControls/);
   assert.match(servicesSrc, /UPGRADE \$\{asset\.displayNumber\}/);
   assert.doesNotMatch(servicesSrc, /DISPLAY \$\{asset\.displayNumber\}/);
   assert.doesNotMatch(servicesSrc, /FIVE-DISPLAY EXHIBITION/);
   assert.doesNotMatch(servicesSrc, /Select Any Display/);
   assert.doesNotMatch(servicesSrc, /Sparkles/);
   assert.doesNotMatch(servicesSrc, /#0E0406|#1A0508|#0D0608/);
-  assert.match(servicesSrc, /<color attach="background" args=\{\['#340810'\]\} \/>/);
-  assert.match(servicesSrc, /color="#3A0812"/);
-  assert.match(servicesSrc, /envMapIntensity=\{0\.14\}/);
-  assert.match(servicesSrc, /<ExhibitionBackgroundParticles /);
-  assert.match(servicesSrc, /addEventListener\('wheel', blockZoom/);
-  assert.match(servicesSrc, /addEventListener\('touchmove', blockPinchTouch/);
-  assert.doesNotMatch(servicesSrc, /OrbitControls/);
-  assert.match(servicesSrc, /position: \[0, 2\.0, 21\.5\]/);
-  assert.match(servicesSrc, /position: \[0, 2\.35, z\]/);
+  assert.match(servicesSrc, /bg-\[#340810\]/);
 
   // Container 02 centred Service Detail Modal (keeps exhibition visible behind modal)
   assert.match(serviceDetailSrc, /max-w-\[1150px\]/);
@@ -502,19 +463,33 @@ test('Container 06 Achievements & Dashboard resolve public R2 media, enforce is_
   assert.doesNotMatch(connectModalSrc, /Studio Admin/);
   assert.doesNotMatch(serviceOverlaySrc, /Studio Admin/);
 
-  // Mobile WebGL performance guards (cap DPR to 1, disable shadow maps & antialias on mobile)
+  // Mobile WebGL performance guards across active 3D canvases + static/on-demand guarantees
   for (const sceneRel of [
     'three/PortfolioDepotScene.tsx',
-    'containers/ServicesContainer.tsx',
     'containers/WorkContainer.tsx',
     'containers/process/WorkflowEcosystemScene.tsx',
-    'containers/ConnectContainer.tsx',
   ]) {
     const sceneSrc = readSrc(sceneRel);
     assert.match(sceneSrc, /useIsMobileViewport/, `${sceneRel} must detect mobile viewport`);
     assert.match(sceneSrc, /dpr=\{isMobileViewport \? 1 : \[1, 1\.5\]\}/, `${sceneRel} must cap mobile DPR to 1`);
     assert.match(sceneSrc, /shadows=\{!isMobileViewport\}/, `${sceneRel} must disable mobile shadow maps`);
   }
+
+  // Container 01 static rings/filmstrip/founder crest (frameloop="demand", zero useFrame loops)
+  assert.match(readSrc('containers/studio/RoyalStudioScene.tsx'), /frameloop="demand"/);
+  for (const c1File of [
+    'containers/studio/CentralLogoStage.tsx',
+    'containers/studio/StudioCreativeProps.tsx',
+    'containers/studio/RoyalPalaceArchitecture.tsx',
+    'containers/studio/RoyalStudioScene.tsx',
+  ]) {
+    assert.doesNotMatch(readSrc(c1File), /useFrame\(/, `${c1File} must remain static with zero useFrame loops`);
+  }
+
+  // Container 05 Client Corridor uses on-demand frameloop (no automatic zoom-in or idle GPU loop)
+  assert.match(readSrc('containers/corridor/ClientCorridorScene.tsx'), /frameloop="demand"/);
+  assert.doesNotMatch(readSrc('containers/corridor/HotelCorridorArchitecture.tsx'), /useFrame\(/);
+  assert.doesNotMatch(readSrc('containers/corridor/ClientWallShowcase.tsx'), /useFrame\(/);
 });
 
 test('Application performance optimizations preserve lazy embeds, upload cancellation, single-query Neon snapshots, and gzip caching', () => {

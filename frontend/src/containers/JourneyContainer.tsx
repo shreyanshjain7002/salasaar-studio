@@ -43,6 +43,7 @@ export function ClientsCorridorContainer() {
   /** Normalized scroll progress in [0, 1] mapping 0% (entrance) -> 100% (final client & sanctuary endpoint). */
   const scrollProgressRef = useRef<number>(0);
   const touchYRef = useRef<number | null>(null);
+  const invalidateRef = useRef<(() => void) | null>(null);
 
   const isLowPerf =
     reducedMotion ||
@@ -71,6 +72,7 @@ export function ClientsCorridorContainer() {
     const next = THREE.MathUtils.clamp(prev + deltaProgress, 0, 1);
     if (next !== prev) {
       scrollProgressRef.current = next;
+      invalidateRef.current?.();
       if (next > 0.005) setHasScrolled(true);
     }
   }, []);
@@ -168,9 +170,11 @@ export function ClientsCorridorContainer() {
       } else if (e.key === 'Home') {
         e.preventDefault();
         scrollProgressRef.current = 0;
+        invalidateRef.current?.();
       } else if (e.key === 'End') {
         e.preventDefault();
         scrollProgressRef.current = 1;
+        invalidateRef.current?.();
         setHasScrolled(true);
       }
     };
@@ -200,6 +204,7 @@ export function ClientsCorridorContainer() {
             <ClientCorridorScene
               clients={clients}
               scrollProgressRef={scrollProgressRef}
+              invalidateRef={invalidateRef}
               viewportWidth={viewport.width}
               isLowPerf={isLowPerf}
               paused={clientModalOpen}

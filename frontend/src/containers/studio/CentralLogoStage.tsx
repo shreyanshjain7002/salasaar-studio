@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame, useLoader } from '@react-three/fiber';
+import { useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { ROYAL_PALETTE } from './studioContent';
 
@@ -27,44 +27,9 @@ function createEllipticalRingGeometry(
 }
 
 /**
- * Generates a delicate diagonal golden light-sweep texture that glides across the plaque.
+ * Static ambient golden dust motes inside the royal palace spotlight.
  */
-function createLightSweepTexture(): THREE.CanvasTexture | null {
-  if (typeof document === 'undefined') return null;
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-
-  ctx.clearRect(0, 0, 256, 256);
-  const grad = ctx.createLinearGradient(0, 0, 256, 256);
-  grad.addColorStop(0, 'rgba(255, 240, 195, 0)');
-  grad.addColorStop(0.42, 'rgba(255, 240, 195, 0)');
-  grad.addColorStop(0.5, 'rgba(255, 238, 190, 0.42)');
-  grad.addColorStop(0.58, 'rgba(255, 240, 195, 0)');
-  grad.addColorStop(1, 'rgba(255, 240, 195, 0)');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
-/**
- * Ambient golden dust motes floating slowly inside the royal palace spotlight.
- */
-function GoldenDustParticles({
-  count,
-  reducedMotion,
-}: {
-  count: number;
-  reducedMotion: boolean;
-}) {
-  const pointsRef = useRef<THREE.Points>(null);
-
+function GoldenDustParticles({ count }: { count: number }) {
   const geometry = useMemo(() => {
     const geo = new THREE.BufferGeometry();
     const positions = new Float32Array(count * 3);
@@ -90,14 +55,8 @@ function GoldenDustParticles({
     };
   }, [geometry]);
 
-  useFrame((state, delta) => {
-    if (!pointsRef.current || reducedMotion) return;
-    pointsRef.current.rotation.y += delta * 0.032;
-    pointsRef.current.position.y = Math.sin(state.clock.elapsedTime * 0.45) * 0.14;
-  });
-
   return (
-    <points ref={pointsRef} geometry={geometry}>
+    <points geometry={geometry}>
       <pointsMaterial
         color={ROYAL_PALETTE.champagneGold}
         size={0.055}
@@ -127,14 +86,9 @@ interface CentralLogoStageProps {
 export function CentralLogoStage({
   isCompact,
   isLowPerf,
-  reducedMotion,
   onLogoLoaded,
 }: CentralLogoStageProps) {
-  const outerRingRef = useRef<THREE.Group>(null);
-  const innerRingRef = useRef<THREE.Group>(null);
-  const outerTrailRef = useRef<THREE.Group>(null);
-  const innerTrailRef = useRef<THREE.Group>(null);
-  const plaqueGroupRef = useRef<THREE.Group>(null);
+  const { invalidate } = useThree();
   // Load only the permanent image stored in /public/assets.
   // No logoUrl prop, admin URL, API URL, or profile URL can activate or replace it.
   const logoTex = useLoader(THREE.TextureLoader, STUDIO_LOGO_ASSET);
@@ -149,59 +103,23 @@ export function CentralLogoStage({
     logoTex.wrapS = THREE.ClampToEdgeWrapping;
     logoTex.wrapT = THREE.ClampToEdgeWrapping;
     logoTex.needsUpdate = true;
+    invalidate();
     onLogoLoadedRef.current?.();
-  }, [logoTex]);
+  }, [logoTex, invalidate]);
 
-  const sweepTex = useMemo(() => createLightSweepTexture(), []);
-  const outerRingGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.055, 112), []);
-  const outerGlowGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.088, 96), []);
-  const innerRingGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.044, 96), []);
-  const innerGlowGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.072, 84), []);
+  const outerRingGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.055, 84), []);
+  const outerGlowGeo = useMemo(() => createEllipticalRingGeometry(4.45, 2.35, 0.088, 72), []);
+  const innerRingGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.044, 72), []);
+  const innerGlowGeo = useMemo(() => createEllipticalRingGeometry(3.68, 1.95, 0.072, 64), []);
 
   useEffect(() => {
     return () => {
-      sweepTex?.dispose();
       outerRingGeo.dispose();
       outerGlowGeo.dispose();
       innerRingGeo.dispose();
       innerGlowGeo.dispose();
     };
-  }, [sweepTex, outerRingGeo, outerGlowGeo, innerRingGeo, innerGlowGeo]);
-
-  useFrame((state, delta) => {
-    if (reducedMotion) return;
-    const t = state.clock.elapsedTime;
-
-    // Gentle levitation of central logo plaque
-    if (plaqueGroupRef.current) {
-      plaqueGroupRef.current.position.y = 3.12 + Math.sin(t * 0.9) * 0.045;
-    }
-
-    // Independent slow orbital rotation of the two horizontal elliptical golden rings
-    if (outerRingRef.current) {
-      outerRingRef.current.rotation.y = Math.sin(t * 0.22) * 0.14;
-      outerRingRef.current.rotation.z = 0.09 + Math.cos(t * 0.28) * 0.025;
-    }
-    if (innerRingRef.current) {
-      innerRingRef.current.rotation.y = -Math.sin(t * 0.26) * 0.16;
-      innerRingRef.current.rotation.z = -0.11 + Math.sin(t * 0.31) * 0.025;
-    }
-
-    // Orbiting golden light-trail sparks traveling smoothly along each ellipse
-    if (outerTrailRef.current) {
-      const a1 = t * 0.42;
-      outerTrailRef.current.position.set(Math.cos(a1) * 4.45, 0, Math.sin(a1) * 2.35);
-    }
-    if (innerTrailRef.current) {
-      const a2 = -t * 0.56 + 1.8;
-      innerTrailRef.current.position.set(Math.cos(a2) * 3.68, 0, Math.sin(a2) * 1.95);
-    }
-
-    // Controlled diagonal light sweep across the logo plaque face
-    if (sweepTex) {
-      sweepTex.offset.x = (sweepTex.offset.x + delta * 0.16) % 1;
-    }
-  });
+  }, [outerRingGeo, outerGlowGeo, innerRingGeo, innerGlowGeo]);
 
   const stageScale = isCompact ? 0.8 : 1;
   const tiers = [
@@ -248,10 +166,8 @@ export function CentralLogoStage({
         </mesh>
       </group>
 
-      {/* ==================== TWO LARGE GLOWING HORIZONTAL ELLIPTICAL GOLDEN RINGS ==================== */}
-      {/* Positioned at y = 2.92 and z = -0.35 so their front arc dips gently below the plaque
-          and their broad rear sweep passes gracefully behind and around the central logo without obscuring it */}
-      <group ref={outerRingRef} position={[0, 2.88, -0.35]} rotation={[0.25, 0, 0.09]}>
+      {/* ==================== TWO STATIC GLOWING HORIZONTAL ELLIPTICAL GOLDEN RINGS ==================== */}
+      <group position={[0, 2.88, -0.35]} rotation={[0.25, 0, 0.09]}>
         <mesh geometry={outerRingGeo}>
           <meshStandardMaterial
             color={ROYAL_PALETTE.champagneGold}
@@ -270,25 +186,9 @@ export function CentralLogoStage({
             depthWrite={false}
           />
         </mesh>
-        <group ref={outerTrailRef}>
-          <mesh>
-            <sphereGeometry args={[0.11, 14, 14]} />
-            <meshBasicMaterial color="#FFF6D6" />
-          </mesh>
-          <mesh>
-            <sphereGeometry args={[0.26, 12, 12]} />
-            <meshBasicMaterial
-              color={ROYAL_PALETTE.champagneGold}
-              transparent
-              opacity={0.35}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-        </group>
       </group>
 
-      <group ref={innerRingRef} position={[0, 3.04, -0.46]} rotation={[0.2, 0, -0.11]}>
+      <group position={[0, 3.04, -0.46]} rotation={[0.2, 0, -0.11]}>
         <mesh geometry={innerRingGeo}>
           <meshStandardMaterial
             color={ROYAL_PALETTE.antiqueGold}
@@ -307,16 +207,10 @@ export function CentralLogoStage({
             depthWrite={false}
           />
         </mesh>
-        <group ref={innerTrailRef}>
-          <mesh>
-            <sphereGeometry args={[0.09, 12, 12]} />
-            <meshBasicMaterial color="#FFF4CC" />
-          </mesh>
-        </group>
       </group>
 
-      {/* ==================== CENTRAL SQUARE ROYAL CRIMSON LOGO PLAQUE ==================== */}
-      <group ref={plaqueGroupRef} position={[0, 3.12, 0.14]}>
+      {/* ==================== STATIC CENTRAL SQUARE ROYAL CRIMSON LOGO PLAQUE ==================== */}
+      <group position={[0, 3.12, 0.14]}>
         {/* Pedestal mounting riser stem connecting platform to plaque */}
         <mesh position={[0, -1.78, -0.12]}>
           <cylinderGeometry args={[0.16, 0.25, 1.15, 16]} />
@@ -357,21 +251,6 @@ export function CentralLogoStage({
           />
         </mesh>
 
-        {/* Subtle animated golden light sweep sits above the logo without hiding it. */}
-        {sweepTex && !reducedMotion && (
-          <mesh position={[0, 0, 0.12]} renderOrder={101}>
-            <planeGeometry args={[2.3, 2.3]} />
-            <meshBasicMaterial
-              map={sweepTex}
-              transparent
-              opacity={0.12}
-              blending={THREE.AdditiveBlending}
-              depthTest={false}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
-
         {/* Four corner antique-gold filigree diamond studs */}
         {[
           [-1.25, 1.25],
@@ -404,8 +283,8 @@ export function CentralLogoStage({
         </mesh>
       </group>
 
-      {/* Ambient Floating Golden Dust Particles */}
-      <GoldenDustParticles count={isLowPerf ? 55 : 130} reducedMotion={reducedMotion} />
+      {/* Static Ambient Golden Dust Particles */}
+      <GoldenDustParticles count={isLowPerf ? 40 : 90} />
     </group>
   );
 }

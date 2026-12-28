@@ -15,28 +15,39 @@ import {
 } from './corridorConfig';
 
 /**
- * Pure scroll-controlled architectural camera (Option B).
- * - Maps normalized `scrollProgressRef` (`0` -> `1`) directly across `[bounds.startZ, bounds.endZ]`.
- * - Smoothly damps toward the target Z with zero auto-drift, zero premature stopping,
- *   and zero abrupt looping or teleportation.
- * - Updates the non-interactive progress hairline DOM element directly in `useFrame` (0 React re-renders).
+ * Pure user-driven corridor camera (`frameloop="demand"`):
+ * - Zero automatic zoom-in, zero idle drift, zero vertical bobbing.
+ * - Moves strictly in response to user scroll/wheel (laptop cursor) or finger swipe (mobile touch),
+ *   and stops rendering immediately once settled (0% idle GPU usage).
  */
 function ScrollCorridorCamera({
   scrollProgressRef,
+  invalidateRef,
   bounds,
   reducedMotion,
   followLightRef,
   progressBarRef,
 }: {
   scrollProgressRef: React.MutableRefObject<number>;
+  invalidateRef?: React.MutableRefObject<(() => void) | null>;
   bounds: CorridorCameraBounds;
   reducedMotion: boolean;
   followLightRef: React.RefObject<THREE.PointLight>;
   progressBarRef: React.RefObject<HTMLDivElement>;
 }) {
-  const { camera } = useThree();
+  const { camera, invalidate } = useThree();
   const initialized = useRef(false);
-  const stridePhaseRef = useRef(0);
+
+  useEffect(() => {
+    if (invalidateRef) {
+      invalidateRef.current = invalidate;
+    }
+    return () => {
+      if (invalidateRef && invalidateRef.current === invalidate) {
+        invalidateRef.current = null;
+      }
+    };
+  }, [invalidate, invalidateRef]);
 
   // Sync responsive FOV without recreating the WebGL context
   useEffect(() => {
@@ -46,7 +57,8 @@ function ScrollCorridorCamera({
       persp.fov = bounds.fov;
       persp.updateProjectionMatrix();
     }
-  }, [camera, bounds.fov]);
+    invalidate();
+  }, [camera, bounds.fov, invalidate]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -59,25 +71,16 @@ function ScrollCorridorCamera({
       initialized.current = true;
     } else {
       const prevZ = camera.position.z;
-      let nextZ = THREE.MathUtils.damp(
-        prevZ,
-        targetZ,
-        reducedMotion ? 16 : 6.0,
-        dt,
-      );
-      if (Math.abs(targetZ - nextZ) < 0.002) {
+      let nextZ = reducedMotion
+        ? targetZ
+        : THREE.MathUtils.damp(prevZ, targetZ, 12, dt);
+      if (Math.abs(targetZ - nextZ) < 0.004) {
         nextZ = targetZ;
+      } else {
+        // Request next frame ONLY while catching up to user touch/cursor scroll
+        invalidate();
       }
-      const distanceMoved = Math.abs(nextZ - prevZ);
-      let strideLift = 0;
-      if (!reducedMotion && distanceMoved > 0.0005) {
-        stridePhaseRef.current += distanceMoved * 1.25;
-        const speedWeight = Math.min(distanceMoved / Math.max(dt * 4, 0.001), 1);
-        strideLift = Math.sin(stridePhaseRef.current) * 0.016 * speedWeight;
-      }
-
-      const eyeY = THREE.MathUtils.damp(camera.position.y, 2.05 + strideLift, 10, dt);
-      camera.position.set(0, eyeY, nextZ);
+      camera.position.set(0, 2.05, nextZ);
       camera.lookAt(0, 2.12, nextZ - 12);
     }
 
@@ -101,6 +104,7 @@ function ScrollCorridorCamera({
 export interface ClientCorridorSceneProps {
   clients: ClientRow[];
   scrollProgressRef: React.MutableRefObject<number>;
+  invalidateRef?: React.MutableRefObject<(() => void) | null>;
   viewportWidth: number;
   isLowPerf: boolean;
   paused?: boolean;
@@ -113,14 +117,14 @@ export interface ClientCorridorSceneProps {
 
 /**
  * Full-screen 3D Five-Star Luxury Hotel Client Corridor for Container 05.
- * Inherits Container 1's Royal Crimson, Burgundy, Midnight Maroon, Antique Gold & Warm Ivory theme.
+ * Uses `frameloop="demand"` — completely static until the user scrolls (laptop) or swipes (mobile).
  */
 export function ClientCorridorScene({
   clients,
   scrollProgressRef,
+  invalidateRef,
   viewportWidth,
   isLowPerf,
-  paused = false,
   reducedMotion,
   logoUrl,
   progressBarRef,
@@ -160,7 +164,7 @@ export function ClientCorridorScene({
   return (
     <Canvas
       shadows={!isLowPerf}
-      frameloop={paused ? 'demand' : 'always'}
+      frameloop="demand"
       dpr={isLowPerf ? 1 : [1, 1.5]}
       camera={{ position: [0, 2.05, bounds.startZ], fov: bounds.fov, near: 0.2, far: 80 }}
       gl={{
@@ -231,6 +235,7 @@ export function ClientCorridorScene({
 
       <ScrollCorridorCamera
         scrollProgressRef={scrollProgressRef}
+        invalidateRef={invalidateRef}
         bounds={bounds}
         reducedMotion={reducedMotion}
         followLightRef={followLightRef}

@@ -24,7 +24,6 @@ export function ConnectModal() {
   const { data: socialLinks } = useSocialLinks();
   const rawContact = useContactDetails();
 
-  const [dropped, setDropped] = useState(false);
   const [inquiryModalOpen, setInquiryModalOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
@@ -67,18 +66,14 @@ export function ConnectModal() {
     [showPendingNotice],
   );
 
-  // Trigger block drop shortly after Container 07 opens; reset cleanly on close
+  // Reset cleanly on open/close (static direct display — no falling drop timer)
   useEffect(() => {
     if (!open) {
-      setDropped(false);
       setInquiryModalOpen(false);
       setStatusMessage(null);
       return;
     }
     closeBtnRef.current?.focus();
-    setDropped(false);
-    const t = window.setTimeout(() => setDropped(true), 220);
-    return () => window.clearTimeout(t);
   }, [open]);
 
   // Clear pending toast timer on unmount
@@ -122,12 +117,10 @@ export function ConnectModal() {
           aria-modal="true"
           aria-label="Container 07 — SALASAAR STUDIO Connect With Us"
         >
-          {/* ==================== FULLSCREEN 3D CLEAR DAYTIME BLUE OCEAN CANVAS ==================== */}
+          {/* ==================== FULLSCREEN LIGHTWEIGHT DAYTIME WAVING OCEAN & STATIC APPS ==================== */}
           <div className="absolute inset-0 w-full h-full">
             <ConnectScene
               blocks={blocks}
-              dropped={dropped}
-              paused={inquiryModalOpen}
               reducedMotion={reducedMotion}
               onActivateBlock={handleActivateBlock}
             />

@@ -37,7 +37,7 @@ export function ContactPanel({ contact, reducedMotion, onClose }: ContactPanelPr
       transition={{ duration: 0.25 }}
       role="dialog"
       aria-modal="true"
-      aria-label="Direct Contact — SALASAAR STUDIO"
+      aria-label="Direct Contact — SALASAR STUDIO"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -56,7 +56,7 @@ export function ContactPanel({ contact, reducedMotion, onClose }: ContactPanelPr
           <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#D4A63D]/35">
             <div>
               <p className="text-[10px] uppercase tracking-[0.34em] text-[#F3CD75] font-semibold">
-                SALASAAR STUDIO · DIRECT CONTACT
+                SALASAR STUDIO · DIRECT CONTACT
               </p>
               <h2 className="font-display text-3xl sm:text-4xl text-[#FFF9F0] mt-1">
                 {contact.contact_name}

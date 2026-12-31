@@ -174,7 +174,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
 
             <div className="space-y-2.5 max-w-md mx-auto">
               <p className="text-[11px] uppercase tracking-[0.3em] text-[#D4A63D] font-semibold">
-                SALASAAR STUDIO · INQUIRY FORM
+                SALASAR STUDIO · INQUIRY FORM
               </p>
               <h2
                 id="client-inquiry-heading"
@@ -209,7 +209,7 @@ export function ClientInquiryModal({ reducedMotion, onClose }: ClientInquiryModa
               <div>
                 <p className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] uppercase tracking-[0.28em] text-[#F3CD75] font-semibold">
                   <Sparkles size={12} className="text-[#D4A63D]" />
-                  <span>SALASAAR STUDIO · CLIENT Q&amp;A</span>
+                  <span>SALASAR STUDIO · CLIENT Q&amp;A</span>
                 </p>
                 <h2
                   id="client-inquiry-heading"

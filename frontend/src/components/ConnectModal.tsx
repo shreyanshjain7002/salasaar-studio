@@ -115,7 +115,7 @@ export function ConnectModal() {
           transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
           role="dialog"
           aria-modal="true"
-          aria-label="Container 07 — SALASAAR STUDIO Connect With Us"
+          aria-label="Container 07 — SALASAR STUDIO Connect With Us"
         >
           {/* ==================== FULLSCREEN LIGHTWEIGHT DAYTIME WAVING OCEAN & STATIC APPS ==================== */}
           <div className="absolute inset-0 w-full h-full">
